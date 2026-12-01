@@ -8,36 +8,38 @@
 <title>Flying Pigs CW Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Bebas+Neue&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 <style>
+
   :root{
-    --bg:#cfe8f3; --bg2:#a8d3e8;
-    --panel:#fffdf7; --panel2:#fff4e0; --ink:#26303a; --ink-soft:#5a6a76;
-    --line:#d8cdb4;
-    --pink:#e86a92; --pink-deep:#c94f78; --pig:#f6a8bf; --pig-dark:#e282a4;
-    --amber:#f2a81d; --amber-soft:#ffd97a;
-    --green:#2e9e5b; --green-deep:#1f7a43;
-    --red:#d64545;
-    --radio:#2b3a46; --radio-face:#3d5265; --dial:#ffe9a8; --dial-ink:#5a3d00;
-    --lamp-rx:#37d67a; --lamp-tx:#ff5a4e;
-    --shadow:0 10px 30px rgba(38,48,58,.18);
-    --btn:#1f7a43; --btn-ink:#fff;
-    --field:#ffffff; --field-line:#c9bfa5;
-    --chip:#eef6ea;
+    --bg:#2b0f4c; --bg2:#ff2e88;
+    --panel:#fffafc; --panel2:#fff0f7; --ink:#1b0f2e; --ink-soft:#6b557f;
+    --line:#ffc2dd;
+    --pink:#ff2e88; --pink-deep:#d6006d; --pig:#ffb3d1; --pig-dark:#ff6fab;
+    --amber:#ffb800; --amber-soft:#ffe066;
+    --cyan:#00d9ff; --cyan-deep:#0099cc;
+    --green:#00c853; --green-deep:#008f3a;
+    --red:#ff2b3a;
+    --radio:#0f0518; --radio-face:#1e0a38; --dial:#7df9ff; --dial-ink:#00222a;
+    --shadow:0 16px 36px rgba(15,0,40,.45);
+    --btn:#009975; --btn-ink:#fff;
+    --field:#ffffff; --field-line:#d9b8ff;
+    --chip:#ffe6f2;
+    --neon-pink:#ff2e88; --neon-cyan:#00e5ff; --sunset:#ff7a18; --purple:#7b2ff7;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0d1620; --bg2:#12222f;
-      --panel:#1b2836; --panel2:#22303f; --ink:#f0e9da; --ink-soft:#a9b8c2;
-      --line:#3a4c5e;
-      --pink:#f083a6; --pink-deep:#e86a92; --pig:#f6a8bf; --pig-dark:#e282a4;
-      --amber:#ffb52e; --amber-soft:#ffd97a;
-      --green:#3fce7c; --green-deep:#2e9e5b;
-      --radio:#131e28; --radio-face:#243646; --dial:#ffdf85; --dial-ink:#4a3200;
-      --shadow:0 10px 30px rgba(0,0,0,.5);
-      --btn:#2e9e5b; --btn-ink:#08130c;
-      --field:#101a24; --field-line:#41586c;
-      --chip:#1e3325;
+      --bg:#0d0518; --bg2:#1a0b2e;
+      --panel:#190d2e; --panel2:#241040; --ink:#fff5fa; --ink-soft:#d3bce8;
+      --line:#4a2a6e;
+      --pink:#ff5da2; --pink-deep:#ff2e88; --pig:#ffb3d1; --pig-dark:#ff6fab;
+      --amber:#ffb800; --amber-soft:#ffd23d;
+      --green:#2eff8b; --green-deep:#00c853;
+      --radio:#08020f; --radio-face:#16082a; --dial:#7df9ff; --dial-ink:#001a22;
+      --shadow:0 16px 36px rgba(0,0,0,.65);
+      --btn:#00e5a0; --btn-ink:#04150c;
+      --field:#0f0518; --field-line:#5b3a8a;
+      --chip:#2a1548;
     }
   }
   *{box-sizing:border-box}
@@ -45,78 +47,89 @@
   body{
     font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
     background:
-      radial-gradient(1100px 500px at 85% -10%, rgba(255,217,122,.55), transparent 60%),
-      linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+      radial-gradient(900px 420px at 50% -60px, rgba(255,210,63,.95) 0%, rgba(255,122,24,.55) 28%, transparent 62%),
+      linear-gradient(180deg,#2b0f4c 0%, #7b1e6b 22%, #ff2e88 46%, #ff7a18 62%, #00a8c5 78%, #0d2b4d 100%);
+    background-attachment:fixed;
     min-height:100vh;
+  }
+  @media (prefers-color-scheme: dark){
+    body{background:
+      radial-gradient(900px 420px at 50% -60px, rgba(255,46,136,.55) 0%, transparent 60%),
+      linear-gradient(180deg,#0d0518 0%, #2b0f4c 30%, #5c166b 55%, #0f2a4d 100%);}
   }
   button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
   button{font-family:inherit;cursor:pointer}
-  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 44px;position:relative}
+  /* palm silhouettes framing the page */
+  .wrap::before,.wrap::after{content:"";position:fixed;bottom:0;width:180px;height:260px;pointer-events:none;opacity:.28;z-index:0;background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cpath d='M52 140 Q48 80 58 38' stroke='%230a0514' stroke-width='7' fill='none'/%3E%3Cpath d='M58 38 Q30 10 6 22 Q28 28 52 42 M58 38 Q58 4 84 2 Q68 18 60 40 M58 38 Q86 14 100 30 Q74 32 60 44 M58 38 Q44 6 22 8 Q40 22 54 42' stroke='%230a0514' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+  .wrap::before{left:0}
+  .wrap::after{right:0;transform:scaleX(-1)}
+  .wrap>*{position:relative;z-index:1}
 
-  /* ---------- status strip ---------- */
+  /* ---------- status strip / GTA HUD ---------- */
   .statusbar{
     display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:space-between;
-    background:var(--radio);color:#eaf3f8;border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);
-    border:2px solid rgba(0,0,0,.25);
+    background:#0a0514;color:#eafcff;border-radius:6px;padding:12px 14px;box-shadow:0 0 0 2px var(--neon-cyan), 0 0 0 5px #0a0514, 0 18px 30px rgba(0,0,0,.5), 0 0 28px rgba(0,229,255,.35);
+    border-top:4px solid var(--neon-pink);
   }
-  .stat{display:flex;flex-direction:column;justify-content:center;padding:2px 10px;min-width:86px}
-  .stat .k{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#9fc0d4;font-weight:800}
-  .stat .v{font-family:"Share Tech Mono",monospace;font-size:1.35rem;line-height:1.1;color:var(--dial)}
-  .stat .v small{font-size:.8rem;color:#9fc0d4}
+  .stat{display:flex;flex-direction:column;justify-content:center;padding:2px 10px;min-width:86px;border-left:1px solid rgba(255,255,255,.14)}
+  .stat:first-child{border-left:none}
+  .stat .k{font-family:"Bebas Neue",sans-serif;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--neon-cyan);font-weight:400}
+  .stat .v{font-family:"Share Tech Mono",monospace;font-size:1.35rem;line-height:1.1;color:#fff;text-shadow:0 0 10px rgba(0,229,255,.8)}
+  .stat .v small{font-size:.8rem;color:#ffb3d1}
   .statusbar .grow{flex:1}
   .wpmbox{display:flex;align-items:center;gap:8px;padding:2px 6px}
-  .wpmbox label{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#9fc0d4;font-weight:800}
+  .wpmbox label{font-family:"Bebas Neue",sans-serif;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--neon-cyan)}
   .wpmbox output{font-family:"Share Tech Mono",monospace;color:var(--dial);font-size:1.1rem;min-width:3.2ch;text-align:right}
-  input[type="range"]{accent-color:var(--amber);width:110px;min-height:2.25rem}
+  input[type="range"]{accent-color:var(--neon-pink);width:110px;min-height:2.25rem}
 
   /* ---------- layout ---------- */
-  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}
   @media (max-width:880px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
-  .card h2{font-family:"Baloo 2",cursive;font-size:1.25rem;margin:0 0 4px;line-height:1.15}
-  .card .sub{color:var(--ink-soft);font-size:.92rem;margin:0 0 10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--neon-pink);border-radius:8px;box-shadow:var(--shadow), 8px 8px 0 rgba(0,229,255,.85);padding:18px}
+  .card:nth-child(2){border-top-color:var(--neon-cyan);box-shadow:var(--shadow), 8px 8px 0 rgba(255,46,136,.85)}
+  .card h2{font-family:"Bebas Neue",sans-serif;letter-spacing:.06em;font-weight:400;font-size:1.65rem;margin:0 0 4px;line-height:1;text-transform:uppercase;color:var(--ink)}
+  .card h2::after{content:"";display:block;width:52px;height:4px;background:linear-gradient(90deg,var(--neon-pink),var(--amber));margin-top:6px}
+  .card .sub{color:var(--ink-soft);font-size:.92rem;margin:0 0 10px;line-height:1.5}
 
   /* ---------- shack scene ---------- */
-  .scene{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,#bfe3f2 0%,#e8f6ee 62%,#cfe0b8 62.2%,#bcd69c 100%)}
-  @media (prefers-color-scheme: dark){
-    .scene{background:linear-gradient(180deg,#0e2233 0%,#17364a 62%,#1d2b1a 62.2%,#16240f 100%)}
-  }
-  .freqrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .scene{width:100%;height:auto;display:block;border-radius:6px;border:3px solid #0a0514;box-shadow:0 0 0 2px var(--neon-cyan), 0 10px 24px rgba(0,0,0,.35);background:linear-gradient(180deg,#2b0f4c,#ff2e88 55%,#ff8a3d)}
+  .freqrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
   .freq{
-    font-family:"Share Tech Mono",monospace;background:var(--radio);color:var(--dial);
-    border-radius:10px;padding:8px 14px;font-size:1.5rem;letter-spacing:.06em;border:2px inset rgba(0,0,0,.4);
+    font-family:"Share Tech Mono",monospace;background:#0a0514;color:var(--dial);
+    border-radius:6px;padding:8px 14px;font-size:1.5rem;letter-spacing:.06em;border:2px solid var(--neon-cyan);box-shadow:inset 0 0 18px rgba(0,229,255,.35), 0 0 14px rgba(0,229,255,.35);
   }
-  .freq small{display:block;font-size:.62rem;letter-spacing:.18em;color:#9fc0d4;font-family:"Nunito",sans-serif;font-weight:800}
+  .freq small{display:block;font-size:.62rem;letter-spacing:.22em;color:var(--neon-pink);font-family:"Bebas Neue",sans-serif;font-weight:400}
   .lamps{display:flex;gap:14px;align-items:center;margin-left:auto}
-  .lamp{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.1em;color:var(--ink-soft)}
+  .lamp{display:flex;align-items:center;gap:6px;font-family:"Bebas Neue",sans-serif;font-size:.85rem;letter-spacing:.14em;color:var(--ink-soft)}
   .dot{width:16px;height:16px;border-radius:50%;background:#8a97a0;border:2px solid rgba(0,0,0,.25);transition:background .05s, box-shadow .05s}
-  .dot.rx-on{background:var(--lamp-rx);box-shadow:0 0 12px var(--lamp-rx)}
-  .dot.tx-on{background:var(--lamp-tx);box-shadow:0 0 12px var(--lamp-tx)}
-  .dot.key-on{background:var(--amber);box-shadow:0 0 14px var(--amber)}
+  .dot.rx-on{background:var(--lamp-rx,#37d67a);box-shadow:0 0 14px #37d67a}
+  .dot.tx-on{background:#ff2b3a;box-shadow:0 0 14px #ff2b3a}
+  .dot.key-on{background:var(--amber);box-shadow:0 0 16px var(--amber)}
   .smeter{display:flex;gap:3px;align-items:flex-end;height:26px}
   .smeter i{display:block;width:9px;background:#c8d2d8;border-radius:2px;height:30%}
   .smeter i.on{background:var(--green)}
   .smeter i.on.hot{background:var(--amber)}
   .smeter i.on.over{background:var(--red)}
   .onair{
-    margin-top:10px;font-family:"Share Tech Mono",monospace;font-size:.95rem;min-height:1.5em;
-    background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:7px 10px;color:var(--ink-soft);
+    margin-top:12px;font-family:"Share Tech Mono",monospace;font-size:.95rem;min-height:1.5em;
+    background:var(--panel2);border:1px dashed var(--pink);border-left:5px solid var(--neon-pink);border-radius:6px;padding:9px 12px;color:var(--ink-soft);
   }
   .onair b{color:var(--ink)}
   .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .btn{
-    border:none;border-radius:10px;padding:10px 16px;font-weight:800;font-size:.98rem;
-    background:var(--btn);color:var(--btn-ink);box-shadow:0 3px 0 rgba(0,0,0,.25);
+    border:none;border-radius:4px;padding:11px 18px;font-family:"Bebas Neue",sans-serif;letter-spacing:.08em;font-weight:400;font-size:1.05rem;
+    background:var(--btn);color:var(--btn-ink);box-shadow:0 4px 0 rgba(0,0,0,.35);text-transform:uppercase;
   }
   .btn:active{transform:translateY(2px);box-shadow:none}
   .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
-  .btn.pink{background:var(--pink-deep);color:#fff}
-  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
-  .btn.amber{background:var(--amber);color:#3d2a00}
-  .cost{font-size:.75rem;font-weight:700;opacity:.85}
+  .btn.pink{background:linear-gradient(135deg,#ff2e88,#ff7a18);color:#fff;box-shadow:0 4px 0 #7a0038, 0 0 18px rgba(255,46,136,.45)}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+  .btn.amber{background:linear-gradient(135deg,#ffd23d,#ff7a18);color:#2b1500;box-shadow:0 4px 0 #7a3d00}
+  .cost{font-size:.75rem;font-weight:700;opacity:.85;font-family:"Nunito",sans-serif;letter-spacing:0;text-transform:none}
   .toggles{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:.88rem;font-weight:700;color:var(--ink-soft)}
   .toggles label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:2.25rem}
-  .toggles input{width:20px;height:20px;accent-color:var(--green-deep)}
+  .toggles input{width:20px;height:20px;accent-color:var(--pink-deep)}
 
   /* pig animations */
   .keyarm{transform-origin:298px 268px;transition:transform .06s}
@@ -136,25 +149,25 @@
   /* ---------- log form ---------- */
   .logform{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .logform .full{grid-column:1/-1}
-  .field label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
-  .field label .pts{color:var(--pink-deep);letter-spacing:0;text-transform:none}
+  .field label{display:block;font-family:"Bebas Neue",sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .field label .pts{color:var(--pink-deep);letter-spacing:0}
   .field input,.field select{
     width:100%;font-family:"Share Tech Mono",monospace;font-size:1.12rem;padding:9px 10px;
-    background:var(--field);color:var(--ink);border:2px solid var(--field-line);border-radius:9px;text-transform:uppercase;
+    background:var(--field);color:var(--ink);border:2px solid var(--field-line);border-radius:6px;text-transform:uppercase;
   }
-  .field input:focus,.field select:focus{outline:3px solid var(--amber-soft);border-color:var(--amber)}
+  .field input:focus,.field select:focus{outline:3px solid rgba(0,229,255,.55);border-color:var(--cyan-deep)}
   .scratch{margin-top:12px}
-  .scratch label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .scratch label{display:block;font-family:"Bebas Neue",sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
   .scratch textarea{
     width:100%;min-height:64px;font-family:"Share Tech Mono",monospace;font-size:1rem;padding:9px 10px;
-    background:var(--field);color:var(--ink);border:2px dashed var(--field-line);border-radius:9px;resize:vertical;
+    background:var(--field);color:var(--ink);border:2px dashed var(--field-line);border-radius:6px;resize:vertical;
   }
   .feedback{margin-top:14px;display:none}
   .feedback.show{display:block}
-  .fb-head{font-family:"Baloo 2",cursive;font-size:1.15rem;margin-bottom:6px}
+  .fb-head{font-family:"Bebas Neue",sans-serif;letter-spacing:.05em;font-size:1.35rem;margin-bottom:6px}
   .fb-rows{display:grid;gap:5px}
-  .fb-row{display:flex;gap:8px;align-items:baseline;font-size:.94rem;background:var(--chip);border-radius:8px;padding:6px 10px;flex-wrap:wrap}
-  .fb-row.bad{background:rgba(214,69,69,.12)}
+  .fb-row{display:flex;gap:8px;align-items:baseline;font-size:.94rem;background:var(--chip);border-radius:6px;padding:6px 10px;flex-wrap:wrap}
+  .fb-row.bad{background:rgba(255,43,58,.13)}
   .fb-row .fname{font-weight:800;min-width:74px}
   .fb-row .yours{font-family:"Share Tech Mono",monospace}
   .fb-row .corr{font-family:"Share Tech Mono",monospace;color:var(--green-deep);font-weight:700}
@@ -165,57 +178,61 @@
   .transcript code{font-family:"Share Tech Mono",monospace;color:var(--ink);word-break:break-word}
 
   /* ---------- logbook ---------- */
-  .logbook{margin-top:14px}
+  .logbook{margin-top:16px}
   table{width:100%;border-collapse:collapse;font-size:.95rem}
-  th{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:8px;border-bottom:2px solid var(--line)}
+  th{font-family:"Bebas Neue",sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:8px;border-bottom:3px solid var(--neon-pink)}
   td{padding:8px;border-bottom:1px solid var(--line);font-family:"Share Tech Mono",monospace}
   td:first-child,th:first-child{font-family:"Nunito",sans-serif}
   .empty-log{color:var(--ink-soft);font-style:italic;padding:10px 2px}
   @media (max-width:640px){
     table,thead,tbody,tr,td{display:block}
     thead{display:none}
-    tr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:6px 4px;background:var(--panel2)}
+    tr{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:6px 4px;background:var(--panel2)}
     td{border:none;padding:3px 8px;display:flex;justify-content:space-between;gap:10px}
-    td::before{content:attr(data-l);font-family:"Nunito",sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+    td::before{content:attr(data-l);font-family:"Bebas Neue",sans-serif;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
   }
 
   details{margin-top:14px}
-  summary{font-weight:800;cursor:pointer;padding:8px 0;min-height:2.25rem}
+  summary{font-weight:800;cursor:pointer;padding:8px 0;min-height:2.25rem;font-family:"Bebas Neue",sans-serif;letter-spacing:.08em;font-size:1.05rem;text-transform:uppercase}
   .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px 14px;font-family:"Share Tech Mono",monospace;font-size:.92rem;margin-top:6px}
   .chart span b{color:var(--pink-deep)}
   .rules{font-size:.93rem;line-height:1.55;color:var(--ink)}
   .rules li{margin-bottom:4px}
 
-  /* ---------- start / end overlays ---------- */
+  /* ---------- start / end overlays — GTA poster / loading screen ---------- */
   .overlay{
-    position:fixed;inset:0;background:rgba(10,18,26,.66);display:flex;align-items:center;justify-content:center;
+    position:fixed;inset:0;background:linear-gradient(180deg,rgba(43,15,76,.92),rgba(255,46,136,.78) 55%,rgba(13,43,77,.94));display:flex;align-items:center;justify-content:center;
     padding:16px;z-index:20;
   }
   .overlay.hidden{display:none}
   .sheet{
-    background:var(--panel);color:var(--ink);border-radius:18px;max-width:560px;width:100%;
-    padding:24px;box-shadow:var(--shadow);max-height:92vh;overflow:auto;border:2px solid var(--pink);
+    background:linear-gradient(180deg,#fffafc 0%,#ffeef7 100%);color:#1b0f2e;border-radius:8px;max-width:580px;width:100%;
+    padding:28px 24px 24px;box-shadow:10px 10px 0 #00e5ff, 0 24px 60px rgba(0,0,0,.6);max-height:92vh;overflow:auto;border:3px solid #0a0514;border-top:10px solid #ff2e88;
   }
-  .sheet h1{font-family:"Baloo 2",cursive;font-size:1.7rem;line-height:1.1;margin:0 0 6px}
-  .sheet h1 .fp{color:var(--pink-deep)}
+  @media (prefers-color-scheme: dark){
+    .sheet{background:linear-gradient(180deg,#241040,#190d2e);color:#fff5fa;border-color:#00e5ff}
+  }
+  .sheet h1{font-family:"Yellowtail",cursive;font-weight:400;font-size:3.1rem;line-height:.95;margin:0 0 4px;transform:rotate(-2deg);background:linear-gradient(180deg,#ff2e88 10%,#ff7a18 55%,#ffd23d 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 3px 0 rgba(10,5,20,.9))}
+  .sheet h1 .fp{color:transparent}
   .sheet p{line-height:1.55;margin:8px 0}
   .diffs{display:grid;gap:8px;margin-top:14px}
   .diff{
     display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;
-    background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);
+    background:var(--panel2);border:2px solid var(--line);border-left:6px solid var(--neon-pink);border-radius:6px;padding:12px 14px;color:var(--ink);
   }
-  .diff:hover{border-color:var(--pink)}
-  .diff b{font-family:"Baloo 2",cursive;font-size:1.05rem;display:block}
+  .diff:hover{border-color:var(--neon-cyan);box-shadow:0 0 0 2px rgba(0,229,255,.4)}
+  .diff b{font-family:"Bebas Neue",sans-serif;letter-spacing:.06em;font-size:1.25rem;display:block}
   .diff span{font-size:.86rem;color:var(--ink-soft)}
   .diff .wpm{font-family:"Share Tech Mono",monospace;font-size:1.15rem;color:var(--pink-deep);white-space:nowrap}
-  .call-entry{margin-top:14px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
-  .call-entry label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
-  .call-entry input{width:100%;font-family:"Share Tech Mono",monospace;font-size:1.25rem;letter-spacing:.08em;padding:10px 12px;background:var(--field);color:var(--ink);border:2px solid var(--field-line);border-radius:9px;text-transform:uppercase}
-  .call-entry input:focus{outline:3px solid var(--amber-soft);border-color:var(--amber)}
-  .call-entry .hint{font-size:.85rem;color:var(--ink-soft);margin:6px 0 0;line-height:1.45}
-  .final-score{font-family:"Share Tech Mono",monospace;font-size:2.4rem;color:var(--pink-deep);line-height:1}
-  .rank{font-family:"Baloo 2",cursive;font-size:1.3rem;margin-top:4px}
+  .call-entry{margin-top:14px;background:#0a0514;border:2px solid var(--neon-cyan);border-radius:6px;padding:14px;box-shadow:inset 0 0 20px rgba(0,229,255,.18)}
+  .call-entry label{display:block;font-family:"Bebas Neue",sans-serif;font-size:.9rem;letter-spacing:.18em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:6px}
+  .call-entry input{width:100%;font-family:"Share Tech Mono",monospace;font-size:1.25rem;letter-spacing:.08em;padding:10px 12px;background:#fff;color:#1b0f2e;border:2px solid var(--neon-pink);border-radius:6px;text-transform:uppercase}
+  .call-entry input:focus{outline:3px solid rgba(0,229,255,.6);border-color:var(--neon-cyan)}
+  .call-entry .hint{font-size:.85rem;color:#e8d8ff;margin:6px 0 0;line-height:1.45}
+  .final-score{font-family:"Share Tech Mono",monospace;font-size:2.6rem;color:var(--pink-deep);line-height:1;text-shadow:0 0 18px rgba(255,46,136,.35)}
+  .rank{font-family:"Yellowtail",cursive;font-size:1.9rem;margin-top:4px;color:var(--pink-deep)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -239,87 +256,145 @@
   <div class="grid">
     <!-- shack -->
     <section class="card" aria-label="The pig shack">
-      <h2>The Shack — 40 m, QRP</h2>
-      <p class="sub">You're on the key as <b id="opCallDisplay">— pick your callsign to start</b>, Flying Pig operator. Listen for stations calling CQ FP, answer them, copy their exchange, and log it clean — busted copy costs points.</p>
+      <h2>🌴 The Vice Sty Shack — 40 m, QRP</h2>
+      <p class="sub">Sunset over the bay, neon on, hoof on the key. You're on the key as <b id="opCallDisplay">— pick your callsign to start</b>, Flying Pig operator. Listen for stations calling CQ FP, answer them, copy their exchange, and log it clean — busted copy costs points.</p>
 
-      <svg class="scene" id="sceneSvg" viewBox="0 0 520 340" role="img" aria-label="A smiling pig wearing headphones, sitting at a radio with a Morse key, a small wing on its back">
-        <!-- sky / sun / clouds -->
-        <circle cx="452" cy="46" r="24" fill="#ffd97a"/>
-        <ellipse cx="90" cy="52" rx="42" ry="13" fill="#ffffff" opacity=".85"/>
-        <ellipse cx="330" cy="34" rx="34" ry="10" fill="#ffffff" opacity=".7"/>
-        <!-- antenna mast + wire -->
-        <line x1="486" y1="60" x2="486" y2="212" stroke="#7a6a52" stroke-width="5"/>
-        <line x1="486" y1="66" x2="238" y2="98" stroke="#54626e" stroke-width="2"/>
-        <line x1="486" y1="66" x2="60" y2="120" stroke="#54626e" stroke-width="2"/>
-        <!-- grass -->
-        <rect x="0" y="212" width="520" height="128" fill="rgba(90,140,70,.25)"/>
-        <!-- desk -->
-        <rect x="36" y="262" width="448" height="14" rx="4" fill="#8a5a33"/>
-        <rect x="52" y="276" width="12" height="52" fill="#6f4525"/>
-        <rect x="456" y="276" width="12" height="52" fill="#6f4525"/>
-        <!-- radio -->
+      <svg class="scene" id="sceneSvg" viewBox="0 0 520 340" role="img" aria-label="A cool flying pig in sunglasses and a Hawaiian shirt at a radio on a Vice City style beach at sunset, palm trees, neon signs and a striped sun behind him">
+        <defs>
+          <linearGradient id="viceSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2b0f4c"/><stop offset="34%" stop-color="#7b1e6b"/>
+            <stop offset="58%" stop-color="#ff2e88"/><stop offset="78%" stop-color="#ff7a18"/>
+            <stop offset="100%" stop-color="#ffd23d"/>
+          </linearGradient>
+          <linearGradient id="viceSea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#0077b6"/>
+          </linearGradient>
+          <linearGradient id="viceSun" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffd23d"/><stop offset="55%" stop-color="#ff7a18"/><stop offset="100%" stop-color="#ff2e88"/>
+          </linearGradient>
+          <clipPath id="sunClip"><circle cx="438" cy="72" r="40"/></clipPath>
+        </defs>
+        <!-- sunset sky -->
+        <rect x="0" y="0" width="520" height="212" fill="url(#viceSky)"/>
+        <!-- striped retro sun -->
+        <g clip-path="url(#sunClip)">
+          <circle cx="438" cy="72" r="40" fill="url(#viceSun)"/>
+          <rect x="394" y="76" width="88" height="4" fill="#7b1e6b" opacity=".85"/>
+          <rect x="394" y="86" width="88" height="5" fill="#7b1e6b" opacity=".85"/>
+          <rect x="394" y="98" width="88" height="7" fill="#5c166b" opacity=".9"/>
+        </g>
+        <circle cx="438" cy="72" r="40" fill="none" stroke="#ffd23d" stroke-width="2" opacity=".7"/>
+        <!-- Vice City skyline silhouette -->
+        <g fill="#1a0b2e" opacity=".92">
+          <rect x="0" y="168" width="34" height="44"/><rect x="38" y="150" width="26" height="62"/>
+          <rect x="68" y="176" width="40" height="36"/><rect x="372" y="158" width="28" height="54"/>
+          <rect x="404" y="142" width="22" height="70"/><rect x="430" y="166" width="36" height="46"/>
+          <rect x="470" y="152" width="24" height="60"/><rect x="498" y="174" width="22" height="38"/>
+        </g>
+        <g fill="#ffd23d" opacity=".9">
+          <circle cx="50" cy="166" r="2"/><circle cx="56" cy="180" r="2"/><circle cx="382" cy="174" r="2"/><circle cx="414" cy="160" r="2"/><circle cx="480" cy="168" r="2"/>
+        </g>
+        <!-- ocean -->
+        <rect x="0" y="196" width="520" height="20" fill="url(#viceSea)"/>
+        <path d="M0 202 H520 M0 209 H520" stroke="#ffffff" stroke-width="1.5" opacity=".45"/>
+        <!-- beach / boardwalk -->
+        <rect x="0" y="216" width="520" height="124" fill="#f7d08a"/>
+        <rect x="0" y="216" width="520" height="10" fill="#e8a87c"/>
+        <path d="M0 300 H520 M0 322 H520" stroke="#d99a5b" stroke-width="3" opacity=".6"/>
+        <!-- palm trees -->
+        <g stroke="#12081f" fill="none" stroke-linecap="round">
+          <path d="M28 216 Q22 150 38 104" stroke-width="9"/>
+          <path d="M38 104 Q14 72 -8 84 M38 104 Q36 66 66 56 M38 104 Q66 74 92 82 M38 104 Q22 78 2 72" stroke-width="7"/>
+          <path d="M498 216 Q504 148 488 102" stroke-width="9"/>
+          <path d="M488 102 Q512 70 534 82 M488 102 Q490 64 460 54 M488 102 Q460 72 434 80" stroke-width="7"/>
+        </g>
+        <!-- neon signs -->
         <g>
-          <rect x="330" y="176" width="150" height="88" rx="10" fill="#2b3a46"/>
-          <rect x="342" y="188" width="86" height="30" rx="5" fill="#ffe9a8"/>
-          <text x="350" y="209" font-family="monospace" font-size="15" fill="#5a3d00">7.030.5</text>
-          <circle cx="452" cy="203" r="13" fill="#54626e"/><circle cx="452" cy="203" r="5" fill="#22303c"/>
-          <circle cx="356" cy="240" r="8" fill="#54626e"/><circle cx="380" cy="240" r="8" fill="#54626e"/>
-          <rect x="404" y="232" width="62" height="9" rx="4" fill="#37d67a" opacity=".8"/>
-          <text x="342" y="170" font-family="sans-serif" font-size="11" font-weight="bold" fill="#8a97a0">FP-40 QRP RIG · 5 W</text>
+          <rect x="52" y="118" width="86" height="30" rx="6" fill="#0a0514" stroke="#00e5ff" stroke-width="2.5"/>
+          <text x="95" y="139" text-anchor="middle" font-family="monospace" font-size="14" font-weight="bold" fill="#00e5ff">CQ FP</text>
+          <line x1="95" y1="148" x2="95" y2="216" stroke="#12081f" stroke-width="4"/>
+          <rect x="382" y="112" width="104" height="30" rx="6" fill="#0a0514" stroke="#ff2e88" stroke-width="2.5" transform="rotate(3 434 127)"/>
+          <text x="434" y="133" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ff7ac0" transform="rotate(3 434 127)">VICE STY ★</text>
+        </g>
+        <!-- antenna mast + wire (kept, restyled as beach mast with pennant) -->
+        <line x1="486" y1="60" x2="486" y2="212" stroke="#12081f" stroke-width="5"/>
+        <path d="M486 60 L462 68 L486 76 Z" fill="#ff2e88"/>
+        <line x1="486" y1="66" x2="238" y2="98" stroke="#1a0b2e" stroke-width="2"/>
+        <line x1="486" y1="66" x2="60" y2="120" stroke="#1a0b2e" stroke-width="2"/>
+        <!-- desk / tiki boardwalk counter -->
+        <rect x="36" y="262" width="448" height="14" rx="4" fill="#3d1f0f"/>
+        <rect x="36" y="262" width="448" height="5" rx="2" fill="#ff2e88"/>
+        <rect x="52" y="276" width="12" height="52" fill="#2a1508"/>
+        <rect x="456" y="276" width="12" height="52" fill="#2a1508"/>
+        <!-- radio — black chrome rig with cyan dial -->
+        <g>
+          <rect x="330" y="176" width="150" height="88" rx="10" fill="#0a0514" stroke="#00e5ff" stroke-width="2"/>
+          <rect x="342" y="188" width="86" height="30" rx="5" fill="#7df9ff"/>
+          <text x="350" y="209" font-family="monospace" font-size="15" font-weight="bold" fill="#00222a">7.030.5</text>
+          <circle cx="452" cy="203" r="13" fill="#241040" stroke="#ff2e88" stroke-width="2"/><circle cx="452" cy="203" r="5" fill="#ffd23d"/>
+          <circle cx="356" cy="240" r="8" fill="#ff2e88"/><circle cx="380" cy="240" r="8" fill="#00e5ff"/>
+          <rect x="404" y="232" width="62" height="9" rx="4" fill="#2eff8b"/>
+          <text x="342" y="170" font-family="sans-serif" font-size="11" font-weight="bold" fill="#ffffff">FP-40 QRP RIG · 5 W · VICE EDITION</text>
         </g>
         <!-- paper log on desk -->
         <g transform="rotate(-4 96 246)">
-          <rect x="58" y="222" width="76" height="48" rx="3" fill="#fffdf7" stroke="#d8cdb4"/>
-          <line x1="66" y1="234" x2="126" y2="234" stroke="#c9bfa5" stroke-width="2"/>
+          <rect x="58" y="222" width="76" height="48" rx="3" fill="#fffdf7" stroke="#ff2e88" stroke-width="2"/>
+          <line x1="66" y1="234" x2="126" y2="234" stroke="#00a8c5" stroke-width="2"/>
           <line x1="66" y1="246" x2="126" y2="246" stroke="#c9bfa5" stroke-width="2"/>
           <line x1="66" y1="258" x2="112" y2="258" stroke="#c9bfa5" stroke-width="2"/>
         </g>
-        <!-- pig -->
+        <!-- pig — Vice City pig: shades, gold chain, Hawaiian shirt -->
         <g class="pigbody" id="pigBody">
-          <!-- wing -->
-          <path class="wing" id="pigWing" d="M196 196 Q150 150 168 118 Q196 138 204 172 Q206 188 196 196 Z" fill="#ffffff" stroke="#c9d6de" stroke-width="2"/>
-          <!-- body -->
-          <ellipse cx="238" cy="238" rx="66" ry="46" fill="#f6a8bf"/>
+          <path class="wing" id="pigWing" d="M196 196 Q150 150 168 118 Q196 138 204 172 Q206 188 196 196 Z" fill="#ffffff" stroke="#ff2e88" stroke-width="2.5"/>
+          <!-- body in Hawaiian shirt -->
+          <ellipse cx="238" cy="238" rx="66" ry="46" fill="#00a8a8"/>
+          <circle cx="208" cy="226" r="7" fill="#ff2e88"/><circle cx="238" cy="248" r="6" fill="#ffd23d"/>
+          <circle cx="266" cy="224" r="7" fill="#ff6fab"/><circle cx="222" cy="256" r="5" fill="#ffffff"/>
+          <path d="M196 214 Q238 232 280 214 L280 232 Q238 250 196 232 Z" fill="#008f8f" opacity=".7"/>
+          <!-- gold chain -->
+          <path d="M222 198 Q252 222 282 198" stroke="#ffd23d" stroke-width="5" fill="none"/>
+          <circle cx="252" cy="216" r="7" fill="#ffd23d" stroke="#c48a00" stroke-width="1.5"/>
+          <text x="252" y="220" text-anchor="middle" font-size="8" font-weight="bold" fill="#7a5200">FP</text>
           <!-- head -->
-          <circle cx="252" cy="158" r="47" fill="#f8b4c8"/>
-          <!-- ear -->
-          <path class="ear" d="M222 122 Q214 92 240 96 Q252 112 244 128 Z" fill="#e282a4"/>
-          <path d="M282 116 Q296 92 310 108 Q306 130 290 134 Z" fill="#e282a4"/>
-          <!-- snout -->
-          <ellipse cx="282" cy="168" rx="19" ry="14" fill="#e282a4"/>
-          <circle cx="276" cy="168" r="3.4" fill="#b34a70"/><circle cx="289" cy="168" r="3.4" fill="#b34a70"/>
-          <!-- eye -->
-          <circle cx="256" cy="150" r="5" fill="#26303a"/>
-          <circle cx="258" cy="148" r="1.8" fill="#fff"/>
-          <!-- smile -->
-          <path d="M246 182 Q262 192 278 184" stroke="#b34a70" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <!-- headphones -->
-          <path d="M208 152 Q212 104 254 102 Q298 104 300 150" stroke="#2b3a46" stroke-width="9" fill="none"/>
-          <rect x="198" y="142" width="20" height="34" rx="8" fill="#2b3a46"/>
-          <rect x="292" y="142" width="20" height="34" rx="8" fill="#2b3a46"/>
-          <path d="M302 176 Q316 208 300 224" stroke="#2b3a46" stroke-width="3" fill="none"/>
-          <circle cx="299" cy="227" r="5" fill="#2b3a46"/>
-          <!-- curly tail -->
-          <path d="M176 232 q-16 -4 -12 -16 q3 -10 12 -7 q8 3 4 10" stroke="#e282a4" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <!-- keying arm + hoof -->
-          <g class="keyarm" id="keyArm">
-            <path d="M272 226 Q300 246 306 262" stroke="#f6a8bf" stroke-width="15" fill="none" stroke-linecap="round"/>
-            <ellipse cx="308" cy="264" rx="10" ry="7" fill="#e282a4"/>
+          <circle cx="252" cy="158" r="47" fill="#ffb3d1"/>
+          <path class="ear" d="M222 122 Q214 92 240 96 Q252 112 244 128 Z" fill="#ff6fab"/>
+          <path d="M282 116 Q296 92 310 108 Q306 130 290 134 Z" fill="#ff6fab"/>
+          <ellipse cx="282" cy="168" rx="19" ry="14" fill="#ff6fab"/>
+          <circle cx="276" cy="168" r="3.4" fill="#7a0038"/><circle cx="289" cy="168" r="3.4" fill="#7a0038"/>
+          <!-- aviator sunglasses -->
+          <g>
+            <rect x="228" y="138" width="58" height="24" rx="10" fill="#0a0514" stroke="#ffd23d" stroke-width="2"/>
+            <path d="M236 146 L262 146 L250 156 Z" fill="#00e5ff" opacity=".85"/>
+            <path d="M266 146 L280 146 L272 154 Z" fill="#ff2e88" opacity=".85"/>
+            <line x1="228" y1="146" x2="208" y2="142" stroke="#0a0514" stroke-width="3"/>
           </g>
-          <!-- other hoof resting -->
-          <path d="M214 252 Q196 262 188 258" stroke="#f6a8bf" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M246 182 Q262 192 278 184" stroke="#b34a70" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- neon headphones over shades -->
+          <path d="M208 152 Q212 104 254 102 Q298 104 300 150" stroke="#0a0514" stroke-width="9" fill="none"/>
+          <path d="M208 152 Q212 104 254 102 Q298 104 300 150" stroke="#ff2e88" stroke-width="3" fill="none"/>
+          <rect x="198" y="142" width="20" height="34" rx="8" fill="#0a0514" stroke="#00e5ff" stroke-width="2"/>
+          <rect x="292" y="142" width="20" height="34" rx="8" fill="#0a0514" stroke="#00e5ff" stroke-width="2"/>
+          <path d="M302 176 Q316 208 300 224" stroke="#0a0514" stroke-width="3" fill="none"/>
+          <circle cx="299" cy="227" r="5" fill="#ff2e88"/>
+          <path d="M176 232 q-16 -4 -12 -16 q3 -10 12 -7 q8 3 4 10" stroke="#ff6fab" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <g class="keyarm" id="keyArm">
+            <path d="M272 226 Q300 246 306 262" stroke="#ffb3d1" stroke-width="15" fill="none" stroke-linecap="round"/>
+            <ellipse cx="308" cy="264" rx="10" ry="7" fill="#ff6fab"/>
+          </g>
+          <path d="M214 252 Q196 262 188 258" stroke="#ffb3d1" stroke-width="13" fill="none" stroke-linecap="round"/>
         </g>
-        <!-- straight key -->
+        <!-- straight key — chrome -->
         <g>
-          <rect x="288" y="272" width="52" height="8" rx="3" fill="#5a4632"/>
-          <rect x="308" y="258" width="6" height="14" fill="#8a97a0"/>
-          <circle cx="311" cy="256" r="8" fill="#26303a"/>
+          <rect x="288" y="272" width="52" height="8" rx="3" fill="#0a0514"/>
+          <rect x="308" y="258" width="6" height="14" fill="#c0c8ce"/>
+          <circle cx="311" cy="256" r="8" fill="#ffd23d" stroke="#0a0514" stroke-width="2"/>
         </g>
-        <!-- mug -->
+        <!-- coconut drink instead of mug -->
         <g>
-          <rect x="428" y="238" width="26" height="24" rx="4" fill="#e86a92"/>
-          <path d="M454 244 q12 6 0 12" stroke="#e86a92" stroke-width="4" fill="none"/>
-          <text x="434" y="255" font-size="11" fill="#fff" font-weight="bold">FP</text>
+          <ellipse cx="441" cy="252" rx="15" ry="12" fill="#7a3d14"/>
+          <ellipse cx="441" cy="244" rx="15" ry="5" fill="#fff8e6"/>
+          <line x1="448" y1="242" x2="456" y2="226" stroke="#ff2e88" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="456" cy="226" r="3" fill="#00e5ff"/>
         </g>
       </svg>
 
@@ -425,8 +500,9 @@
 <!-- start overlay -->
 <div class="overlay" id="startOverlay">
   <div class="sheet">
+    <p style="font-family:'Bebas Neue',sans-serif;letter-spacing:.28em;font-size:.85rem;color:#00a8c5;margin:0">★ VICE CITY · 40 METRES · SUNSET SPRINT ★</p>
     <h1>Flying Pigs <span class="fp">CW Sprint</span></h1>
-    <p>The <b>Flying Pig QRP Club International</b> sprint is on! You're the pig at the rig — 5 watts on 40 metres, operating under your own callsign. Stations are calling <b>CQ FP</b>. Answer each one, copy the exchange in Morse — callsign, RST, name, state, and Flying Pig number — and log it accurately. Clean copy wins the sty.</p>
+    <p>The <b>Flying Pig QRP Club International</b> sprint is on — Vice Sty style! You're the pig at the rig — shades on, 5 watts on 40 metres at sunset, operating under your own callsign. Stations are calling <b>CQ FP</b>. Answer each one, copy the exchange in Morse — callsign, RST, name, state, and Flying Pig number — and log it accurately. Clean copy wins the sty.</p>
     <div class="call-entry">
       <label for="myCallInput">Your callsign</label>
       <input id="myCallInput" placeholder="e.g. W1AW" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" />
