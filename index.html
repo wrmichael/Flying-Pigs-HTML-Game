@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Flying Pigs CW Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#cfe8f3; --bg2:#a8d3e8;
+    --panel:#fffdf7; --panel2:#fff4e0; --ink:#26303a; --ink-soft:#5a6a76;
+    --line:#d8cdb4;
+    --pink:#e86a92; --pink-deep:#c94f78; --pig:#f6a8bf; --pig-dark:#e282a4;
+    --amber:#f2a81d; --amber-soft:#ffd97a;
+    --green:#2e9e5b; --green-deep:#1f7a43;
+    --red:#d64545;
+    --radio:#2b3a46; --radio-face:#3d5265; --dial:#ffe9a8; --dial-ink:#5a3d00;
+    --lamp-rx:#37d67a; --lamp-tx:#ff5a4e;
+    --shadow:0 10px 30px rgba(38,48,58,.18);
+    --btn:#1f7a43; --btn-ink:#fff;
+    --field:#ffffff; --field-line:#c9bfa5;
+    --chip:#eef6ea;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1620; --bg2:#12222f;
+      --panel:#1b2836; --panel2:#22303f; --ink:#f0e9da; --ink-soft:#a9b8c2;
+      --line:#3a4c5e;
+      --pink:#f083a6; --pink-deep:#e86a92; --pig:#f6a8bf; --pig-dark:#e282a4;
+      --amber:#ffb52e; --amber-soft:#ffd97a;
+      --green:#3fce7c; --green-deep:#2e9e5b;
+      --radio:#131e28; --radio-face:#243646; --dial:#ffdf85; --dial-ink:#4a3200;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+      --btn:#2e9e5b; --btn-ink:#08130c;
+      --field:#101a24; --field-line:#41586c;
+      --chip:#1e3325;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(255,217,122,.55), transparent 60%),
+      linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    min-height:100vh;
+  }
+  button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+
+  /* ---------- status strip ---------- */
+  .statusbar{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:space-between;
+    background:var(--radio);color:#eaf3f8;border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);
+    border:2px solid rgba(0,0,0,.25);
+  }
+  .stat{display:flex;flex-direction:column;justify-content:center;padding:2px 10px;min-width:86px}
+  .stat .k{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#9fc0d4;font-weight:800}
+  .stat .v{font-family:"Share Tech Mono",monospace;font-size:1.35rem;line-height:1.1;color:var(--dial)}
+  .stat .v small{font-size:.8rem;color:#9fc0d4}
+  .statusbar .grow{flex:1}
+  .wpmbox{display:flex;align-items:center;gap:8px;padding:2px 6px}
+  .wpmbox label{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#9fc0d4;font-weight:800}
+  .wpmbox output{font-family:"Share Tech Mono",monospace;color:var(--dial);font-size:1.1rem;min-width:3.2ch;text-align:right}
+  input[type="range"]{accent-color:var(--amber);width:110px;min-height:2.25rem}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}
+  @media (max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+  .card h2{font-family:"Baloo 2",cursive;font-size:1.25rem;margin:0 0 4px;line-height:1.15}
+  .card .sub{color:var(--ink-soft);font-size:.92rem;margin:0 0 10px}
+
+  /* ---------- shack scene ---------- */
+  .scene{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,#bfe3f2 0%,#e8f6ee 62%,#cfe0b8 62.2%,#bcd69c 100%)}
+  @media (prefers-color-scheme: dark){
+    .scene{background:linear-gradient(180deg,#0e2233 0%,#17364a 62%,#1d2b1a 62.2%,#16240f 100%)}
+  }
+  .freqrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .freq{
+    font-family:"Share Tech Mono",monospace;background:var(--radio);color:var(--dial);
+    border-radius:10px;padding:8px 14px;font-size:1.5rem;letter-spacing:.06em;border:2px inset rgba(0,0,0,.4);
+  }
+  .freq small{display:block;font-size:.62rem;letter-spacing:.18em;color:#9fc0d4;font-family:"Nunito",sans-serif;font-weight:800}
+  .lamps{display:flex;gap:14px;align-items:center;margin-left:auto}
+  .lamp{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.1em;color:var(--ink-soft)}
+  .dot{width:16px;height:16px;border-radius:50%;background:#8a97a0;border:2px solid rgba(0,0,0,.25);transition:background .05s, box-shadow .05s}
+  .dot.rx-on{background:var(--lamp-rx);box-shadow:0 0 12px var(--lamp-rx)}
+  .dot.tx-on{background:var(--lamp-tx);box-shadow:0 0 12px var(--lamp-tx)}
+  .dot.key-on{background:var(--amber);box-shadow:0 0 14px var(--amber)}
+  .smeter{display:flex;gap:3px;align-items:flex-end;height:26px}
+  .smeter i{display:block;width:9px;background:#c8d2d8;border-radius:2px;height:30%}
+  .smeter i.on{background:var(--green)}
+  .smeter i.on.hot{background:var(--amber)}
+  .smeter i.on.over{background:var(--red)}
+  .onair{
+    margin-top:10px;font-family:"Share Tech Mono",monospace;font-size:.95rem;min-height:1.5em;
+    background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:7px 10px;color:var(--ink-soft);
+  }
+  .onair b{color:var(--ink)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .btn{
+    border:none;border-radius:10px;padding:10px 16px;font-weight:800;font-size:.98rem;
+    background:var(--btn);color:var(--btn-ink);box-shadow:0 3px 0 rgba(0,0,0,.25);
+  }
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+  .btn.pink{background:var(--pink-deep);color:#fff}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+  .btn.amber{background:var(--amber);color:#3d2a00}
+  .cost{font-size:.75rem;font-weight:700;opacity:.85}
+  .toggles{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:.88rem;font-weight:700;color:var(--ink-soft)}
+  .toggles label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:2.25rem}
+  .toggles input{width:20px;height:20px;accent-color:var(--green-deep)}
+
+  /* pig animations */
+  .keyarm{transform-origin:298px 268px;transition:transform .06s}
+  .keying .keyarm{transform:rotate(7deg)}
+  .wing{transform-origin:196px 196px}
+  .flying .wing{animation:flap .28s ease-in-out infinite alternate}
+  .flying .pigbody{animation:bob .56s ease-in-out infinite alternate}
+  @keyframes flap{from{transform:rotate(0deg)}to{transform:rotate(-34deg)}}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+  .ear{transform-origin:238px 128px}
+  .listening .ear{animation:wiggle .5s ease-in-out infinite alternate}
+  @keyframes wiggle{from{transform:rotate(0)}to{transform:rotate(-7deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .flying .wing,.flying .pigbody,.listening .ear{animation:none}
+  }
+
+  /* ---------- log form ---------- */
+  .logform{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .logform .full{grid-column:1/-1}
+  .field label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .field label .pts{color:var(--pink-deep);letter-spacing:0;text-transform:none}
+  .field input,.field select{
+    width:100%;font-family:"Share Tech Mono",monospace;font-size:1.12rem;padding:9px 10px;
+    background:var(--field);color:var(--ink);border:2px solid var(--field-line);border-radius:9px;text-transform:uppercase;
+  }
+  .field input:focus,.field select:focus{outline:3px solid var(--amber-soft);border-color:var(--amber)}
+  .scratch{margin-top:12px}
+  .scratch label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .scratch textarea{
+    width:100%;min-height:64px;font-family:"Share Tech Mono",monospace;font-size:1rem;padding:9px 10px;
+    background:var(--field);color:var(--ink);border:2px dashed var(--field-line);border-radius:9px;resize:vertical;
+  }
+  .feedback{margin-top:14px;display:none}
+  .feedback.show{display:block}
+  .fb-head{font-family:"Baloo 2",cursive;font-size:1.15rem;margin-bottom:6px}
+  .fb-rows{display:grid;gap:5px}
+  .fb-row{display:flex;gap:8px;align-items:baseline;font-size:.94rem;background:var(--chip);border-radius:8px;padding:6px 10px;flex-wrap:wrap}
+  .fb-row.bad{background:rgba(214,69,69,.12)}
+  .fb-row .fname{font-weight:800;min-width:74px}
+  .fb-row .yours{font-family:"Share Tech Mono",monospace}
+  .fb-row .corr{font-family:"Share Tech Mono",monospace;color:var(--green-deep);font-weight:700}
+  .fb-row .fpts{margin-left:auto;font-weight:800}
+  .mark{font-weight:900}
+  .mark.ok{color:var(--green-deep)} .mark.no{color:var(--red)}
+  .transcript{margin-top:8px;font-size:.86rem;color:var(--ink-soft)}
+  .transcript code{font-family:"Share Tech Mono",monospace;color:var(--ink);word-break:break-word}
+
+  /* ---------- logbook ---------- */
+  .logbook{margin-top:14px}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:8px;border-bottom:2px solid var(--line)}
+  td{padding:8px;border-bottom:1px solid var(--line);font-family:"Share Tech Mono",monospace}
+  td:first-child,th:first-child{font-family:"Nunito",sans-serif}
+  .empty-log{color:var(--ink-soft);font-style:italic;padding:10px 2px}
+  @media (max-width:640px){
+    table,thead,tbody,tr,td{display:block}
+    thead{display:none}
+    tr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:6px 4px;background:var(--panel2)}
+    td{border:none;padding:3px 8px;display:flex;justify-content:space-between;gap:10px}
+    td::before{content:attr(data-l);font-family:"Nunito",sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  }
+
+  details{margin-top:14px}
+  summary{font-weight:800;cursor:pointer;padding:8px 0;min-height:2.25rem}
+  .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px 14px;font-family:"Share Tech Mono",monospace;font-size:.92rem;margin-top:6px}
+  .chart span b{color:var(--pink-deep)}
+  .rules{font-size:.93rem;line-height:1.55;color:var(--ink)}
+  .rules li{margin-bottom:4px}
+
+  /* ---------- start / end overlays ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(10,18,26,.66);display:flex;align-items:center;justify-content:center;
+    padding:16px;z-index:20;
+  }
+  .overlay.hidden{display:none}
+  .sheet{
+    background:var(--panel);color:var(--ink);border-radius:18px;max-width:560px;width:100%;
+    padding:24px;box-shadow:var(--shadow);max-height:92vh;overflow:auto;border:2px solid var(--pink);
+  }
+  .sheet h1{font-family:"Baloo 2",cursive;font-size:1.7rem;line-height:1.1;margin:0 0 6px}
+  .sheet h1 .fp{color:var(--pink-deep)}
+  .sheet p{line-height:1.55;margin:8px 0}
+  .diffs{display:grid;gap:8px;margin-top:14px}
+  .diff{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;
+    background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);
+  }
+  .diff:hover{border-color:var(--pink)}
+  .diff b{font-family:"Baloo 2",cursive;font-size:1.05rem;display:block}
+  .diff span{font-size:.86rem;color:var(--ink-soft)}
+  .diff .wpm{font-family:"Share Tech Mono",monospace;font-size:1.15rem;color:var(--pink-deep);white-space:nowrap}
+  .call-entry{margin-top:14px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+  .call-entry label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+  .call-entry input{width:100%;font-family:"Share Tech Mono",monospace;font-size:1.25rem;letter-spacing:.08em;padding:10px 12px;background:var(--field);color:var(--ink);border:2px solid var(--field-line);border-radius:9px;text-transform:uppercase}
+  .call-entry input:focus{outline:3px solid var(--amber-soft);border-color:var(--amber)}
+  .call-entry .hint{font-size:.85rem;color:var(--ink-soft);margin:6px 0 0;line-height:1.45}
+  .final-score{font-family:"Share Tech Mono",monospace;font-size:2.4rem;color:var(--pink-deep);line-height:1}
+  .rank{font-family:"Baloo 2",cursive;font-size:1.3rem;margin-top:4px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- status strip -->
+  <div class="statusbar" role="region" aria-label="Contest status">
+    <div class="stat"><span class="k">Your Call</span><span class="v" id="stCall">—</span></div>
+    <div class="stat"><span class="k">Score</span><span class="v" id="stScore">0</span></div>
+    <div class="stat"><span class="k">QSO</span><span class="v"><span id="stQso">0</span><small> / 10</small></span></div>
+    <div class="stat"><span class="k">Streak</span><span class="v" id="stStreak">×0</span></div>
+    <div class="stat"><span class="k">Clock</span><span class="v" id="stClock">00:00</span></div>
+    <div class="grow"></div>
+    <div class="wpmbox">
+      <label for="wpm">Speed</label>
+      <input type="range" id="wpm" min="10" max="30" step="1" value="18" />
+      <output id="wpmOut" for="wpm">18 WPM</output>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- shack -->
+    <section class="card" aria-label="The pig shack">
+      <h2>The Shack — 40 m, QRP</h2>
+      <p class="sub">You're on the key as <b id="opCallDisplay">— pick your callsign to start</b>, Flying Pig operator. Listen for stations calling CQ FP, answer them, copy their exchange, and log it clean — busted copy costs points.</p>
+
+      <svg class="scene" id="sceneSvg" viewBox="0 0 520 340" role="img" aria-label="A smiling pig wearing headphones, sitting at a radio with a Morse key, a small wing on its back">
+        <!-- sky / sun / clouds -->
+        <circle cx="452" cy="46" r="24" fill="#ffd97a"/>
+        <ellipse cx="90" cy="52" rx="42" ry="13" fill="#ffffff" opacity=".85"/>
+        <ellipse cx="330" cy="34" rx="34" ry="10" fill="#ffffff" opacity=".7"/>
+        <!-- antenna mast + wire -->
+        <line x1="486" y1="60" x2="486" y2="212" stroke="#7a6a52" stroke-width="5"/>
+        <line x1="486" y1="66" x2="238" y2="98" stroke="#54626e" stroke-width="2"/>
+        <line x1="486" y1="66" x2="60" y2="120" stroke="#54626e" stroke-width="2"/>
+        <!-- grass -->
+        <rect x="0" y="212" width="520" height="128" fill="rgba(90,140,70,.25)"/>
+        <!-- desk -->
+        <rect x="36" y="262" width="448" height="14" rx="4" fill="#8a5a33"/>
+        <rect x="52" y="276" width="12" height="52" fill="#6f4525"/>
+        <rect x="456" y="276" width="12" height="52" fill="#6f4525"/>
+        <!-- radio -->
+        <g>
+          <rect x="330" y="176" width="150" height="88" rx="10" fill="#2b3a46"/>
+          <rect x="342" y="188" width="86" height="30" rx="5" fill="#ffe9a8"/>
+          <text x="350" y="209" font-family="monospace" font-size="15" fill="#5a3d00">7.030.5</text>
+          <circle cx="452" cy="203" r="13" fill="#54626e"/><circle cx="452" cy="203" r="5" fill="#22303c"/>
+          <circle cx="356" cy="240" r="8" fill="#54626e"/><circle cx="380" cy="240" r="8" fill="#54626e"/>
+          <rect x="404" y="232" width="62" height="9" rx="4" fill="#37d67a" opacity=".8"/>
+          <text x="342" y="170" font-family="sans-serif" font-size="11" font-weight="bold" fill="#8a97a0">FP-40 QRP RIG · 5 W</text>
+        </g>
+        <!-- paper log on desk -->
+        <g transform="rotate(-4 96 246)">
+          <rect x="58" y="222" width="76" height="48" rx="3" fill="#fffdf7" stroke="#d8cdb4"/>
+          <line x1="66" y1="234" x2="126" y2="234" stroke="#c9bfa5" stroke-width="2"/>
+          <line x1="66" y1="246" x2="126" y2="246" stroke="#c9bfa5" stroke-width="2"/>
+          <line x1="66" y1="258" x2="112" y2="258" stroke="#c9bfa5" stroke-width="2"/>
+        </g>
+        <!-- pig -->
+        <g class="pigbody" id="pigBody">
+          <!-- wing -->
+          <path class="wing" id="pigWing" d="M196 196 Q150 150 168 118 Q196 138 204 172 Q206 188 196 196 Z" fill="#ffffff" stroke="#c9d6de" stroke-width="2"/>
+          <!-- body -->
+          <ellipse cx="238" cy="238" rx="66" ry="46" fill="#f6a8bf"/>
+          <!-- head -->
+          <circle cx="252" cy="158" r="47" fill="#f8b4c8"/>
+          <!-- ear -->
+          <path class="ear" d="M222 122 Q214 92 240 96 Q252 112 244 128 Z" fill="#e282a4"/>
+          <path d="M282 116 Q296 92 310 108 Q306 130 290 134 Z" fill="#e282a4"/>
+          <!-- snout -->
+          <ellipse cx="282" cy="168" rx="19" ry="14" fill="#e282a4"/>
+          <circle cx="276" cy="168" r="3.4" fill="#b34a70"/><circle cx="289" cy="168" r="3.4" fill="#b34a70"/>
+          <!-- eye -->
+          <circle cx="256" cy="150" r="5" fill="#26303a"/>
+          <circle cx="258" cy="148" r="1.8" fill="#fff"/>
+          <!-- smile -->
+          <path d="M246 182 Q262 192 278 184" stroke="#b34a70" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- headphones -->
+          <path d="M208 152 Q212 104 254 102 Q298 104 300 150" stroke="#2b3a46" stroke-width="9" fill="none"/>
+          <rect x="198" y="142" width="20" height="34" rx="8" fill="#2b3a46"/>
+          <rect x="292" y="142" width="20" height="34" rx="8" fill="#2b3a46"/>
+          <path d="M302 176 Q316 208 300 224" stroke="#2b3a46" stroke-width="3" fill="none"/>
+          <circle cx="299" cy="227" r="5" fill="#2b3a46"/>
+          <!-- curly tail -->
+          <path d="M176 232 q-16 -4 -12 -16 q3 -10 12 -7 q8 3 4 10" stroke="#e282a4" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <!-- keying arm + hoof -->
+          <g class="keyarm" id="keyArm">
+            <path d="M272 226 Q300 246 306 262" stroke="#f6a8bf" stroke-width="15" fill="none" stroke-linecap="round"/>
+            <ellipse cx="308" cy="264" rx="10" ry="7" fill="#e282a4"/>
+          </g>
+          <!-- other hoof resting -->
+          <path d="M214 252 Q196 262 188 258" stroke="#f6a8bf" stroke-width="13" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- straight key -->
+        <g>
+          <rect x="288" y="272" width="52" height="8" rx="3" fill="#5a4632"/>
+          <rect x="308" y="258" width="6" height="14" fill="#8a97a0"/>
+          <circle cx="311" cy="256" r="8" fill="#26303a"/>
+        </g>
+        <!-- mug -->
+        <g>
+          <rect x="428" y="238" width="26" height="24" rx="4" fill="#e86a92"/>
+          <path d="M454 244 q12 6 0 12" stroke="#e86a92" stroke-width="4" fill="none"/>
+          <text x="434" y="255" font-size="11" fill="#fff" font-weight="bold">FP</text>
+        </g>
+      </svg>
+
+      <div class="freqrow">
+        <div class="freq"><small>Frequency · MHz</small>7.030.5</div>
+        <div class="smeter" id="smeter" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="lamps">
+          <span class="lamp"><span class="dot" id="lampRx"></span>RX</span>
+          <span class="lamp"><span class="dot" id="lampTx"></span>TX</span>
+          <span class="lamp"><span class="dot" id="lampKey"></span>KEY</span>
+        </div>
+      </div>
+
+      <div class="onair" id="onair">Press <b>▶ Hear CQ</b> — a Flying Pig station is out there calling. Headphones recommended.</div>
+
+      <div class="controls">
+        <button class="btn pink" id="btnCq">▶ Hear CQ</button>
+        <button class="btn ghost" id="btnReplayCq" disabled>↻ Replay CQ <span class="cost">−5 pts</span></button>
+        <button class="btn amber" id="btnAnswer" disabled>⚡ Answer — send <span id="answerCall">your call</span></button>
+        <button class="btn ghost" id="btnReplayEx" disabled>↻ Replay exchange <span class="cost">−5 pts</span></button>
+      </div>
+
+      <div class="toggles">
+        <label><input type="checkbox" id="optNoise" checked /> Band noise</label>
+        <label><input type="checkbox" id="optFading" checked /> QSB fading</label>
+        <label><input type="checkbox" id="optShowKey" checked /> Show keying light</label>
+      </div>
+    </section>
+
+    <!-- log form -->
+    <section class="card" aria-label="Log the QSO">
+      <h2>Log the QSO</h2>
+      <p class="sub">Copy it like you hear it. Exact copy scores full points — a one-letter bust still earns partial credit, just like a kind contest checker.</p>
+      <form class="logform" id="logForm" autocomplete="off">
+        <div class="field full">
+          <label for="fCall">Callsign <span class="pts">· 40 pts</span></label>
+          <input id="fCall" placeholder="e.g. K8FP" maxlength="10" />
+        </div>
+        <div class="field">
+          <label for="fRst">RST received <span class="pts">· 10 pts</span></label>
+          <select id="fRst">
+            <option value="">— pick —</option>
+            <option>599</option><option>589</option><option>579</option><option>569</option>
+            <option>559</option><option>549</option><option>449</option><option>339</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fQth">QTH / State <span class="pts">· 15 pts</span></label>
+          <input id="fQth" placeholder="OH" maxlength="3" />
+        </div>
+        <div class="field">
+          <label for="fName">Name <span class="pts">· 20 pts</span></label>
+          <input id="fName" placeholder="e.g. WALT" maxlength="12" style="text-transform:uppercase" />
+        </div>
+        <div class="field">
+          <label for="fFp">FP # or power <span class="pts">· 15 pts</span></label>
+          <input id="fFp" placeholder="214 or 5W" maxlength="6" />
+        </div>
+        <div class="field full">
+          <button class="btn" type="submit" id="btnLog" disabled style="width:100%">Log QSO ✓</button>
+        </div>
+      </form>
+
+      <div class="scratch">
+        <label for="scratch">Scratch pad — jot your copy here, it's not scored</label>
+        <textarea id="scratch" placeholder="Copy the CW here as it comes in…"></textarea>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- logbook -->
+  <section class="card logbook" aria-label="Contest log">
+    <h2>Contest Log</h2>
+    <div id="logEmpty" class="empty-log">No QSOs logged yet. The band is open and the pigs are restless…</div>
+    <table id="logTable" style="display:none">
+      <thead><tr><th>#</th><th>Call</th><th>RST</th><th>Name</th><th>QTH</th><th>FP / Pwr</th><th>Pts</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+
+    <details>
+      <summary>How scoring works</summary>
+      <ul class="rules">
+        <li><b>100 points per QSO:</b> callsign 40, name 20, QTH 15, FP number (or power for non-members) 15, RST 10.</li>
+        <li><b>Partial credit:</b> one character wrong in the callsign still earns 20, two wrong earns 10. A near-miss name earns 10.</li>
+        <li><b>Replays cost 5 points</b> off that QSO — real contest ears don't get a rewind, but this is training, so it's cheap.</li>
+        <li><b>Clean-copy streaks pay:</b> every perfect QSO after the first in a streak adds a +10 bonus.</li>
+        <li>Members send <b>FP NR</b> followed by their Flying Pig number. Non-members send their power instead — log it like <b>5W</b>.</li>
+        <li>Work all <b>10 QSOs</b> to finish the sprint and earn your pig rank.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Morse reference chart</summary>
+      <div class="chart" id="chart"></div>
+    </details>
+  </section>
+</div>
+
+<!-- start overlay -->
+<div class="overlay" id="startOverlay">
+  <div class="sheet">
+    <h1>Flying Pigs <span class="fp">CW Sprint</span></h1>
+    <p>The <b>Flying Pig QRP Club International</b> sprint is on! You're the pig at the rig — 5 watts on 40 metres, operating under your own callsign. Stations are calling <b>CQ FP</b>. Answer each one, copy the exchange in Morse — callsign, RST, name, state, and Flying Pig number — and log it accurately. Clean copy wins the sty.</p>
+    <div class="call-entry">
+      <label for="myCallInput">Your callsign</label>
+      <input id="myCallInput" placeholder="e.g. W1AW" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+      <p class="hint">Play as yourself — enter your own callsign. No callsign? Leave it blank and we'll assign you a random one for this sprint.</p>
+    </div>
+    <p style="font-size:.92rem">🔊 Sound on — the CW is real audio. Pick your speed to start:</p>
+    <div class="diffs">
+      <button class="diff" data-wpm="13"><span><b>Piglet Pace</b><span>Learning the code. Exchanges sent at a friendly trot.</span></span><span class="wpm">13 WPM</span></button>
+      <button class="diff" data-wpm="18"><span><b>Barnyard Standard</b><span>A proper contest trot for the seasoned pig.</span></span><span class="wpm">18 WPM</span></button>
+      <button class="diff" data-wpm="25"><span><b>Full Gallop</b><span>Hot hooves. For pigs who copy in their sleep.</span></span><span class="wpm">25 WPM</span></button>
+    </div>
+    <p style="font-size:.85rem;color:var(--ink-soft)">You can change speed any time with the slider up top. Ten QSOs per sprint.</p>
+  </div>
+</div>
+
+<!-- end overlay -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="sheet" style="text-align:center">
+    <h1>Sprint <span class="fp">Complete!</span></h1>
+    <div class="final-score" id="finalScore">0</div>
+    <div class="rank" id="finalRank"></div>
+    <p id="finalText"></p>
+    <button class="btn pink" id="btnAgain" style="margin-top:10px">↻ Run Another Sprint</button>
+  </div>
+</div>
+
+<p class="sr" aria-live="polite" id="srStatus"></p>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var MY_CALL = "";
+var MY_CALL_WAS_RANDOM = false;
+var TOTAL_QSOS = 10;
+var STATIONS = [
+  {call:"K8FP",  name:"WALT",  qth:"OH", rst:"599", fp:"12"},
+  {call:"N3PIG", name:"SUE",   qth:"PA", rst:"579", fp:"104"},
+  {call:"W9SCH", name:"JIM",   qth:"IL", rst:"599", fp:"221"},
+  {call:"KA8W",  name:"TOM",   qth:"MI", rst:"559", fp:"87"},
+  {call:"WB8QPG",name:"MARY",  qth:"OH", rst:"599", fp:"340"},
+  {call:"K2FP",  name:"BOB",   qth:"NY", rst:"579", fp:"45"},
+  {call:"N8QRP", name:"DAVE",  qth:"WV", rst:"599", fp:"512"},
+  {call:"W4PIG", name:"CAROL", qth:"NC", rst:"569", fp:"198"},
+  {call:"KD8HOG",name:"STEVE", qth:"OH", rst:"599", fp:"77"},
+  {call:"N0FP",  name:"LARRY", qth:"MO", rst:"549", fp:"633"},
+  {call:"W7SWN", name:"PEG",   qth:"OR", rst:"579", fp:"289"},
+  {call:"K5OIK", name:"HANK",  qth:"TX", rst:"599", fp:"156"},
+  {call:"VE3FP", name:"GORD",  qth:"ON", rst:"599", fp:"410"},
+  {call:"N9AW",  name:"JOE",   qth:"WI", rst:"559", fp:"93"},
+  {call:"W1AW",  name:"HIRAM", qth:"CT", rst:"599", fp:"1"},
+  {call:"KB3SOW",name:"LISA",  qth:"PA", rst:"579", fp:"724"},
+  {call:"K7PIG", name:"RUSS",  qth:"AZ", rst:"599", fp:"260"},
+  {call:"N4STY", name:"BETTY", qth:"AL", rst:"449", fp:"318"},
+  {call:"W8CWO", name:"FRED",  qth:"MI", rst:"599", fp:"59"},
+  {call:"K9TROT",name:"ED",    qth:"IN", rst:"579", fp:"481"},
+  {call:"WA5PIG",name:"SAM",   qth:"OK", rst:"599", fp:null, pwr:"5"},
+  {call:"N6QRP", name:"ANN",   qth:"CA", rst:"559", fp:null, pwr:"3"},
+  {call:"K3HAM", name:"PAUL",  qth:"MD", rst:"599", fp:null, pwr:"5"},
+  {call:"W2OINK",name:"RICK",  qth:"NJ", rst:"579", fp:"842"}
+];
+var MORSE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
+  "/":"-..-.","?":"..--..","=":"-...-",".":".-.-.-",",":"--..--"};
+MORSE.R = ".-.";
+
+/* ================= callsign ================= */
+function generateRandomCall(){
+  var prefixes = ["K","W","N","KA","KB","KC","KD","KE","KF","KG","KI","KJ","KK","KM","KN","KO","KR","KS","KW","WA","WB","WD","WE","WJ","WK","WN","NA","NB","NC","ND","NF","NG","NI","NJ","NK","NM"];
+  var taken = STATIONS.map(function(s){ return s.call; });
+  var call = "";
+  do {
+    var prefix = prefixes[Math.floor(Math.random()*prefixes.length)];
+    var digit = Math.floor(Math.random()*10);
+    var suffixLen = 1 + Math.floor(Math.random()*3);
+    var suffix = "";
+    for (var i=0;i<suffixLen;i++) suffix += String.fromCharCode(65 + Math.floor(Math.random()*26));
+    call = prefix + digit + suffix;
+  } while (taken.indexOf(call) !== -1);
+  return call;
+}
+function resolveMyCall(){
+  var raw = ($("myCallInput").value || "").toUpperCase().replace(/[^A-Z0-9\/]/g,"").slice(0,10);
+  if (raw){
+    MY_CALL = raw;
+    MY_CALL_WAS_RANDOM = false;
+  } else {
+    MY_CALL = generateRandomCall();
+    MY_CALL_WAS_RANDOM = true;
+  }
+  updateCallDisplay();
+  return MY_CALL;
+}
+function updateCallDisplay(){
+  var display = MY_CALL || "—";
+  $("stCall").textContent = display;
+  $("opCallDisplay").textContent = MY_CALL ? MY_CALL : "— pick your callsign to start";
+  $("answerCall").textContent = MY_CALL ? MY_CALL : "your call";
+}
+
+/* ================= state ================= */
+var S = {
+  started:false, score:0, qsoNum:0, streak:0, bestStreak:0,
+  phase:"idle", /* idle | cq | answered | exchange | done */
+  current:null, usedIdx:[], replayCost:0, perfectThisQso:true,
+  playing:false, playToken:0, startTime:null, timerId:null, logged:[]
+};
+
+/* ================= audio ================= */
+var AC = null, masterGain = null, noiseNode = null;
+function ensureAudio(){
+  if (AC) { if (AC.state === "suspended") AC.resume(); return; }
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  AC = new Ctx();
+  masterGain = AC.createGain(); masterGain.gain.value = 0.9; masterGain.connect(AC.destination);
+  startNoise();
+}
+function startNoise(){
+  if (!AC || noiseNode) return;
+  var len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate);
+  var d = buf.getChannelData(0);
+  for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * 0.5;
+  var src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+  var filt = AC.createBiquadFilter(); filt.type = "bandpass"; filt.frequency.value = 700; filt.Q.value = 0.6;
+  var g = AC.createGain(); g.gain.value = document.getElementById("optNoise").checked ? 0.012 : 0;
+  src.connect(filt); filt.connect(g); g.connect(AC.destination); src.start();
+  noiseNode = g;
+}
+function tone(freq, t, dur, vol){
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+  g.gain.setValueAtTime(vol, t + Math.max(0.007, dur - 0.006));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(masterGain);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+
+/* ================= dom helpers ================= */
+function $(id){ return document.getElementById(id); }
+function setOnAir(html){ $("onair").innerHTML = html; }
+function sr(msg){ $("srStatus").textContent = msg; }
+function getWpm(){ return parseInt($("wpm").value, 10); }
+
+function setLamps(mode, keyDown){
+  $("lampRx").className = "dot" + (mode === "rx" ? " rx-on" : "");
+  $("lampTx").className = "dot" + (mode === "tx" ? " tx-on" : "");
+  var showKey = $("optShowKey").checked;
+  $("lampKey").className = "dot" + (keyDown && showKey ? " key-on" : "");
+  $("sceneSvg").classList.toggle("keying", !!keyDown && mode === "tx");
+  $("sceneSvg").classList.toggle("listening", mode === "rx");
+}
+function setSMeter(level){
+  var bars = $("smeter").children;
+  for (var i=0;i<bars.length;i++){
+    bars[i].className = i < level ? ("on" + (i>=8 ? " over" : i>=6 ? " hot" : "")) : "";
+    bars[i].style.height = (22 + i*7) + "%";
+  }
+}
+
+/* ================= cw player ================= */
+function playMorse(text, opts){
+  opts = opts || {};
+  ensureAudio();
+  if (!AC) return Promise.resolve();
+  var token = ++S.playToken;
+  S.playing = true;
+  var wpm = opts.wpm || getWpm();
+  var unit = 1200 / wpm; /* ms */
+  var freq = opts.freq || 640;
+  var mode = opts.mode || "rx";
+  var fading = $("optFading").checked && mode === "rx";
+  /* build element timeline */
+  var seq = []; /* {on:bool, units} */
+  var words = text.toUpperCase().split(" ");
+  words.forEach(function(word, wi){
+    for (var ci=0; ci<word.length; ci++){
+      var code = MORSE[word[ci]];
+      if (!code) continue;
+      for (var ei=0; ei<code.length; ei++){
+        seq.push({on:true, units: code[ei] === "." ? 1 : 3});
+        if (ei < code.length-1) seq.push({on:false, units:1});
+      }
+      if (ci < word.length-1) seq.push({on:false, units:3});
+    }
+    if (wi < words.length-1) seq.push({on:false, units:7});
+  });
+  var startAt = AC.currentTime + 0.08;
+  var t = startAt;
+  var events = [];
+  seq.forEach(function(el){
+    var durS = el.units * unit / 1000;
+    if (el.on){
+      var vol = 0.22;
+      if (fading) vol = 0.10 + Math.random() * 0.16;
+      tone(freq, t, durS, vol);
+      events.push({t:t, on:true});
+      events.push({t:t + durS, on:false});
+    }
+    t += durS;
+  });
+  var totalMs = (t - startAt) * 1000;
+  /* visual keying via rAF-ish interval */
+  var iv = setInterval(function(){
+    if (token !== S.playToken){ clearInterval(iv); return; }
+    var now = AC.currentTime;
+    var state = false;
+    for (var i=0;i<events.length;i++){ if (events[i].t <= now) state = events[i].on; else break; }
+    setLamps(mode, state);
+    if (mode === "rx") setSMeter(state ? 5 + Math.floor(Math.random()*5) : 2 + Math.floor(Math.random()*2));
+    else setSMeter(state ? 9 : 7);
+  }, 30);
+  return new Promise(function(resolve){
+    setTimeout(function(){
+      clearInterval(iv);
+      if (token === S.playToken){ S.playing = false; setLamps(null,false); setSMeter(0); }
+      resolve();
+    }, totalMs + 120);
+  });
+}
+function stopPlayback(){
+  S.playToken++;
+  S.playing = false;
+  setLamps(null,false); setSMeter(0);
+}
+
+/* ================= game flow ================= */
+function pickStation(){
+  var avail = STATIONS.map(function(_,i){return i;}).filter(function(i){ return S.usedIdx.indexOf(i) === -1; });
+  if (!avail.length){ S.usedIdx = []; avail = STATIONS.map(function(_,i){return i;}); }
+  var idx = avail[Math.floor(Math.random()*avail.length)];
+  S.usedIdx.push(idx);
+  return STATIONS[idx];
+}
+function cqText(st){ return "CQ FP CQ FP DE " + st.call + " " + st.call + " FP K"; }
+function exchangeText(st){
+  var tail = st.fp ? ("FP NR " + st.fp + " " + st.fp) : ("PWR " + st.pwr + " W");
+  return MY_CALL + " DE " + st.call + " = UR RST " + st.rst + " " + st.rst +
+         " = NAME HR IS " + st.name + " " + st.name + " = QTH " + st.qth + " = " + tail + " = HW CPI? BK";
+}
+function replyText(st){ return st.call + " DE " + MY_CALL + " " + MY_CALL + " K"; }
+
+function newQso(){
+  S.current = pickStation();
+  S.phase = "cq";
+  S.replayCost = 0;
+  S.perfectThisQso = true;
+  $("btnCq").disabled = false;
+  $("btnReplayCq").disabled = true;
+  $("btnAnswer").disabled = true;
+  $("btnReplayEx").disabled = true;
+  $("btnLog").disabled = true;
+  ["fCall","fName","fQth","fFp"].forEach(function(id){ $(id).value = ""; });
+  $("fRst").value = "";
+  $("scratch").value = "";
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  setOnAir("A station is calling <b>CQ FP</b> somewhere in the noise… press <b>▶ Hear CQ</b> and copy that callsign!");
+  sr("New QSO ready. Press Hear CQ.");
+}
+
+async function hearCq(isReplay){
+  if (S.playing || !S.current) return;
+  if (isReplay){ S.replayCost += 5; }
+  $("btnCq").disabled = true; $("btnReplayCq").disabled = true; $("btnAnswer").disabled = true;
+  setOnAir("📻 Listening… copy the callsign — the KEY lamp follows the code.");
+  sr("Playing CQ. Listen for the callsign.");
+  await playMorse(cqText(S.current), {mode:"rx", freq: 600 + Math.random()*120});
+  if (S.phase !== "cq") return;
+  setOnAir("He's calling <b>CQ FP</b>. Type his callsign in the log, then hit <b>⚡ Answer</b> to call him back.");
+  $("btnReplayCq").disabled = false;
+  $("btnAnswer").disabled = false;
+  $("fCall").focus();
+  sr("CQ finished. Enter the callsign and answer.");
+}
+
+async function answer(){
+  if (S.playing || !S.current || S.phase !== "cq") return;
+  S.phase = "answered";
+  $("btnReplayCq").disabled = true; $("btnAnswer").disabled = true;
+  setOnAir("🐷 <b>You (" + escapeHtml(MY_CALL) + ") are sending…</b> watch your hoof on the key!");
+  sr("Sending your reply.");
+  await playMorse(replyText(S.current), {mode:"tx", freq: 700});
+  setOnAir("📻 He came back to you! Copy the full exchange: <b>RST · NAME · QTH · FP number</b> (or his power if he's not a member).");
+  sr("Playing the exchange. Copy RST, name, QTH and FP number.");
+  S.phase = "exchange";
+  await playMorse(exchangeText(S.current), {mode:"rx", freq: 620 + Math.random()*100});
+  if (S.phase !== "exchange") return;
+  setOnAir("That's the exchange. Fill in the log and hit <b>Log QSO ✓</b> — or replay it for −5 pts if the QSB ate a letter.");
+  $("btnReplayEx").disabled = false;
+  $("btnLog").disabled = false;
+  sr("Exchange finished. Complete the log.");
+}
+
+async function replayExchange(){
+  if (S.playing || !S.current || S.phase !== "exchange") return;
+  S.replayCost += 5;
+  $("btnReplayEx").disabled = true; $("btnLog").disabled = true;
+  setOnAir("📻 Replaying the exchange… listen for what you missed.");
+  await playMorse(exchangeText(S.current), {mode:"rx", freq: 620});
+  if (S.phase !== "exchange") return;
+  setOnAir("Log it when you're ready.");
+  $("btnReplayEx").disabled = false; $("btnLog").disabled = false;
+}
+
+/* ================= scoring ================= */
+function lev(a, b){
+  var m = a.length, n = b.length, dp = [], i, j;
+  for (i=0;i<=m;i++){ dp[i] = [i]; }
+  for (j=0;j<=n;j++){ dp[0][j] = j; }
+  for (i=1;i<=m;i++) for (j=1;j<=n;j++)
+    dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1] + (a[i-1]===b[j-1] ? 0 : 1));
+  return dp[m][n];
+}
+function norm(v){ return (v || "").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+function scoreField(yours, correct, exactPts, oneOffPts, twoOffPts){
+  var d = lev(norm(yours), norm(correct));
+  if (d === 0) return {pts: exactPts, d:0};
+  if (d === 1) return {pts: oneOffPts, d:1};
+  if (d === 2 && twoOffPts) return {pts: twoOffPts, d:2};
+  return {pts: 0, d:d};
+}
+
+function logQso(ev){
+  ev.preventDefault();
+  if (!S.current || S.phase !== "exchange" || S.playing) return;
+  var st = S.current;
+  var fpCorrect = st.fp ? String(st.fp) : (st.pwr + "W");
+  var rows = [
+    {name:"Callsign", yours: $("fCall").value || "—", correct: st.call,
+     r: scoreField($("fCall").value, st.call, 40, 20, 10)},
+    {name:"RST", yours: $("fRst").value || "—", correct: st.rst,
+     r: scoreField($("fRst").value, st.rst, 10, 5, 0)},
+    {name:"Name", yours: ($("fName").value || "—").toUpperCase(), correct: st.name,
+     r: scoreField($("fName").value, st.name, 20, 10, 0)},
+    {name:"QTH", yours: ($("fQth").value || "—").toUpperCase(), correct: st.qth,
+     r: scoreField($("fQth").value, st.qth, 15, 5, 0)},
+    {name:"FP / Pwr", yours: ($("fFp").value || "—").toUpperCase(), correct: fpCorrect,
+     r: scoreField($("fFp").value, fpCorrect, 15, 5, 0)}
+  ];
+  var raw = rows.reduce(function(s,r){ return s + r.r.pts; }, 0);
+  var perfect = rows.every(function(r){ return r.r.d === 0; });
+  var pts = Math.max(0, raw - S.replayCost);
+  var bonus = 0;
+  if (perfect){
+    S.streak++;
+    S.bestStreak = Math.max(S.bestStreak, S.streak);
+    if (S.streak >= 2) bonus = 10;
+  } else { S.streak = 0; }
+  pts += bonus;
+  S.score += pts;
+  S.qsoNum++;
+  S.logged.push({st:st, pts:pts, fpCorrect:fpCorrect});
+  S.phase = "done";
+
+  /* feedback */
+  var fb = $("feedback");
+  var head = perfect
+    ? "🎉 Perfect copy — the pig takes wing! +" + pts + " pts"
+    : "Logged — +" + pts + " pts. Here's the checker's report:";
+  var html = "<div class='fb-head'>" + head + "</div><div class='fb-rows'>";
+  rows.forEach(function(r){
+    var ok = r.r.d === 0;
+    html += "<div class='fb-row" + (ok ? "" : " bad") + "'>" +
+      "<span class='mark " + (ok ? "ok'>✓" : "no'>✗") + "</span>" +
+      "<span class='fname'>" + r.name + "</span>" +
+      "<span class='yours'>" + escapeHtml(r.yours) + "</span>" +
+      (ok ? "" : "<span>→ correct: <span class='corr'>" + r.correct + "</span></span>") +
+      "<span class='fpts'>" + r.r.pts + " pts</span></div>";
+  });
+  if (S.replayCost) html += "<div class='fb-row bad'><span class='fname'>Replays</span><span>Used the rewind</span><span class='fpts'>−" + S.replayCost + " pts</span></div>";
+  if (bonus) html += "<div class='fb-row'><span class='fname'>Streak</span><span>Clean-copy streak ×" + S.streak + "</span><span class='fpts'>+" + bonus + " pts</span></div>";
+  html += "</div>";
+  html += "<div class='transcript'>What he actually sent: <code>" + escapeHtml(exchangeText(st)) + "</code></div>";
+  html += "<div style='margin-top:12px'><button class='btn pink' id='btnNext' type='button'>" +
+          (S.qsoNum >= TOTAL_QSOS ? "Finish the Sprint 🏁" : "Next QSO →") + "</button></div>";
+  fb.innerHTML = html;
+  fb.className = "feedback show";
+  $("btnNext").addEventListener("click", nextStep);
+
+  /* pig flies on perfect copy */
+  if (perfect){
+    $("sceneSvg").classList.add("flying");
+    setTimeout(function(){ $("sceneSvg").classList.remove("flying"); }, 2600);
+  }
+  setOnAir(perfect ? "✈️ <b>Snort-worthy copy!</b> Wings out — that one goes in the log in ink."
+                   : "In the log. The checker was kind — check the report and tune on.");
+  $("btnLog").disabled = true; $("btnReplayEx").disabled = true;
+  updateStatus(); renderLog();
+  sr("QSO logged for " + pts + " points. " + (perfect ? "Perfect copy." : "See the checker report."));
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function nextStep(){
+  if (S.qsoNum >= TOTAL_QSOS) return endGame();
+  newQso();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ================= status / log / timer ================= */
+function updateStatus(){
+  $("stScore").textContent = S.score;
+  $("stQso").textContent = S.qsoNum;
+  $("stStreak").textContent = "×" + S.streak;
+}
+function renderLog(){
+  if (!S.logged.length) return;
+  $("logEmpty").style.display = "none";
+  $("logTable").style.display = "";
+  var tb = $("logBody"); tb.innerHTML = "";
+  S.logged.forEach(function(e, i){
+    var tr = document.createElement("tr");
+    var cells = [String(i+1), e.st.call, e.st.rst, e.st.name, e.st.qth, e.fpCorrect, e.pts + " pts"];
+    var labels = ["#","Call","RST","Name","QTH","FP / Pwr","Pts"];
+    cells.forEach(function(c, ci){
+      var td = document.createElement("td");
+      td.setAttribute("data-l", labels[ci]);
+      td.textContent = c;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+function startClock(){
+  S.startTime = Date.now();
+  clearInterval(S.timerId);
+  S.timerId = setInterval(function(){
+    var s = Math.floor((Date.now() - S.startTime) / 1000);
+    var mm = String(Math.floor(s/60)).padStart(2,"0"), ss = String(s%60).padStart(2,"0");
+    $("stClock").textContent = mm + ":" + ss;
+  }, 500);
+}
+
+/* ================= end game ================= */
+function rankFor(score){
+  var max = TOTAL_QSOS * 110;
+  var pct = score / max;
+  if (pct >= 0.92) return {rank:"🏆 Grand Hog of the Sty", text:"Copy like that wins sprints. The other pigs are framing your logbook page."};
+  if (pct >= 0.78) return {rank:"✈️ Flying Ace Pig", text:"Wings earned and then some — clean, fast copy with barely a bust."};
+  if (pct >= 0.60) return {rank:"🐷 Seasoned Sow-per Operator", text:"Solid contest ears. A few busts kept you off the podium, but the log is respectable."};
+  if (pct >= 0.40) return {rank:"🌱 Barnyard Apprentice", text:"The QSOs got logged and the pig stayed airborne — mostly. More practice trots will sharpen the copy."};
+  return {rank:"🐽 Piglet in Training", text:"Every flying pig starts on the ground. Run it again slower and copy one element at a time — callsign first, then the exchange."};
+}
+function endGame(){
+  clearInterval(S.timerId);
+  var r = rankFor(S.score);
+  var perfects = S.logged.filter(function(e){ return e.pts >= 100; }).length;
+  $("finalScore").textContent = S.score + " pts";
+  $("finalRank").textContent = r.rank;
+  $("finalText").textContent = r.text + " Operating as " + (MY_CALL || "—") + (MY_CALL_WAS_RANDOM ? " (randomly assigned)" : "") + ", you worked " + S.qsoNum + " stations with " + perfects +
+    " perfect copies and a best clean streak of ×" + S.bestStreak + ". Final clock: " + $("stClock").textContent + ".";
+  $("endOverlay").classList.remove("hidden");
+  setOnAir("🏁 <b>Sprint over!</b> Ten QSOs in the log. Time for the pig to hang up the headphones and hit the trough.");
+  sr("Sprint complete. Final score " + S.score + ".");
+}
+function resetGame(){
+  stopPlayback();
+  S.score = 0; S.qsoNum = 0; S.streak = 0; S.bestStreak = 0; S.usedIdx = []; S.logged = [];
+  $("logBody").innerHTML = "";
+  $("logTable").style.display = "none";
+  $("logEmpty").style.display = "";
+  $("endOverlay").classList.add("hidden");
+  updateStatus(); startClock(); newQso();
+}
+
+/* ================= wiring ================= */
+$("wpm").addEventListener("input", function(){ $("wpmOut").textContent = $("wpm").value + " WPM"; });
+$("btnCq").addEventListener("click", function(){ hearCq(false); });
+$("btnReplayCq").addEventListener("click", function(){ hearCq(true); });
+$("btnAnswer").addEventListener("click", answer);
+$("btnReplayEx").addEventListener("click", replayExchange);
+$("logForm").addEventListener("submit", logQso);
+$("btnAgain").addEventListener("click", resetGame);
+$("optNoise").addEventListener("change", function(){
+  if (noiseNode) noiseNode.gain.value = $("optNoise").checked ? 0.012 : 0;
+});
+/* live-uppercase the callsign field as the operator types */
+$("myCallInput").addEventListener("input", function(){
+  var v = $("myCallInput").value.toUpperCase().replace(/[^A-Z0-9\/]/g,"").slice(0,10);
+  if ($("myCallInput").value !== v) $("myCallInput").value = v;
+});
+document.querySelectorAll(".diff").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    $("wpm").value = btn.getAttribute("data-wpm");
+    $("wpmOut").textContent = btn.getAttribute("data-wpm") + " WPM";
+    resolveMyCall();
+    ensureAudio();
+    $("startOverlay").classList.add("hidden");
+    S.started = true;
+    startClock(); newQso();
+    if (MY_CALL_WAS_RANDOM){
+      setOnAir("🎲 No callsign entered — you're operating as <b>" + escapeHtml(MY_CALL) + "</b> for this sprint. A station is calling <b>CQ FP</b>… press <b>▶ Hear CQ</b> and copy that callsign!");
+      sr("No callsign entered. You were assigned the random callsign " + MY_CALL + ". Press Hear CQ.");
+    } else {
+      setOnAir("You're operating as <b>" + escapeHtml(MY_CALL) + "</b>. A station is calling <b>CQ FP</b>… press <b>▶ Hear CQ</b> and copy that callsign!");
+      sr("Operating as " + MY_CALL + ". Press Hear CQ.");
+    }
+  });
+});
+/* chart */
+(function(){
+  var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  var html = "";
+  for (var i=0;i<letters.length;i++){
+    var c = letters[i];
+    html += "<span><b>" + c + "</b> " + MORSE[c].replace(/-/g,"–") + "</span>";
+  }
+  $("chart").innerHTML = html;
+})();
+updateStatus();
+updateCallDisplay();
+setSMeter(0);
+</script>
+</body>
+</html>
