@@ -28,8 +28,15 @@ the sty.
    with a `SYS 2061` BASIC stub, so plain `RUN` works.)
 3. The splash screen appears: big gold **AC9HP** lettering,
    Indiana-Jones movie-title style, while the SID repeatedly sends
-   `CQ CQ FP AC9HP K` in Morse at 40 WPM.
-4. Press any key to go to the title screen, then any key again.
+   `CQ CQ FP AC9HP K` in Morse at 40 WPM. (The splash keeps
+   Wayne's own call, AC9HP; the title screens use the club call.)
+4. Press any key to go to the title screen. It shows the club
+   call **W8PIG** — the Flying Pigs International QRP Club
+   station. Press **C** for a credits page (created by Wayne R.
+   Michael, **AC9HP**, for the Flying Pigs International QRP
+   Club, club call **W8PIG**); any key on the credits page
+   takes you back to the title screen. Any other key on the
+   title screen starts the game.
 5. Enter **your callsign** (up to 10 characters, A–Z and 0–9).
    Leave it blank and press RETURN — a random US-style callsign
    (e.g. `K3AB`, `W7XY`) is assigned to you for the sprint.
@@ -87,7 +94,7 @@ Requires the cc65 suite (`ca65`, `ld65`) and VICE's `c1541`:
 ```
 
 That assembles `flying-pigs.asm`, links it to
-`flying-pigs-cw-trainer.prg` (load address $0801, 5,333 bytes),
+`flying-pigs-cw-trainer.prg` (load address $0801, 5,663 bytes),
 and writes it into a fresh `flying-pigs-cw-trainer.d64`
 (disk name `flying pigs`, id `fp`) as file `FLYING PIGS`.
 
@@ -99,6 +106,12 @@ Files:
 - `flying-pigs-cw-trainer.prg` — the assembled program.
 - `flying-pigs-cw-trainer.d64` — the disk image (174,848 bytes,
   standard 35-track 1541 format).
+
+The title screens show the club call **W8PIG**; the splash screen
+still shows Wayne's own call **AC9HP** in big gold letters and
+still keys `CQ CQ FP AC9HP K` at 40 WPM. A credits page (press
+**C** on the title screen) credits Wayne R. Michael, **AC9HP**,
+and the Flying Pigs International QRP Club (club call **W8PIG**).
 
 ## What was simplified vs the web version
 
@@ -146,28 +159,40 @@ Files:
 ## Verification
 
 - Assembled cleanly with ca65 2.18 / ld65 (cc65 2.19):
-  `flying-pigs-cw-trainer.prg`, load address $0801, 5,333 bytes
-  (5,331 bytes of code/data + 2-byte load header), BASIC stub
+  `flying-pigs-cw-trainer.prg`, load address $0801, 5,663 bytes
+  (5,661 bytes of code/data + 2-byte load header), BASIC stub
   `10 SYS 2061`.
 - Disk image built with VICE `c1541`: `flying pigs,fp`,
-  21 blocks used, 643 free, file `FLYING PIGS` (PRG) verified
+  23 blocks used, 641 free, file `FLYING PIGS` (PRG) verified
   present with `c1541 -dir`, and the PRG re-read from the
   image matches the assembled file.
 - Played end-to-end in VICE x64sc 3.7.1 (headless, via the
-  remote monitor; test driver in `test/vice_test.py`, log in
-  `test/vice_test.log` — 126 checks, 0 failures): booted to the
-  splash screen (gold AC9HP verified in a screenshot), SID
-  frequency registers confirmed at ~700 Hz with the gate
-  toggling while Morse played, callsign entry accepted `AC9HP`,
-  speed select accepted, and all 10 QSOs played by typing the
-  exact answers read back from the station table. Scores:
-  QSO 1 = 100, QSO 2 = 95 (a deliberate replay, −5), QSO 3 =
-  100, QSOs 4–10 = 110 each (clean-copy streak bonus +10),
-  total **1065**, final rank **Grand Hog of the Sty**, contest
-  log shown, and the game ended with `73 AND OINK! DE AC9HP`
-  and returned to BASIC. (The automated playthrough used the
-  remote monitor to read the station data from RAM, since the
-  tester can't hear the Morse.)
+  remote monitor; test driver in `test/vice_test_w8pig.py`,
+  log in `test/vice_test_w8pig.log` — 71 checks, 0 failures):
+  booted to the splash screen (gold AC9HP verified, plus the
+  new `CLUB CALL: W8PIG` caption line), SID frequency registers
+  confirmed at ~700 Hz with the gate toggling while Morse
+  played, the title screen shows **CLUB CALL: W8PIG**, pressing
+  **C** opens the credits page (Wayne R. Michael, **AC9HP**,
+  Flying Pigs International QRP Club, club call **W8PIG**) and
+  any key returns to the title screen, callsign entry accepted
+  `AC9HP`, speed select accepted, and all 10 QSOs played by
+  typing the exact answers read back from the station table.
+  Scores: QSO 1 = 100, QSO 2 = 95 (a deliberate replay, −5),
+  QSO 3 = 100, QSOs 4–10 = 110 each (clean-copy streak
+  bonus +10), total **1065**, final rank **Grand Hog of the
+  Sty**, contest log shown, and the game ended with
+  `73 AND OINK! DE AC9HP` and returned to BASIC. (The automated
+  playthrough used the remote monitor to read the station data
+  from RAM, since the tester can't hear the Morse.) The earlier
+  126-check playthrough of the pre-W8PIG build is in
+  `test/vice_test.log`.
+- Note for future edits: the test drivers read game variables
+  from fixed RAM addresses (e.g. `MYCALL`, `SCORE_LO`). Adding
+  code or text moves those variables, so after any change that
+  grows the program, re-derive the addresses from the ca65
+  listing (`ca65 -l`) and update `test/vice_test.py` and
+  `test/vice_test_w8pig.py` before re-running them.
 - Two real bugs were caught by that playthrough and fixed
   before delivery: station names were stored space-padded
   ("ALICE "), so typing the name as heard lost points — names

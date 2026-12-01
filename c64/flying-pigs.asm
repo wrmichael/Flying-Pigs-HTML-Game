@@ -9,7 +9,10 @@
 ;
 ; Splash screen: big gold AC9HP (Indiana-Jones style movie title,
 ; large block lettering) while the SID loops "CQ CQ FP AC9HP K"
-; at 40 WPM until a key is pressed.
+; at 40 WPM until a key is pressed. The splash keeps Wayne's own
+; call AC9HP; the title screens use the club call W8PIG.
+; Press C on the title screen for a credits page (Wayne AC9HP
+; and the Flying Pigs International QRP Club, club call W8PIG).
 ;
 ; Controls (keyboard only):
 ;   any key ............ dismiss splash / continue past screens
@@ -695,6 +698,30 @@ title_screen:
         jsr clear_screen
         ldx #<txt_title
         ldy #>txt_title
+        jsr print_xy
+        ldx #<txt_title_keys
+        ldy #>txt_title_keys
+        jsr print_line
+        jsr flush_keys
+        jsr wait_key
+        cmp #'C'
+        beq ts_credits
+        cmp #'c'
+        beq ts_credits
+        jsr flush_keys
+        rts
+ts_credits:
+        jsr credits_screen
+        jmp title_screen        ; back to the title after credits
+
+; =====================================================================
+; Credits screen -- reached from the title screen with C.
+; Any key returns to the title screen.
+; =====================================================================
+credits_screen:
+        jsr clear_screen
+        ldx #<txt_credits
+        ldy #>txt_credits
         jsr print_xy
         jsr press_any_key
         rts
@@ -1859,7 +1886,8 @@ txt_splash_cap:
         .byte 13,13,13,13,13,13,13,13,13,13
         .byte "         WAYNE R. MICHAEL", 13
         .byte "  FLYING PIGS INTERNATIONAL QRP CLUB", 13
-        .byte "         PRESENTS THE CW SPRINT", 13, 0
+        .byte "         PRESENTS THE CW SPRINT", 13
+        .byte "            CLUB CALL: W8PIG", 13, 0
 txt_presskey2:
         .byte "         PRESS ANY KEY TO START", 13, 0
 txt_presskey:
@@ -1878,6 +1906,7 @@ txt_title:
         .byte 13
         .byte "  FLYING PIGS CW TRAINER", 13
         .byte "  FLYING PIG QRP CLUB INTERNATIONAL", 13
+        .byte "  CLUB CALL: W8PIG", 13
         .byte 13
         .byte "  YOU ARE THE PIG AT THE RIG, 5 WATTS", 13
         .byte "  ON 40 METRES. STATIONS CALL CQ FP.", 13
@@ -1886,6 +1915,28 @@ txt_title:
         .byte 13
         .byte "  10 QSOS PER SPRINT. CLEAN COPY WINS.", 13
         .byte 13, 0
+
+txt_title_keys:
+        .byte "  PRESS C FOR CREDITS,", 13
+        .byte "  ANY OTHER KEY TO PLAY", 13, 0
+
+txt_credits:
+        .byte "  FLYING PIGS CW TRAINER", 13
+        .byte 13
+        .byte "  CREDITS", 13
+        .byte 13
+        .byte "  CREATED BY", 13
+        .byte "  WAYNE R. MICHAEL", 13
+        .byte "  AC9HP", 13
+        .byte 13
+        .byte "  FLYING PIGS INTERNATIONAL", 13
+        .byte "  QRP CLUB", 13
+        .byte "  CLUB CALL: W8PIG", 13
+        .byte 13
+        .byte "  6502 ASSEMBLY FOR THE", 13
+        .byte "  COMMODORE 64", 13
+        .byte 13
+        .byte "  73 AND OINK!", 13, 0
 
 txt_call_prompt:
         .byte "YOUR CALLSIGN (10 CHARS MAX).", 13
