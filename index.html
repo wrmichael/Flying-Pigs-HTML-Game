@@ -8,7 +8,7 @@
 <title>Flying Pigs CW Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Yellowtail&family=Bebas+Neue&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Yellowtail&family=Bebas+Neue&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 <style>
 
   :root{
@@ -198,6 +198,70 @@
   .chart span b{color:var(--pink-deep)}
   .rules{font-size:.93rem;line-height:1.55;color:var(--ink)}
   .rules li{margin-bottom:4px}
+
+  /* ---------- splash — Indiana Jones style gold title card ---------- */
+  .splash{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    padding:24px 16px;overflow:hidden;text-align:center;
+    background:
+      radial-gradient(720px 340px at 50% 38%, rgba(255,184,0,.22) 0%, transparent 62%),
+      radial-gradient(900px 500px at 50% 110%, rgba(255,46,136,.38) 0%, transparent 60%),
+      linear-gradient(180deg,#0a0514 0%, #1e0a38 34%, #3d0f2e 58%, #0d2b4d 100%);
+    transition:opacity .65s ease, visibility .65s ease;
+  }
+  .splash::before{
+    content:"";position:absolute;left:50%;top:46%;width:min(78vw,620px);height:min(78vw,620px);
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:.9;
+    background:repeating-linear-gradient(180deg,#ffd23d 0 26px,#ff7a18 26px 52px,#ff2e88 52px 78px);
+    -webkit-mask-image:linear-gradient(180deg,black 0 62%,transparent 78%);mask-image:linear-gradient(180deg,black 0 62%,transparent 78%);
+    filter:blur(.2px);opacity:.18;
+  }
+  .splash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+  .splash-inner{position:relative;max-width:760px;width:100%;animation:splashIn 1s cubic-bezier(.2,.9,.25,1) both}
+  .splash-kicker{
+    font-family:"Bebas Neue",sans-serif;letter-spacing:.34em;text-transform:uppercase;
+    font-size:clamp(.72rem,2.4vw,.92rem);color:#7df9ff;margin:0 0 10px;text-shadow:0 0 14px rgba(0,229,255,.8);
+  }
+  .splash-presents{
+    font-family:"Yellowtail",cursive;font-size:clamp(1.35rem,4vw,2rem);color:#ff7ac0;
+    margin:0 0 2px;transform:rotate(-2deg);text-shadow:2px 3px 0 rgba(0,0,0,.85);
+  }
+  .splash-call{
+    font-family:"Audiowide",system-ui,sans-serif;font-weight:400;
+    font-size:clamp(4.8rem,19vw,11.5rem);line-height:.92;letter-spacing:.015em;
+    margin:6px 0 4px;text-transform:uppercase;
+    background:linear-gradient(180deg,#fffde7 0%,#fff3a6 14%,#ffe066 28%,#ffd700 42%,#ffb800 56%,#ff9500 70%,#e07b00 84%,#9c5a00 100%);
+    background-size:100% 220%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    -webkit-text-stroke:2px rgba(90,42,0,.28);
+    filter:drop-shadow(0 3px 0 #5c1a00) drop-shadow(0 7px 0 rgba(60,12,0,.55)) drop-shadow(0 16px 28px rgba(0,0,0,.85)) drop-shadow(0 0 34px rgba(255,184,0,.42));
+    animation:goldShine 3.2s ease-in-out infinite;
+  }
+  .splash-rule{width:min(420px,72vw);height:3px;margin:14px auto 12px;background:linear-gradient(90deg,transparent,#ffd700 18%,#fff3a6 50%,#ffd700 82%,transparent);box-shadow:0 0 16px rgba(255,215,0,.75);border-radius:999px}
+  .splash-morse{font-family:"Share Tech Mono",monospace;color:#eafcff;font-size:clamp(.82rem,2.8vw,1.05rem);letter-spacing:.28em;margin:0;text-shadow:0 0 10px rgba(0,229,255,.65)}
+  .splash-tag{color:#ffe6f2;font-size:clamp(.95rem,3vw,1.08rem);line-height:1.55;margin:14px auto 0;max-width:520px}
+  .splash-tag b{color:#ffd23d}
+  .splash-enter{
+    margin-top:22px;border:2px solid #ffd700;background:linear-gradient(180deg,#3a2200,#1a0f00);
+    color:#ffe066;font-family:"Bebas Neue",sans-serif;letter-spacing:.18em;font-size:1.08rem;
+    padding:12px 26px 10px;border-radius:999px;box-shadow:0 0 0 4px rgba(0,0,0,.45),0 0 24px rgba(255,184,0,.35), inset 0 1px 0 rgba(255,255,255,.35);
+    text-transform:uppercase;
+  }
+  .splash-enter:hover,.splash-enter:focus-visible{background:linear-gradient(180deg,#ffd700,#ff9500);color:#1a0f00;outline:none}
+  .splash-hint{margin:12px 0 0;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72);font-family:"Bebas Neue",sans-serif}
+  .splash-sid{
+    display:inline-flex;align-items:center;gap:9px;margin:14px auto 0;padding:8px 14px;border-radius:999px;
+    background:rgba(10,5,20,.72);border:1.5px solid rgba(0,229,255,.65);box-shadow:inset 0 0 14px rgba(0,229,255,.18), 0 0 16px rgba(0,229,255,.22);
+    font-family:"Share Tech Mono",monospace;font-size:.86rem;color:#eafcff;max-width:92vw;flex-wrap:wrap;justify-content:center;
+  }
+  .splash-sid-dot{width:11px;height:11px;border-radius:50%;background:#5b6b72;flex:none;transition:background .05s, box-shadow .05s}
+  .splash-sid-dot.on{background:#ffd700;box-shadow:0 0 12px #ffd700, 0 0 22px rgba(255,184,0,.8)}
+  .splash-sid-state{color:#7df9ff;font-family:"Bebas Neue",sans-serif;letter-spacing:.12em;font-size:.8rem;text-transform:uppercase}
+  @keyframes splashIn{from{opacity:0;transform:scale(.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes goldShine{0%,100%{background-position:50% 0%}50%{background-position:50% 42%}}
+  @media (prefers-reduced-motion: reduce){
+    .splash-inner,.splash-call{animation:none}
+  }
 
   /* ---------- start / end overlays — GTA poster / loading screen ---------- */
   .overlay{
@@ -497,6 +561,23 @@
   </section>
 </div>
 
+<!-- splash / demo title card -->
+<div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="Splash screen: AC9HP, Flying Pigs CW Sprint">
+  <div class="splash-inner">
+    <p class="splash-kicker">★ Flying Pigs International · QRP Club ★</p>
+    <p class="splash-presents">The Flying Pigs CW Sprint presents</p>
+    <div class="splash-call" aria-label="AC9HP">AC9HP</div>
+    <div class="splash-rule" aria-hidden="true"></div>
+    <p class="splash-morse" aria-hidden="true">-.-. --.- &nbsp; -.-. --.- &nbsp; ..-. .--. &nbsp; .- -.-. ----. .... .--. &nbsp; -.-</p>
+    <div>
+      <span class="splash-sid"><span class="splash-sid-dot" id="splashSidDot" aria-hidden="true"></span><span>CQ CQ FP AC9HP K · 40 WPM</span><span class="splash-sid-state" id="splashSidState">Tap anywhere to hear it</span></span>
+    </div>
+    <p class="splash-tag">An adventure in Morse, <b>Vice Sty</b> style — the home station is already on the air, calling at a full-gallop 40 WPM. Listen to the SID loop, then step into the shack, pick your own callsign, and work the sprint.</p>
+    <button class="splash-enter" id="btnEnterSplash" type="button">Enter the Shack →</button>
+    <p class="splash-hint">🔊 Sound on · SID loops until you enter</p>
+  </div>
+</div>
+
 <!-- start overlay -->
 <div class="overlay" id="startOverlay">
   <div class="sheet">
@@ -728,6 +809,141 @@ function stopPlayback(){
   S.playToken++;
   S.playing = false;
   setLamps(null,false); setSMeter(0);
+}
+
+/* ================= splash SID — "CQ CQ FP AC9HP K" at 40 WPM, looping ================= */
+var SPLASH_SID_TEXT = "CQ CQ FP AC9HP K";
+var splashActive = true;
+var splashSidToken = 0;
+var splashSidPlaying = false;
+var splashSidStarting = false;
+var splashSidNodes = [];
+var splashSidIv = null;
+var splashSidTimer = null;
+var splashSidPlayTimer = null;
+
+function setSplashSidState(txt){
+  var el = $("splashSidState");
+  if (el) el.textContent = txt;
+}
+function setSplashDot(on){
+  var d = $("splashSidDot");
+  if (d) d.className = "splash-sid-dot" + (on ? " on" : "");
+}
+function splashTone(freq, t, dur, vol){
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+  g.gain.setValueAtTime(vol, t + Math.max(0.006, dur - 0.005));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(masterGain);
+  splashSidNodes.push(o);
+  o.onended = function(){
+    var i = splashSidNodes.indexOf(o);
+    if (i !== -1) splashSidNodes.splice(i, 1);
+    try { o.disconnect(); g.disconnect(); } catch(e){}
+  };
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function playSplashSidOnce(token){
+  return new Promise(function(resolve){
+    if (!AC){ resolve(); return; }
+    var unit = 1200 / 40; /* fixed 40 WPM, independent of the game speed slider */
+    var seq = [];
+    var words = SPLASH_SID_TEXT.split(" ");
+    words.forEach(function(word, wi){
+      for (var ci=0; ci<word.length; ci++){
+        var code = MORSE[word[ci]];
+        if (!code) continue;
+        for (var ei=0; ei<code.length; ei++){
+          seq.push({on:true, units: code[ei] === "." ? 1 : 3});
+          if (ei < code.length-1) seq.push({on:false, units:1});
+        }
+        if (ci < word.length-1) seq.push({on:false, units:3});
+      }
+      if (wi < words.length-1) seq.push({on:false, units:7});
+    });
+    var startAt = AC.currentTime + 0.08;
+    var t = startAt;
+    var events = [];
+    seq.forEach(function(el){
+      var durS = el.units * unit / 1000;
+      if (el.on){
+        splashTone(700, t, durS, 0.20);
+        events.push({t:t, on:true});
+        events.push({t:t + durS, on:false});
+      }
+      t += durS;
+    });
+    var totalMs = (t - startAt) * 1000;
+    if (splashSidIv) clearInterval(splashSidIv);
+    splashSidIv = setInterval(function(){
+      if (token !== splashSidToken){ clearInterval(splashSidIv); splashSidIv = null; setSplashDot(false); return; }
+      var now = AC.currentTime, state = false;
+      for (var i=0;i<events.length;i++){ if (events[i].t <= now) state = events[i].on; else break; }
+      setSplashDot(state);
+    }, 25);
+    splashSidPlayTimer = setTimeout(function(){
+      if (splashSidIv){ clearInterval(splashSidIv); splashSidIv = null; }
+      setSplashDot(false);
+      resolve();
+    }, totalMs + 120);
+  });
+}
+function startSplashSidLoop(){
+  if (!splashActive || splashSidPlaying || splashSidStarting) return;
+  ensureAudio();
+  if (!AC){ setSplashSidState("Audio unavailable"); return; }
+  var begin = function(){
+    splashSidStarting = false;
+    if (!splashActive || splashSidPlaying) return;
+    if (AC.state !== "running"){ setSplashSidState("Tap anywhere to hear it"); return; }
+    splashSidPlaying = true;
+    var token = ++splashSidToken;
+    setSplashSidState("Now playing — looping");
+    (function iterate(){
+      if (token !== splashSidToken || !splashActive) return;
+      playSplashSidOnce(token).then(function(){
+        if (token !== splashSidToken || !splashActive) return;
+        splashSidTimer = setTimeout(iterate, 850);
+      });
+    })();
+  };
+  if (AC.state === "suspended"){
+    splashSidStarting = true;
+    var p = null;
+    try { p = AC.resume(); } catch(e){}
+    if (p && typeof p.then === "function") p.then(begin).catch(function(){ splashSidStarting = false; setSplashSidState("Tap anywhere to hear it"); });
+    else begin();
+  } else {
+    begin();
+  }
+}
+function stopSplashSid(){
+  splashSidToken++;
+  splashSidPlaying = false;
+  splashSidStarting = false;
+  if (splashSidIv){ clearInterval(splashSidIv); splashSidIv = null; }
+  if (splashSidTimer){ clearTimeout(splashSidTimer); splashSidTimer = null; }
+  if (splashSidPlayTimer){ clearTimeout(splashSidPlayTimer); splashSidPlayTimer = null; }
+  var nodes = splashSidNodes.slice();
+  splashSidNodes = [];
+  nodes.forEach(function(o){
+    try { o.onended = null; o.stop(); } catch(e){}
+    try { o.disconnect(); } catch(e){}
+  });
+  setSplashDot(false);
+}
+function dismissSplash(){
+  if (!splashActive) return;
+  splashActive = false;
+  stopSplashSid();
+  var sp = $("splash");
+  if (sp) sp.classList.add("hidden");
+  sr("Splash dismissed. AC9HP SID stopped. Pick your callsign and speed to start the sprint.");
+  var inp = $("myCallInput");
+  if (inp) inp.focus();
 }
 
 /* ================= game flow ================= */
@@ -973,6 +1189,16 @@ function resetGame(){
 }
 
 /* ================= wiring ================= */
+/* splash: Enter dismisses + stops the SID; any other first interaction starts it if autoplay was blocked */
+$("btnEnterSplash").addEventListener("click", dismissSplash);
+function splashFirstGesture(e){
+  if (!splashActive) return;
+  if (e.target && e.target.id === "btnEnterSplash") return;
+  startSplashSidLoop();
+}
+document.addEventListener("pointerdown", splashFirstGesture);
+document.addEventListener("touchstart", splashFirstGesture, {passive:true});
+document.addEventListener("keydown", splashFirstGesture);
 $("wpm").addEventListener("input", function(){ $("wpmOut").textContent = $("wpm").value + " WPM"; });
 $("btnCq").addEventListener("click", function(){ hearCq(false); });
 $("btnReplayCq").addEventListener("click", function(){ hearCq(true); });
@@ -990,6 +1216,11 @@ $("myCallInput").addEventListener("input", function(){
 });
 document.querySelectorAll(".diff").forEach(function(btn){
   btn.addEventListener("click", function(){
+    /* game is starting — make sure the splash SID is fully stopped */
+    splashActive = false;
+    stopSplashSid();
+    var sp = $("splash");
+    if (sp) sp.classList.add("hidden");
     $("wpm").value = btn.getAttribute("data-wpm");
     $("wpmOut").textContent = btn.getAttribute("data-wpm") + " WPM";
     resolveMyCall();
@@ -1019,6 +1250,9 @@ document.querySelectorAll(".diff").forEach(function(btn){
 updateStatus();
 updateCallDisplay();
 setSMeter(0);
+/* try to start the splash SID on load; if the browser blocks autoplay audio,
+   splashFirstGesture starts the same loop on the first tap / click / keypress */
+startSplashSidLoop();
 </script>
 </body>
 </html>
