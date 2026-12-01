@@ -7,10 +7,11 @@
 ; callsign, answer, copy the exchange (RST / name / state / FP number
 ; or power), and log it. Accuracy = points. 10 QSOs per sprint.
 ;
-; Splash screen: big gold AC9HP (Indiana-Jones style movie title,
-; large block lettering) while the SID loops "CQ CQ FP AC9HP K"
-; at 40 WPM until a key is pressed. The splash keeps Wayne's own
-; call AC9HP; the title screens use the club call W8PIG.
+; Splash screen: big gold W8PIG (Indiana-Jones style movie title,
+; large block lettering) while the SID loops "CQ CQ FP W8PIG K"
+; at 40 WPM until a key is pressed. The splash and title screens
+; use the club call W8PIG; Wayne's own call AC9HP lives on the
+; credits page and the final "73 AND OINK! DE AC9HP" sign-off.
 ; Press C on the title screen for a credits page (Wayne AC9HP
 ; and the Flying Pigs International QRP Club, club call W8PIG).
 ;
@@ -73,7 +74,7 @@ start:
         jsr sid_init
         jsr flush_keys
 
-        jsr splash_screen       ; gold AC9HP + looping CQ at 40 WPM
+        jsr splash_screen       ; gold W8PIG + looping CQ at 40 WPM
 
 game_start:
         jsr title_screen
@@ -488,9 +489,9 @@ print_a:
         jmp print_u16
 
 ; =====================================================================
-; Splash screen -- big gold AC9HP, Indiana-Jones style title
+; Splash screen -- big gold W8PIG, Indiana-Jones style title
 ; Letters are drawn as 5x7 block bitmaps in gold ($07) on black.
-; While it shows, the SID loops "CQ CQ FP AC9HP K" at 40 WPM
+; While it shows, the SID loops "CQ CQ FP W8PIG K" at 40 WPM
 ; until any key is pressed.
 ; =====================================================================
 splash_screen:
@@ -510,7 +511,7 @@ splash_screen:
         ldy #>txt_blank
         jsr print_line
 
-        ; draw AC9HP big: 5 chars x 6 cols = 29 wide, start col 5, row 4
+        ; draw W8PIG big: 5 chars x 6 cols = 29 wide, start col 5, row 4
         lda #<big_letters
         sta big_ptr
         lda #>big_letters
@@ -570,13 +571,13 @@ splash_done:
         jsr flush_keys
         rts
 
-; Draw one big letter: A = 'A','C','9','H' or 'P'.
+; Draw one big letter: A = 'A','C','9','H','P','W','8','I' or 'G'.
 ; big_x = screen column, big_y = screen row. Uses big_ptr (unused here,
 ; bitmaps are looked up from big_font by letter index).
 draw_big_char:
         sta tmp_char
         stx save_x              ; preserve caller's X (letter index)
-        ; find bitmap index: A=0 C=1 9=2 H=3 P=4
+        ; find bitmap index: A=0 C=1 9=2 H=3 P=4 W=5 8=6 I=7 G=8
         cmp #'A'
         beq dbc_a
         cmp #'C'
@@ -585,7 +586,15 @@ draw_big_char:
         beq dbc_9
         cmp #'H'
         beq dbc_h
-        lda #$04                ; P
+        cmp #'P'
+        beq dbc_p
+        cmp #'W'
+        beq dbc_w
+        cmp #'8'
+        beq dbc_8
+        cmp #'I'
+        beq dbc_i
+        lda #$08                ; G
         jmp dbc_go
 dbc_a:  lda #$00
         jmp dbc_go
@@ -594,6 +603,14 @@ dbc_c:  lda #$01
 dbc_9:  lda #$02
         jmp dbc_go
 dbc_h:  lda #$03
+        jmp dbc_go
+dbc_p:  lda #$04
+        jmp dbc_go
+dbc_w:  lda #$05
+        jmp dbc_go
+dbc_8:  lda #$06
+        jmp dbc_go
+dbc_i:  lda #$07
 dbc_go:
         sta tmp                 ; bitmap index
         asl a
@@ -674,17 +691,21 @@ sa_done:
         rts
 
 ; 5x7 bitmaps, bits in the top 5 bits of each byte (1 = block).
-; A, C, 9, H, P
+; A, C, 9, H, P, W, 8, I, G
 big_font:
         .byte $70,$88,$88,$F8,$88,$88,$88  ; A
         .byte $70,$88,$80,$80,$80,$88,$70  ; C
         .byte $70,$88,$88,$78,$08,$88,$70  ; 9
         .byte $88,$88,$88,$F8,$88,$88,$88  ; H
         .byte $F0,$88,$88,$F0,$80,$80,$80  ; P
+        .byte $88,$88,$88,$88,$A8,$A8,$50  ; W
+        .byte $70,$88,$88,$70,$88,$88,$70  ; 8
+        .byte $F8,$20,$20,$20,$20,$20,$F8  ; I
+        .byte $70,$88,$80,$B8,$88,$88,$70  ; G
 big_letters:
-        .byte "AC9HP"
+        .byte "W8PIG"
 splash_msg:
-        .byte "CQ CQ FP AC9HP K", 0
+        .byte "CQ CQ FP W8PIG K", 0
 
 ; =====================================================================
 ; Title screen
@@ -1886,8 +1907,7 @@ txt_splash_cap:
         .byte 13,13,13,13,13,13,13,13,13,13
         .byte "         WAYNE R. MICHAEL", 13
         .byte "  FLYING PIGS INTERNATIONAL QRP CLUB", 13
-        .byte "         PRESENTS THE CW SPRINT", 13
-        .byte "            CLUB CALL: W8PIG", 13, 0
+        .byte "         PRESENTS THE CW SPRINT", 13, 0
 txt_presskey2:
         .byte "         PRESS ANY KEY TO START", 13, 0
 txt_presskey:

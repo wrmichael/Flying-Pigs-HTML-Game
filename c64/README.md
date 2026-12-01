@@ -26,10 +26,11 @@ the sty.
    (On an SD2IEC the device number may be 8, 9, 10 or 11 — use
    whichever yours is. The program loads at $0801 and autostarts
    with a `SYS 2061` BASIC stub, so plain `RUN` works.)
-3. The splash screen appears: big gold **AC9HP** lettering,
+3. The splash screen appears: big gold **W8PIG** lettering,
    Indiana-Jones movie-title style, while the SID repeatedly sends
-   `CQ CQ FP AC9HP K` in Morse at 40 WPM. (The splash keeps
-   Wayne's own call, AC9HP; the title screens use the club call.)
+   `CQ CQ FP W8PIG K` in Morse at 40 WPM — the club call, matching
+   the web version. (Wayne's own call, AC9HP, is on the credits
+   page and the final sign-off.)
 4. Press any key to go to the title screen. It shows the club
    call **W8PIG** — the Flying Pigs International QRP Club
    station. Press **C** for a credits page (created by Wayne R.
@@ -107,17 +108,18 @@ Files:
 - `flying-pigs-cw-trainer.d64` — the disk image (174,848 bytes,
   standard 35-track 1541 format).
 
-The title screens show the club call **W8PIG**; the splash screen
-still shows Wayne's own call **AC9HP** in big gold letters and
-still keys `CQ CQ FP AC9HP K` at 40 WPM. A credits page (press
-**C** on the title screen) credits Wayne R. Michael, **AC9HP**,
-and the Flying Pigs International QRP Club (club call **W8PIG**).
+The splash and title screens show the club call **W8PIG**; the
+splash also keys `CQ CQ FP W8PIG K` at 40 WPM, matching the web
+version. A credits page (press **C** on the title screen) credits
+Wayne R. Michael, **AC9HP**, and the Flying Pigs International
+QRP Club (club call **W8PIG**), and the game signs off with
+`73 AND OINK! DE AC9HP`.
 
 ## What was simplified vs the web version
 
 - **Graphics:** the web game's Vice City sunset scene is a
   PETSCII title screen (a pig face next to a radio, drawn in
-  text) plus the big gold block-letter AC9HP splash. No
+  text) plus the big gold block-letter W8PIG splash. No
   scrolling, no sprites, no colour gradients — the C64 shows
   40×25 text, and that's what this uses.
 - **Audio:** real Morse sidetone from the SID, but no band
@@ -159,8 +161,8 @@ and the Flying Pigs International QRP Club (club call **W8PIG**).
 ## Verification
 
 - Assembled cleanly with ca65 2.18 / ld65 (cc65 2.19):
-  `flying-pigs-cw-trainer.prg`, load address $0801, 5,663 bytes
-  (5,661 bytes of code/data + 2-byte load header), BASIC stub
+  `flying-pigs-cw-trainer.prg`, load address $0801, 5,698 bytes
+  (5,696 bytes of code/data + 2-byte load header), BASIC stub
   `10 SYS 2061`.
 - Disk image built with VICE `c1541`: `flying pigs,fp`,
   23 blocks used, 641 free, file `FLYING PIGS` (PRG) verified
@@ -168,11 +170,13 @@ and the Flying Pigs International QRP Club (club call **W8PIG**).
   image matches the assembled file.
 - Played end-to-end in VICE x64sc 3.7.1 (headless, via the
   remote monitor; test driver in `test/vice_test_w8pig.py`,
-  log in `test/vice_test_w8pig.log` — 71 checks, 0 failures):
-  booted to the splash screen (gold AC9HP verified, plus the
-  new `CLUB CALL: W8PIG` caption line), SID frequency registers
-  confirmed at ~700 Hz with the gate toggling while Morse
-  played, the title screen shows **CLUB CALL: W8PIG**, pressing
+  log in `test/vice_test_w8pig.log` — 74 checks, 0 failures):
+  booted to the splash screen (gold W8PIG block letters verified
+  on screen and in RAM, splash Morse text confirmed as
+  `CQ CQ FP W8PIG K`, no AC9HP anywhere on the splash), SID
+  frequency registers confirmed at ~700 Hz with the gate
+  toggling while Morse played, the title screen shows
+  **CLUB CALL: W8PIG**, pressing
   **C** opens the credits page (Wayne R. Michael, **AC9HP**,
   Flying Pigs International QRP Club, club call **W8PIG**) and
   any key returns to the title screen, callsign entry accepted
