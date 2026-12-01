@@ -257,6 +257,27 @@
   .splash-sound:hover,.splash-sound:focus-visible{background:rgba(0,60,80,.9);outline:none}
   .splash-sound.playing{border-color:#ffd700;color:#ffe066;box-shadow:0 0 20px rgba(255,184,0,.45);opacity:.9}
   .splash-hint{margin:12px 0 0;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72);font-family:"Bebas Neue",sans-serif}
+  .splash-credits-btn{
+    margin-top:14px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#ffe6f2;
+    font-family:"Bebas Neue",sans-serif;letter-spacing:.16em;font-size:.92rem;padding:8px 20px 6px;border-radius:999px;text-transform:uppercase;
+  }
+  .splash-credits-btn:hover,.splash-credits-btn:focus-visible{border-color:#ffd700;color:#ffe066;outline:none}
+  /* ---------- credits page ---------- */
+  .credits-overlay{z-index:70}
+  .credits-sheet{text-align:left}
+  .credits-sheet h1{font-size:2.6rem}
+  .credit-call{
+    font-family:"Audiowide",system-ui,sans-serif;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;letter-spacing:.02em;margin:6px 0 2px;
+    background:linear-gradient(180deg,#fffde7 0%,#ffe066 32%,#ffb800 62%,#9c5a00 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 #5c1a00) drop-shadow(0 6px 14px rgba(0,0,0,.35));
+  }
+  .credit-rows{display:grid;gap:10px;margin-top:16px}
+  .credit-row{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+  .credit-row .ck{font-family:"Bebas Neue",sans-serif;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-deep);display:block;margin-bottom:2px}
+  .credit-row .cv{font-size:1rem;line-height:1.5;color:var(--ink)}
+  .credit-row .cv b{color:var(--ink)}
+  .credits-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
   .splash-sid{
     display:inline-flex;align-items:center;gap:9px;margin:14px auto 0;padding:8px 14px;border-radius:999px;
     background:rgba(10,5,20,.72);border:1.5px solid rgba(0,229,255,.65);box-shadow:inset 0 0 14px rgba(0,229,255,.18), 0 0 16px rgba(0,229,255,.22);
@@ -566,24 +587,30 @@
       <summary>Morse reference chart</summary>
       <div class="chart" id="chart"></div>
     </details>
+
+    <p style="margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <button class="btn ghost" id="btnMainCredits" type="button" style="font-size:.95rem;padding:8px 16px 6px">Credits — W8PIG · AC9HP</button>
+      <span style="font-size:.88rem;color:var(--ink-soft)">Club call <b>W8PIG</b> · Created by <b>AC9HP</b></span>
+    </p>
   </section>
 </div>
 
-<!-- splash / demo title card -->
-<div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="Splash screen: AC9HP, Flying Pigs CW Sprint">
+<!-- splash / demo title card — club call W8PIG -->
+<div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="Splash screen: W8PIG, Flying Pigs CW Sprint">
   <div class="splash-inner">
     <p class="splash-kicker">★ Flying Pigs International · QRP Club ★</p>
     <p class="splash-presents">The Flying Pigs CW Sprint presents</p>
-    <div class="splash-call" aria-label="AC9HP">AC9HP</div>
+    <div class="splash-call" aria-label="W8PIG">W8PIG</div>
     <div class="splash-rule" aria-hidden="true"></div>
-    <p class="splash-morse" aria-hidden="true">-.-. --.- &nbsp; -.-. --.- &nbsp; ..-. .--. &nbsp; .- -.-. ----. .... .--. &nbsp; -.-</p>
+    <p class="splash-morse" aria-hidden="true">-.-. --.- &nbsp; -.-. --.- &nbsp; ..-. .--. &nbsp; .-- ---.. .--. .. --. &nbsp; -.-</p>
     <div>
-      <span class="splash-sid"><span class="splash-sid-dot" id="splashSidDot" aria-hidden="true"></span><span>CQ CQ FP AC9HP K · 40 WPM</span><span class="splash-sid-state" id="splashSidState">Tap the sound button to hear it</span></span>
+      <span class="splash-sid"><span class="splash-sid-dot" id="splashSidDot" aria-hidden="true"></span><span>CQ CQ FP W8PIG K · 40 WPM</span><span class="splash-sid-state" id="splashSidState">Tap the sound button to hear it</span></span>
     </div>
-    <p class="splash-tag">An adventure in Morse, <b>Vice Sty</b> style — the home station is already on the air, calling at a full-gallop 40 WPM. Listen to the SID loop, then step into the shack, pick your own callsign, and work the sprint.</p>
+    <p class="splash-tag">An adventure in Morse, <b>Vice Sty</b> style — club station <b>W8PIG</b> is already on the air, calling at a full-gallop 40 WPM. Listen to the loop, then step into the shack, pick your own callsign, and work the sprint.</p>
     <button class="splash-sound" id="btnSplashSound" type="button">🔊 Tap here for sound</button>
     <button class="splash-enter" id="btnEnterSplash" type="button">Enter the Shack →</button>
-    <p class="splash-hint">On iPhone, tap sound first — audio can only start after a tap · SID loops until you enter</p>
+    <div><button class="splash-credits-btn" id="btnSplashCredits" type="button">Credits</button></div>
+    <p class="splash-hint">On iPhone, tap sound first — audio can only start after a tap · Loop runs until you enter</p>
   </div>
 </div>
 
@@ -592,6 +619,7 @@
   <div class="sheet">
     <p style="font-family:'Bebas Neue',sans-serif;letter-spacing:.28em;font-size:.85rem;color:#00a8c5;margin:0">★ VICE CITY · 40 METRES · SUNSET SPRINT ★</p>
     <h1>Flying Pigs <span class="fp">CW Sprint</span></h1>
+    <p style="font-family:'Share Tech Mono',monospace;font-size:.95rem;letter-spacing:.14em;margin:2px 0 0;color:var(--ink-soft)">CLUB STATION · <b style="color:var(--pink-deep)">W8PIG</b></p>
     <p>The <b>Flying Pig QRP Club International</b> sprint is on — Vice Sty style! You're the pig at the rig — shades on, 5 watts on 40 metres at sunset, operating under your own callsign. Stations are calling <b>CQ FP</b>. Answer each one, copy the exchange in Morse — callsign, RST, name, state, and Flying Pig number — and log it accurately. Clean copy wins the sty.</p>
     <div class="call-entry">
       <label for="myCallInput">Your callsign</label>
@@ -605,6 +633,38 @@
       <button class="diff" data-wpm="25"><span><b>Full Gallop</b><span>Hot hooves. For pigs who copy in their sleep.</span></span><span class="wpm">25 WPM</span></button>
     </div>
     <p style="font-size:.85rem;color:var(--ink-soft)">You can change speed any time with the slider up top. Ten QSOs per sprint.</p>
+    <p style="margin-top:2px"><button class="btn ghost" id="btnStartCredits" type="button" style="font-size:.95rem;padding:8px 16px 6px">Credits</button></p>
+  </div>
+</div>
+
+<!-- credits page -->
+<div class="overlay credits-overlay hidden" id="creditsOverlay" role="dialog" aria-modal="true" aria-label="Credits">
+  <div class="sheet credits-sheet">
+    <p style="font-family:'Bebas Neue',sans-serif;letter-spacing:.28em;font-size:.85rem;color:#00a8c5;margin:0">★ FLYING PIGS INTERNATIONAL · QRP CLUB ★</p>
+    <h1>Credits</h1>
+    <p>The <b>Flying Pigs CW Trainer</b> — a Vice Sty CW sprint for the Flying Pigs International QRP Club, in HTML and Commodore 64 versions.</p>
+    <div class="credit-rows">
+      <div class="credit-row">
+        <span class="ck">Club station</span>
+        <span class="cv"><b>W8PIG</b> — the Flying Pigs International QRP Club call, heard on the title screens and in the looping <b>CQ CQ FP W8PIG K</b> at 40 WPM.</span>
+      </div>
+      <div class="credit-row">
+        <span class="ck">Created by</span>
+        <div class="credit-call" aria-label="AC9HP">AC9HP</div>
+        <span class="cv"><b>Wayne R. Michael — AC9HP</b><br />Game, CW sprint design, and the shack this pig calls home.</span>
+      </div>
+      <div class="credit-row">
+        <span class="ck">The club</span>
+        <span class="cv">Flying Pigs International QRP Club — low power, straight keys, and pigs that fly on 40 metres.</span>
+      </div>
+      <div class="credit-row">
+        <span class="ck">How to play as yourself</span>
+        <span class="cv">The title screens belong to the club call <b>W8PIG</b>. In the sprint itself you operate under <b>your own callsign</b> — enter it on the start screen, or leave it blank and a random call is assigned for that run.</span>
+      </div>
+    </div>
+    <div class="credits-actions">
+      <button class="btn pink" id="btnCloseCredits" type="button">← Back</button>
+    </div>
   </div>
 </div>
 
@@ -820,8 +880,8 @@ function stopPlayback(){
   setLamps(null,false); setSMeter(0);
 }
 
-/* ================= splash SID — "CQ CQ FP AC9HP K" at 40 WPM, looping ================= */
-var SPLASH_SID_TEXT = "CQ CQ FP AC9HP K";
+/* ================= splash loop — "CQ CQ FP W8PIG K" at 40 WPM, looping ================= */
+var SPLASH_SID_TEXT = "CQ CQ FP W8PIG K";
 var splashActive = true;
 var splashSidToken = 0;
 var splashSidPlaying = false;
@@ -905,7 +965,7 @@ function updateSplashSoundBtn(playing){
   var b = $("btnSplashSound");
   if (!b) return;
   if (playing){
-    b.textContent = "♪ Keying CQ CQ FP AC9HP K — 40 WPM";
+    b.textContent = "♪ Keying CQ CQ FP W8PIG K — 40 WPM";
     b.classList.add("playing");
   } else {
     b.textContent = "🔊 Tap here for sound";
@@ -986,7 +1046,7 @@ function dismissSplash(){
   stopSplashSid();
   var sp = $("splash");
   if (sp) sp.classList.add("hidden");
-  sr("Splash dismissed. AC9HP SID stopped. Pick your callsign and speed to start the sprint.");
+  sr("Splash dismissed. W8PIG loop stopped. Pick your callsign and speed to start the sprint.");
   var inp = $("myCallInput");
   if (inp) inp.focus();
 }
@@ -1234,12 +1294,33 @@ function resetGame(){
 }
 
 /* ================= wiring ================= */
+/* credits page — club call W8PIG on the titles, creator call AC9HP here */
+function openCredits(){
+  var o = $("creditsOverlay");
+  if (o) o.classList.remove("hidden");
+  var b = $("btnCloseCredits");
+  if (b) b.focus();
+}
+function closeCredits(){
+  var o = $("creditsOverlay");
+  if (o) o.classList.add("hidden");
+}
+$("btnSplashCredits").addEventListener("click", openCredits);
+$("btnStartCredits").addEventListener("click", openCredits);
+$("btnMainCredits").addEventListener("click", openCredits);
+$("btnCloseCredits").addEventListener("click", closeCredits);
+$("creditsOverlay").addEventListener("click", function(e){ if (e.target === this) closeCredits(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeCredits(); });
+
 /* splash: Enter dismisses + stops the SID; any other first interaction starts it if autoplay was blocked */
 $("btnEnterSplash").addEventListener("click", dismissSplash);
 $("btnSplashSound").addEventListener("click", function(){ startSplashSidLoop(); });
 function splashFirstGesture(e){
   if (!splashActive) return;
+  if (e.key === "Escape") return;
   if (e.target && e.target.id === "btnEnterSplash") return;
+  if (e.target && (e.target.id === "btnSplashCredits" || e.target.id === "btnStartCredits" || e.target.id === "btnMainCredits" || e.target.id === "btnCloseCredits")) return;
+  if (e.target && e.target.closest && e.target.closest("#creditsOverlay")) return;
   startSplashSidLoop();
 }
 document.addEventListener("pointerdown", splashFirstGesture);
