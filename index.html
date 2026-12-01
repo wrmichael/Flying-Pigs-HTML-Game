@@ -248,6 +248,14 @@
     text-transform:uppercase;
   }
   .splash-enter:hover,.splash-enter:focus-visible{background:linear-gradient(180deg,#ffd700,#ff9500);color:#1a0f00;outline:none}
+  .splash-sound{
+    margin-top:22px;margin-right:10px;vertical-align:top;border:2px solid var(--neon-cyan);background:rgba(10,5,20,.85);
+    color:#7df9ff;font-family:"Bebas Neue",sans-serif;letter-spacing:.16em;font-size:1.05rem;
+    padding:12px 22px 10px;border-radius:999px;box-shadow:0 0 20px rgba(0,229,255,.4), inset 0 0 12px rgba(0,229,255,.16);
+    text-transform:uppercase;
+  }
+  .splash-sound:hover,.splash-sound:focus-visible{background:rgba(0,60,80,.9);outline:none}
+  .splash-sound.playing{border-color:#ffd700;color:#ffe066;box-shadow:0 0 20px rgba(255,184,0,.45);opacity:.9}
   .splash-hint{margin:12px 0 0;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.72);font-family:"Bebas Neue",sans-serif}
   .splash-sid{
     display:inline-flex;align-items:center;gap:9px;margin:14px auto 0;padding:8px 14px;border-radius:999px;
@@ -570,11 +578,12 @@
     <div class="splash-rule" aria-hidden="true"></div>
     <p class="splash-morse" aria-hidden="true">-.-. --.- &nbsp; -.-. --.- &nbsp; ..-. .--. &nbsp; .- -.-. ----. .... .--. &nbsp; -.-</p>
     <div>
-      <span class="splash-sid"><span class="splash-sid-dot" id="splashSidDot" aria-hidden="true"></span><span>CQ CQ FP AC9HP K · 40 WPM</span><span class="splash-sid-state" id="splashSidState">Tap anywhere to hear it</span></span>
+      <span class="splash-sid"><span class="splash-sid-dot" id="splashSidDot" aria-hidden="true"></span><span>CQ CQ FP AC9HP K · 40 WPM</span><span class="splash-sid-state" id="splashSidState">Tap the sound button to hear it</span></span>
     </div>
     <p class="splash-tag">An adventure in Morse, <b>Vice Sty</b> style — the home station is already on the air, calling at a full-gallop 40 WPM. Listen to the SID loop, then step into the shack, pick your own callsign, and work the sprint.</p>
+    <button class="splash-sound" id="btnSplashSound" type="button">🔊 Tap here for sound</button>
     <button class="splash-enter" id="btnEnterSplash" type="button">Enter the Shack →</button>
-    <p class="splash-hint">🔊 Sound on · SID loops until you enter</p>
+    <p class="splash-hint">On iPhone, tap sound first — audio can only start after a tap · SID loops until you enter</p>
   </div>
 </div>
 
@@ -818,6 +827,7 @@ var splashSidToken = 0;
 var splashSidPlaying = false;
 var splashSidStarting = false;
 var splashSidNodes = [];
+var splashSidAttempt = 0;
 var splashSidIv = null;
 var splashSidTimer = null;
 var splashSidPlayTimer = null;
@@ -891,39 +901,74 @@ function playSplashSidOnce(token){
     }, totalMs + 120);
   });
 }
-function startSplashSidLoop(){
-  if (!splashActive || splashSidPlaying || splashSidStarting) return;
-  ensureAudio();
-  if (!AC){ setSplashSidState("Audio unavailable"); return; }
-  var begin = function(){
-    splashSidStarting = false;
-    if (!splashActive || splashSidPlaying) return;
-    if (AC.state !== "running"){ setSplashSidState("Tap anywhere to hear it"); return; }
-    splashSidPlaying = true;
-    var token = ++splashSidToken;
-    setSplashSidState("Now playing — looping");
-    (function iterate(){
-      if (token !== splashSidToken || !splashActive) return;
-      playSplashSidOnce(token).then(function(){
-        if (token !== splashSidToken || !splashActive) return;
-        splashSidTimer = setTimeout(iterate, 850);
-      });
-    })();
-  };
-  if (AC.state === "suspended"){
-    splashSidStarting = true;
-    var p = null;
-    try { p = AC.resume(); } catch(e){}
-    if (p && typeof p.then === "function") p.then(begin).catch(function(){ splashSidStarting = false; setSplashSidState("Tap anywhere to hear it"); });
-    else begin();
+function updateSplashSoundBtn(playing){
+  var b = $("btnSplashSound");
+  if (!b) return;
+  if (playing){
+    b.textContent = "♪ Keying CQ CQ FP AC9HP K — 40 WPM";
+    b.classList.add("playing");
   } else {
-    begin();
+    b.textContent = "🔊 Tap here for sound";
+    b.classList.remove("playing");
   }
+}
+/* iOS unlock: a one-sample silent buffer started inside the tap handler,
+   alongside resume(), is what actually unlocks WebAudio on iPhone Safari
+   and in WKWebView — a resume() issued at page load never completes there. */
+function unlockAudioForIOS(){
+  if (!AC) return;
+  try {
+    var buf = AC.createBuffer(1, 1, AC.sampleRate);
+    var src = AC.createBufferSource();
+    src.buffer = buf;
+    src.connect(masterGain);
+    src.start(0);
+  } catch(e){}
+}
+function beginSplashSidLoop(){
+  if (!splashActive || splashSidPlaying) return;
+  splashSidPlaying = true;
+  splashSidStarting = false;
+  var token = ++splashSidToken;
+  setSplashSidState("Now playing — looping");
+  updateSplashSoundBtn(true);
+  (function iterate(){
+    if (token !== splashSidToken || !splashActive) return;
+    playSplashSidOnce(token).then(function(){
+      if (token !== splashSidToken || !splashActive) return;
+      splashSidTimer = setTimeout(iterate, 850);
+    });
+  })();
+}
+function startSplashSidLoop(){
+  if (!splashActive || splashSidPlaying) return;
+  ensureAudio();
+  if (!AC){ setSplashSidState("Audio unavailable on this device"); return; }
+  unlockAudioForIOS();
+  if (AC.state === "running"){ beginSplashSidLoop(); return; }
+  /* Context is suspended/interrupted (always the case before the first tap
+     on iPhone). Try to resume, but NEVER latch a "starting" flag on the
+     attempt: a resume() issued outside a user gesture leaves its promise
+     pending on iOS, and the old code's stuck flag then blocked every later
+     tap from ever retrying — so the splash stayed silent forever. */
+  setSplashSidState("Starting audio…");
+  var attempt = ++splashSidAttempt;
+  var p = null;
+  try { p = AC.resume(); } catch(e){}
+  var check = function(){
+    if (attempt !== splashSidAttempt || !splashActive || splashSidPlaying) return;
+    if (AC.state === "running") beginSplashSidLoop();
+    else setSplashSidState("Tap the sound button to hear it");
+  };
+  if (p && typeof p.then === "function"){ p.then(check).catch(check); }
+  setTimeout(check, 400);
 }
 function stopSplashSid(){
   splashSidToken++;
+  splashSidAttempt++;
   splashSidPlaying = false;
   splashSidStarting = false;
+  updateSplashSoundBtn(false);
   if (splashSidIv){ clearInterval(splashSidIv); splashSidIv = null; }
   if (splashSidTimer){ clearTimeout(splashSidTimer); splashSidTimer = null; }
   if (splashSidPlayTimer){ clearTimeout(splashSidPlayTimer); splashSidPlayTimer = null; }
@@ -1191,6 +1236,7 @@ function resetGame(){
 /* ================= wiring ================= */
 /* splash: Enter dismisses + stops the SID; any other first interaction starts it if autoplay was blocked */
 $("btnEnterSplash").addEventListener("click", dismissSplash);
+$("btnSplashSound").addEventListener("click", function(){ startSplashSidLoop(); });
 function splashFirstGesture(e){
   if (!splashActive) return;
   if (e.target && e.target.id === "btnEnterSplash") return;
@@ -1198,6 +1244,7 @@ function splashFirstGesture(e){
 }
 document.addEventListener("pointerdown", splashFirstGesture);
 document.addEventListener("touchstart", splashFirstGesture, {passive:true});
+document.addEventListener("click", splashFirstGesture);
 document.addEventListener("keydown", splashFirstGesture);
 $("wpm").addEventListener("input", function(){ $("wpmOut").textContent = $("wpm").value + " WPM"; });
 $("btnCq").addEventListener("click", function(){ hearCq(false); });
