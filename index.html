@@ -454,7 +454,7 @@
       </form>
 
       <div class="scratch">
-        <label for="scratch">Scratch pad — jot your copy here, it's not scored</label>
+        <label for="scratch" id="scratchLabel">Scratch pad — jot your copy here, it's not scored</label>
         <textarea id="scratch" placeholder="Copy the CW here as it comes in…"></textarea>
       </div>
 
@@ -483,7 +483,8 @@
         <li><b>Power:</b> every station runs a different power each QSO — members 0.01–5 W (QRP), everyone else 1–1500 W. Everyone sends their power in Morse now — log it in the <b>Power</b> box (members) or the <b>FP # / Power</b> box (non-members).</li>
         <li><b>Creator:</b> work <b>AC9HP</b> — Wayne, who made this game — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
         <li>Members send <b>FP NR</b> followed by their Flying Pig number, then their power. Non-members send just their power — log it like <b>5W</b>.</li>
-        <li><b>Walk for the Bacon:</b> slow code (5–13 WPM) with friendly niceties — good days, thanks for the call, 73 and OO. <b>Run for the Bacon</b> is contest pace (15+ WPM), just the QSO info.</li>
+        <li><b>Walk for the Bacon</b> (5–13 WPM) and <b>Run for the Bacon</b> (15+ WPM) are contest sprints — just the QSO info, no chat.</li>
+        <li><b>Worked All Pigs:</b> ragchew mode — stations chat about their rig, antenna, weather and dinner. Copy what they say in the <b>notes box</b> for <b>+5 pts per bit</b> you catch, on top of the QSO points.</li>
         <li><b>Silent Keys:</b> calls ending in <b>/SK</b> are Silent Key members — working one earns <b>+25 pts</b> and a memorial QSL card.</li>
         <li><b>Certificate:</b> finish the sprint and you can print or download a certificate with your score, rank and stats.</li>
         <li>Work all <b>10 QSOs</b> to finish the sprint and earn your pig rank.</li>
@@ -536,7 +537,8 @@
     <p style="font-size:.92rem">🔊 Sound on — the CW is real audio. Pick your sprint:</p>
     <div class="diffs">
       <button class="diff" data-mode="walk" data-wpm="10"><span><b>🚶 Walk for the Bacon</b><span>Slow code, friendly pace — stations send good days and 73s at a relaxed trot.</span></span><span class="wpm">5–13 WPM</span></button>
-      <button class="diff" data-mode="run" data-wpm="20"><span><b>🏃 Run for the Bacon</b><span>Contest pace, 15+ WPM — just the QSO info, no niceties, like the real sprints.</span></span><span class="wpm">15–30 WPM</span></button>
+      <button class="diff" data-mode="run" data-wpm="20"><span><b>🏃 Run for the Bacon</b><span>Contest pace, 15+ WPM — just the QSO info, like the real sprints.</span></span><span class="wpm">15–30 WPM</span></button>
+      <button class="diff" data-mode="wap" data-wpm="12"><span><b>🐷 Worked All Pigs</b><span>Ragchew with the pigs — copy the chat in the notes box for bonus points. Relaxed pace.</span></span><span class="wpm">8–18 WPM</span></button>
     </div>
     <p style="font-size:.85rem;color:var(--ink-soft)">You can change speed any time with the slider up top (within your sprint's range). Ten QSOs per sprint.</p>
     <p style="margin-top:2px"><button class="btn ghost" id="btnStartCredits" type="button" style="font-size:.95rem;padding:8px 16px 6px">Credits</button></p>
@@ -1315,16 +1317,43 @@ function randomPower(st){
   }
   return 1 + Math.floor(Math.random()*1500);
 }
-/* niceties — friendly phrases, Walk for the Bacon only; contest mode stays all business */
-var NICETIES = [
-  "GD DAY DE {name}",
-  "NICE TO MEET U DE {name}",
-  "TNX FER CALL DE {name}",
-  "TNX FER QSO",
-  "UR SIG FB",
-  "HPE CU AGN SN",
-  "73 ES OO DE {name}"
+/* ragchew — friendly chat, Worked All Pigs mode only; the sprints stay all business.
+   Each bit has a match key: the bit counts as copied when the key shows up in the notes box. */
+var RAGCHEW = [
+  {text:"GD DAY DE {name}", key:"GDDAY"},
+  {text:"NICE TO MEET U DE {name}", key:"NICETOMEETU"},
+  {text:"TNX FER CALL DE {name}", key:"TNXFERCALL"},
+  {text:"TNX FER QSO", key:"TNXFERQSO"},
+  {text:"UR SIG FB", key:"URSIGFB"},
+  {text:"HPE CU AGN SN", key:"HPECUAGN"},
+  {text:"73 ES OO DE {name}", key:"73ESOO"},
+  {text:"RIG HR IS KX3", key:"KX3"},
+  {text:"RIG HR IS KX2", key:"KX2"},
+  {text:"RIG HR IS FT818", key:"FT818"},
+  {text:"RIG HR IS HOMEBREW", key:"HOMEBREW"},
+  {text:"ANT IS DIPOLE UP 30 FT", key:"DIPOLE"},
+  {text:"ANT IS EFHW IN THE TREES", key:"EFHW"},
+  {text:"ANT IS VERTICAL", key:"VERTICAL"},
+  {text:"WX HR IS SUNNY AND 72F", key:"SUNNY"},
+  {text:"WX HR IS RAIN", key:"RAIN"},
+  {text:"WX HR IS COLD AND WINDY", key:"COLD"},
+  {text:"JUST FINISHED DINNER", key:"DINNER"},
+  {text:"SIPPING COFFEE", key:"COFFEE"},
+  {text:"DOG IS SNORING BY THE RIG", key:"DOG"},
+  {text:"KIDS ARE IN BED", key:"KIDS"},
+  {text:"5 W AND A WIRE", key:"WIRE"},
+  {text:"QRP IS THE WAY", key:"QRP"},
+  {text:"OINK OINK", key:"OINK"}
 ];
+function pickRagchew(st){
+  var pool = RAGCHEW.slice(), out = [];
+  while (out.length < 2 && pool.length){
+    var i = Math.floor(Math.random()*pool.length);
+    var b = pool.splice(i, 1)[0];
+    out.push({text: b.text.replace("{name}", st.name), key: b.key});
+  }
+  return out;
+}
 function pickStation(){
   /* AC9HP is guaranteed once per sprint, at a random QSO */
   var leaderIdx = -1;
@@ -1347,16 +1376,17 @@ function cqText(st){ return "CQ FP CQ FP DE " + st.call + " " + st.call + " FP K
 function exchangeText(st){
   var tail = st.fp ? ("FP NR " + st.fp + " " + st.fp + " = PWR " + st.pwr + " W") : ("PWR " + st.pwr + " W");
   var lid = st.leader ? " = THANKS FOR PLAYING LID" : "";
-  var nice = st.nicety ? (" = " + st.nicety) : "";
+  var chew = (st.ragchew && st.ragchew.length) ? (" = " + st.ragchew.map(function(b){ return b.text; }).join(" = ")) : "";
   return MY_CALL + " DE " + st.call + lid + " = UR RST " + st.rst + " " + st.rst +
-         " = NAME HR IS " + st.name + " " + st.name + " = QTH " + st.qth + " = " + tail + nice + " = HW CPI? BK";
+         " = NAME HR IS " + st.name + " " + st.name + " = QTH " + st.qth + " = " + tail + chew + " = HW CPI? BK";
 }
 function replyText(st){ return st.call + " DE " + MY_CALL + " " + MY_CALL + " K"; }
 
 function newQso(){
   S.current = pickStation();
   S.current.pwr = randomPower(S.current);
-  S.current.nicety = (S.mode === "walk") ? NICETIES[Math.floor(Math.random()*NICETIES.length)].replace("{name}", S.current.name) : "";
+  S.current.ragchew = (S.mode === "wap") ? pickRagchew(S.current) : [];
+  $("scratchLabel").textContent = S.mode === "wap" ? "Ragchew notes — copy what he says here, +5 pts per bit you catch" : "Scratch pad — jot your copy here, it's not scored";
   $("pwrRow").style.display = S.current.fp ? "" : "none";
   $("fpLabel").textContent = S.current.fp ? "FP number" : "Power";
   $("fpPts").textContent = S.current.fp ? "· 10 pts" : "· 20 pts";
@@ -1399,7 +1429,7 @@ async function answer(){
   setOnAir("🐷 <b>You (" + escapeHtml(MY_CALL) + ") are sending…</b> watch your hoof on the key!");
   sr("Sending your reply.");
   await playMorse(replyText(S.current), {mode:"tx", freq: 700});
-  setOnAir("📻 He came back to you! Copy the full exchange: <b>RST · NAME · QTH · FP number · POWER</b> (non-members send just power).");
+  setOnAir("📻 He came back to you! Copy the full exchange: <b>RST · NAME · QTH · FP number · POWER</b> (non-members send just power)." + (S.mode === "wap" ? " And copy his <b>ragchew</b> in the notes box — it scores too." : ""));
   sr("Playing the exchange. Copy RST, name, QTH and FP number.");
   S.phase = "exchange";
   await playMorse(exchangeText(S.current), {mode:"rx", freq: 620 + Math.random()*100});
@@ -1473,9 +1503,19 @@ function logQso(ev){
   if (st.leader){ leaderBonus = 25; pts += leaderBonus; }
   var skBonus = 0;
   if (st.sk){ skBonus = 25; pts += skBonus; }
+  var ragchewPts = 0, ragchewRows = [];
+  if (st.ragchew && st.ragchew.length){
+    var notesNorm = norm($("scratch").value);
+    st.ragchew.forEach(function(b){
+      var caught = notesNorm.indexOf(b.key) !== -1;
+      if (caught) ragchewPts += 5;
+      ragchewRows.push({text:b.text, caught:caught});
+    });
+    pts += ragchewPts;
+  }
   S.score += pts;
   S.qsoNum++;
-  S.logged.push({st:st, pts:pts, fpCorrect:fpCorrect, pwr:st.pwr});
+  S.logged.push({st:st, pts:pts, fpCorrect:fpCorrect, pwr:st.pwr, perfect:perfect});
   S.phase = "done";
 
   /* feedback */
@@ -1497,6 +1537,7 @@ function logQso(ev){
   if (bonus) html += "<div class='fb-row'><span class='fname'>Streak</span><span>Clean-copy streak ×" + S.streak + "</span><span class='fpts'>+" + bonus + " pts</span></div>";
   if (leaderBonus) html += "<div class='fb-row'><span class='fname'>Creator</span><span>Worked the creator — AC9HP!</span><span class='fpts'>+" + leaderBonus + " pts</span></div>";
   if (skBonus) html += "<div class='fb-row'><span class='fname'>Silent Key</span><span>Worked a Silent Key — " + escapeHtml(st.call) + "!</span><span class='fpts'>+" + skBonus + " pts</span></div>";
+  if (ragchewRows.length) html += "<div class='fb-row'><span class='fname'>Ragchew</span><span>" + ragchewRows.map(function(b){ return (b.caught ? "✓ " : "✗ ") + escapeHtml(b.text); }).join("<br>") + "</span><span class='fpts'>+" + ragchewPts + " pts</span></div>";
   html += "</div>";
   html += "<div class='transcript'>What he actually sent: <code>" + escapeHtml(exchangeText(st)) + "</code></div>";
   html += "<div style='margin-top:12px'><button class='btn pink' id='btnNext' type='button'>" +
@@ -1594,14 +1635,17 @@ function rankFor(score){
   if (pct >= 0.40) return {rank:"🌱 Barnyard Apprentice", text:"The QSOs got logged and the pig stayed airborne — mostly. More practice trots will sharpen the copy."};
   return {rank:"🐽 Piglet in Training", text:"Every flying pig starts on the ground. Run it again slower and copy one element at a time — callsign first, then the exchange."};
 }
+function modeName(){
+  return S.mode === "walk" ? "Walk for the Bacon" : (S.mode === "wap" ? "Worked All Pigs" : "Run for the Bacon");
+}
 function endGame(){
   clearInterval(S.timerId);
   var r = rankFor(S.score);
-  var perfects = S.logged.filter(function(e){ return e.pts >= 100; }).length;
+  var perfects = S.logged.filter(function(e){ return e.perfect; }).length;
   $("finalScore").textContent = S.score + " pts";
   $("finalRank").textContent = r.rank;
   $("finalText").textContent = r.text + " Operating as " + (MY_CALL || "—") + (MY_CALL_WAS_RANDOM ? " (randomly assigned)" : "") + ", you worked " + S.qsoNum + " stations with " + perfects +
-    " perfect copies and a best clean streak of ×" + S.bestStreak + ". Final clock: " + $("stClock").textContent + ". Sprint: " + (S.mode === "walk" ? "Walk for the Bacon" : "Run for the Bacon") + ".";
+    " perfect copies and a best clean streak of ×" + S.bestStreak + ". Final clock: " + $("stClock").textContent + ". Sprint: " + modeName() + ".";
   fillCertificate();
   $("endOverlay").classList.remove("hidden");
   setOnAir("🏁 <b>Sprint over!</b> Ten QSOs in the log. Time for the pig to hang up the headphones and hit the trough.");
@@ -1610,11 +1654,11 @@ function endGame(){
 function fillCertificate(){
   var now = new Date();
   $("certCall").textContent = MY_CALL || "—";
-  $("certMode").textContent = S.mode === "walk" ? "Walk for the Bacon" : "Run for the Bacon";
+  $("certMode").textContent = modeName();
   $("certScore").textContent = S.score + " pts";
   $("certRank").textContent = rankFor(S.score).rank;
   $("certQsos").textContent = S.qsoNum + " / " + TOTAL_QSOS;
-  $("certPerfect").textContent = S.logged.filter(function(e){ return e.pts >= 100; }).length;
+  $("certPerfect").textContent = S.logged.filter(function(e){ return e.perfect; }).length;
   $("certStreak").textContent = "×" + S.bestStreak;
   $("certWpm").textContent = $("wpm").value + " WPM";
   $("certClock").textContent = $("stClock").textContent;
@@ -1715,10 +1759,11 @@ document.querySelectorAll(".diff").forEach(function(btn){
     S.mode = mode;
     var wpmEl = $("wpm");
     if (mode === "walk"){ wpmEl.min = 5; wpmEl.max = 13; }
+    else if (mode === "wap"){ wpmEl.min = 8; wpmEl.max = 18; }
     else { wpmEl.min = 15; wpmEl.max = 30; }
     wpmEl.value = btn.getAttribute("data-wpm");
     $("wpmOut").textContent = btn.getAttribute("data-wpm") + " WPM";
-    $("stMode").textContent = mode === "walk" ? "Walk" : "Run";
+    $("stMode").textContent = mode === "walk" ? "Walk" : (mode === "wap" ? "WAP" : "Run");
     resolveMyCall();
     ensureAudio();
     $("startOverlay").classList.add("hidden");
