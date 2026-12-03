@@ -459,7 +459,7 @@
         <li><b>Replays cost 5 points</b> off that QSO — real contest ears don't get a rewind, but this is training, so it's cheap.</li>
         <li><b>Clean-copy streaks pay:</b> every perfect QSO after the first in a streak adds a +10 bonus.</li>
         <li><b>Band sound:</b> static crashes, distant CW and a faint heterodyne — like a real 40 m band. Uncheck <b>HF band sound</b> for just the sidetone.</li>
-        <li><b>Leadership:</b> work <b>AC9HP</b> — club leadership — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
+        <li><b>Creator:</b> work <b>AC9HP</b> — Wayne, who made this game — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
         <li>Members send <b>FP NR</b> followed by their Flying Pig number. Non-members send their power instead — log it like <b>5W</b>.</li>
         <li>Work all <b>10 QSOs</b> to finish the sprint and earn your pig rank.</li>
       </ul>
@@ -565,7 +565,7 @@
   </div>
 </div>
 
-<!-- QSL card popup — shown when you work club leadership -->
+<!-- QSL card popup — shown when you work AC9HP -->
 <div class="overlay hidden" id="qslOverlay" role="dialog" aria-modal="true" aria-label="QSL card from AC9HP">
   <div class="sheet qsl-card">
     <p class="qsl-kicker">★ Flying Pigs International · QRP Club ★</p>
@@ -1062,7 +1062,7 @@ function dismissSplash(){
 
 /* ================= game flow ================= */
 function pickStation(){
-  /* club leadership (AC9HP) is guaranteed once per sprint, at a random QSO */
+  /* AC9HP is guaranteed once per sprint, at a random QSO */
   var leaderIdx = -1;
   for (var i=0;i<STATIONS.length;i++){ if (STATIONS[i].leader){ leaderIdx = i; break; } }
   if (leaderIdx !== -1 && S.usedIdx.indexOf(leaderIdx) === -1 && (S.qsoNum + 1) >= S.leaderSlot){
@@ -1220,7 +1220,7 @@ function logQso(ev){
   });
   if (S.replayCost) html += "<div class='fb-row bad'><span class='fname'>Replays</span><span>Used the rewind</span><span class='fpts'>−" + S.replayCost + " pts</span></div>";
   if (bonus) html += "<div class='fb-row'><span class='fname'>Streak</span><span>Clean-copy streak ×" + S.streak + "</span><span class='fpts'>+" + bonus + " pts</span></div>";
-  if (leaderBonus) html += "<div class='fb-row'><span class='fname'>Leadership</span><span>Worked club leadership — AC9HP!</span><span class='fpts'>+" + leaderBonus + " pts</span></div>";
+  if (leaderBonus) html += "<div class='fb-row'><span class='fname'>Creator</span><span>Worked the creator — AC9HP!</span><span class='fpts'>+" + leaderBonus + " pts</span></div>";
   html += "</div>";
   html += "<div class='transcript'>What he actually sent: <code>" + escapeHtml(exchangeText(st)) + "</code></div>";
   html += "<div style='margin-top:12px'><button class='btn pink' id='btnNext' type='button'>" +
@@ -1229,14 +1229,14 @@ function logQso(ev){
   fb.className = "feedback show";
   $("btnNext").addEventListener("click", nextStep);
 
-  /* leadership: a QSL card for working AC9HP */
+  /* creator bonus: a QSL card for working AC9HP */
   if (st.leader){
     var now = new Date();
     $("qslCall").textContent = MY_CALL;
     $("qslRst").textContent = st.rst;
     $("qslDate").textContent = now.toISOString().slice(0,10);
     $("qslTime").textContent = now.toISOString().slice(11,16) + " UTC";
-    $("qslPts").textContent = "+" + leaderBonus + " leadership bonus — worked club leadership AC9HP!";
+    $("qslPts").textContent = "+" + leaderBonus + " creator bonus — worked AC9HP, who made this game!";
     $("qslOverlay").classList.remove("hidden");
     $("btnCloseQsl").focus();
   }
