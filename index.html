@@ -8,38 +8,36 @@
 <title>Flying Pigs CW Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Yellowtail&family=Bebas+Neue&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Yellowtail&family=Bebas+Neue&family=Baloo+2:wght@500;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 <style>
-
   :root{
-    --bg:#2b0f4c; --bg2:#ff2e88;
-    --panel:#fffafc; --panel2:#fff0f7; --ink:#1b0f2e; --ink-soft:#6b557f;
-    --line:#ffc2dd;
-    --pink:#ff2e88; --pink-deep:#d6006d; --pig:#ffb3d1; --pig-dark:#ff6fab;
-    --amber:#ffb800; --amber-soft:#ffe066;
-    --cyan:#00d9ff; --cyan-deep:#0099cc;
-    --green:#00c853; --green-deep:#008f3a;
-    --red:#ff2b3a;
-    --radio:#0f0518; --radio-face:#1e0a38; --dial:#7df9ff; --dial-ink:#00222a;
-    --shadow:0 16px 36px rgba(15,0,40,.45);
-    --btn:#009975; --btn-ink:#fff;
-    --field:#ffffff; --field-line:#d9b8ff;
-    --chip:#ffe6f2;
-    --neon-pink:#ff2e88; --neon-cyan:#00e5ff; --sunset:#ff7a18; --purple:#7b2ff7;
+    --bg:#cfe8f3; --bg2:#a8d3e8;
+    --panel:#fffdf7; --panel2:#fff4e0; --ink:#26303a; --ink-soft:#5a6a76;
+    --line:#d8cdb4;
+    --pink:#e86a92; --pink-deep:#c94f78; --pig:#f6a8bf; --pig-dark:#e282a4;
+    --amber:#f2a81d; --amber-soft:#ffd97a;
+    --green:#2e9e5b; --green-deep:#1f7a43;
+    --red:#d64545;
+    --radio:#2b3a46; --radio-face:#3d5265; --dial:#ffe9a8; --dial-ink:#5a3d00;
+    --lamp-rx:#37d67a; --lamp-tx:#ff5a4e;
+    --shadow:0 10px 30px rgba(38,48,58,.18);
+    --btn:#1f7a43; --btn-ink:#fff;
+    --field:#ffffff; --field-line:#c9bfa5;
+    --chip:#eef6ea;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0d0518; --bg2:#1a0b2e;
-      --panel:#190d2e; --panel2:#241040; --ink:#fff5fa; --ink-soft:#d3bce8;
-      --line:#4a2a6e;
-      --pink:#ff5da2; --pink-deep:#ff2e88; --pig:#ffb3d1; --pig-dark:#ff6fab;
-      --amber:#ffb800; --amber-soft:#ffd23d;
-      --green:#2eff8b; --green-deep:#00c853;
-      --radio:#08020f; --radio-face:#16082a; --dial:#7df9ff; --dial-ink:#001a22;
-      --shadow:0 16px 36px rgba(0,0,0,.65);
-      --btn:#00e5a0; --btn-ink:#04150c;
-      --field:#0f0518; --field-line:#5b3a8a;
-      --chip:#2a1548;
+      --bg:#0d1620; --bg2:#12222f;
+      --panel:#1b2836; --panel2:#22303f; --ink:#f0e9da; --ink-soft:#a9b8c2;
+      --line:#3a4c5e;
+      --pink:#f083a6; --pink-deep:#e86a92; --pig:#f6a8bf; --pig-dark:#e282a4;
+      --amber:#ffb52e; --amber-soft:#ffd97a;
+      --green:#3fce7c; --green-deep:#2e9e5b;
+      --radio:#131e28; --radio-face:#243646; --dial:#ffdf85; --dial-ink:#4a3200;
+      --shadow:0 10px 30px rgba(0,0,0,.5);
+      --btn:#2e9e5b; --btn-ink:#08130c;
+      --field:#101a24; --field-line:#41586c;
+      --chip:#1e3325;
     }
   }
   *{box-sizing:border-box}
@@ -47,89 +45,78 @@
   body{
     font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
     background:
-      radial-gradient(900px 420px at 50% -60px, rgba(255,210,63,.95) 0%, rgba(255,122,24,.55) 28%, transparent 62%),
-      linear-gradient(180deg,#2b0f4c 0%, #7b1e6b 22%, #ff2e88 46%, #ff7a18 62%, #00a8c5 78%, #0d2b4d 100%);
-    background-attachment:fixed;
+      radial-gradient(1100px 500px at 85% -10%, rgba(255,217,122,.55), transparent 60%),
+      linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
     min-height:100vh;
-  }
-  @media (prefers-color-scheme: dark){
-    body{background:
-      radial-gradient(900px 420px at 50% -60px, rgba(255,46,136,.55) 0%, transparent 60%),
-      linear-gradient(180deg,#0d0518 0%, #2b0f4c 30%, #5c166b 55%, #0f2a4d 100%);}
   }
   button,[role="button"],select,input:not([type="checkbox"]){min-height:2.25rem}
   button{font-family:inherit;cursor:pointer}
-  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 44px;position:relative}
-  /* palm silhouettes framing the page */
-  .wrap::before,.wrap::after{content:"";position:fixed;bottom:0;width:180px;height:260px;pointer-events:none;opacity:.28;z-index:0;background-repeat:no-repeat;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140'%3E%3Cpath d='M52 140 Q48 80 58 38' stroke='%230a0514' stroke-width='7' fill='none'/%3E%3Cpath d='M58 38 Q30 10 6 22 Q28 28 52 42 M58 38 Q58 4 84 2 Q68 18 60 40 M58 38 Q86 14 100 30 Q74 32 60 44 M58 38 Q44 6 22 8 Q40 22 54 42' stroke='%230a0514' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
-  .wrap::before{left:0}
-  .wrap::after{right:0;transform:scaleX(-1)}
-  .wrap>*{position:relative;z-index:1}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
 
-  /* ---------- status strip / GTA HUD ---------- */
+  /* ---------- status strip ---------- */
   .statusbar{
     display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:space-between;
-    background:#0a0514;color:#eafcff;border-radius:6px;padding:12px 14px;box-shadow:0 0 0 2px var(--neon-cyan), 0 0 0 5px #0a0514, 0 18px 30px rgba(0,0,0,.5), 0 0 28px rgba(0,229,255,.35);
-    border-top:4px solid var(--neon-pink);
+    background:var(--radio);color:#eaf3f8;border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);
+    border:2px solid rgba(0,0,0,.25);
   }
-  .stat{display:flex;flex-direction:column;justify-content:center;padding:2px 10px;min-width:86px;border-left:1px solid rgba(255,255,255,.14)}
-  .stat:first-child{border-left:none}
-  .stat .k{font-family:"Bebas Neue",sans-serif;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--neon-cyan);font-weight:400}
-  .stat .v{font-family:"Share Tech Mono",monospace;font-size:1.35rem;line-height:1.1;color:#fff;text-shadow:0 0 10px rgba(0,229,255,.8)}
-  .stat .v small{font-size:.8rem;color:#ffb3d1}
+  .stat{display:flex;flex-direction:column;justify-content:center;padding:2px 10px;min-width:86px}
+  .stat .k{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#9fc0d4;font-weight:800}
+  .stat .v{font-family:"Share Tech Mono",monospace;font-size:1.35rem;line-height:1.1;color:var(--dial)}
+  .stat .v small{font-size:.8rem;color:#9fc0d4}
   .statusbar .grow{flex:1}
   .wpmbox{display:flex;align-items:center;gap:8px;padding:2px 6px}
-  .wpmbox label{font-family:"Bebas Neue",sans-serif;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--neon-cyan)}
+  .wpmbox label{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#9fc0d4;font-weight:800}
   .wpmbox output{font-family:"Share Tech Mono",monospace;color:var(--dial);font-size:1.1rem;min-width:3.2ch;text-align:right}
-  input[type="range"]{accent-color:var(--neon-pink);width:110px;min-height:2.25rem}
+  input[type="range"]{accent-color:var(--amber);width:110px;min-height:2.25rem}
 
   /* ---------- layout ---------- */
-  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;margin-top:14px}
   @media (max-width:880px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--neon-pink);border-radius:8px;box-shadow:var(--shadow), 8px 8px 0 rgba(0,229,255,.85);padding:18px}
-  .card:nth-child(2){border-top-color:var(--neon-cyan);box-shadow:var(--shadow), 8px 8px 0 rgba(255,46,136,.85)}
-  .card h2{font-family:"Bebas Neue",sans-serif;letter-spacing:.06em;font-weight:400;font-size:1.65rem;margin:0 0 4px;line-height:1;text-transform:uppercase;color:var(--ink)}
-  .card h2::after{content:"";display:block;width:52px;height:4px;background:linear-gradient(90deg,var(--neon-pink),var(--amber));margin-top:6px}
-  .card .sub{color:var(--ink-soft);font-size:.92rem;margin:0 0 10px;line-height:1.5}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+  .card h2{font-family:"Baloo 2",cursive;font-size:1.25rem;margin:0 0 4px;line-height:1.15}
+  .card .sub{color:var(--ink-soft);font-size:.92rem;margin:0 0 10px}
 
   /* ---------- shack scene ---------- */
-  .scene{width:100%;height:auto;display:block;border-radius:6px;border:3px solid #0a0514;box-shadow:0 0 0 2px var(--neon-cyan), 0 10px 24px rgba(0,0,0,.35);background:linear-gradient(180deg,#2b0f4c,#ff2e88 55%,#ff8a3d)}
-  .freqrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-  .freq{
-    font-family:"Share Tech Mono",monospace;background:#0a0514;color:var(--dial);
-    border-radius:6px;padding:8px 14px;font-size:1.5rem;letter-spacing:.06em;border:2px solid var(--neon-cyan);box-shadow:inset 0 0 18px rgba(0,229,255,.35), 0 0 14px rgba(0,229,255,.35);
+  .scene{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,#bfe3f2 0%,#e8f6ee 62%,#cfe0b8 62.2%,#bcd69c 100%)}
+  @media (prefers-color-scheme: dark){
+    .scene{background:linear-gradient(180deg,#0e2233 0%,#17364a 62%,#1d2b1a 62.2%,#16240f 100%)}
   }
-  .freq small{display:block;font-size:.62rem;letter-spacing:.22em;color:var(--neon-pink);font-family:"Bebas Neue",sans-serif;font-weight:400}
+  .freqrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .freq{
+    font-family:"Share Tech Mono",monospace;background:var(--radio);color:var(--dial);
+    border-radius:10px;padding:8px 14px;font-size:1.5rem;letter-spacing:.06em;border:2px inset rgba(0,0,0,.4);
+  }
+  .freq small{display:block;font-size:.62rem;letter-spacing:.18em;color:#9fc0d4;font-family:"Nunito",sans-serif;font-weight:800}
   .lamps{display:flex;gap:14px;align-items:center;margin-left:auto}
-  .lamp{display:flex;align-items:center;gap:6px;font-family:"Bebas Neue",sans-serif;font-size:.85rem;letter-spacing:.14em;color:var(--ink-soft)}
+  .lamp{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.1em;color:var(--ink-soft)}
   .dot{width:16px;height:16px;border-radius:50%;background:#8a97a0;border:2px solid rgba(0,0,0,.25);transition:background .05s, box-shadow .05s}
-  .dot.rx-on{background:var(--lamp-rx,#37d67a);box-shadow:0 0 14px #37d67a}
-  .dot.tx-on{background:#ff2b3a;box-shadow:0 0 14px #ff2b3a}
-  .dot.key-on{background:var(--amber);box-shadow:0 0 16px var(--amber)}
+  .dot.rx-on{background:var(--lamp-rx);box-shadow:0 0 12px var(--lamp-rx)}
+  .dot.tx-on{background:var(--lamp-tx);box-shadow:0 0 12px var(--lamp-tx)}
+  .dot.key-on{background:var(--amber);box-shadow:0 0 14px var(--amber)}
   .smeter{display:flex;gap:3px;align-items:flex-end;height:26px}
   .smeter i{display:block;width:9px;background:#c8d2d8;border-radius:2px;height:30%}
   .smeter i.on{background:var(--green)}
   .smeter i.on.hot{background:var(--amber)}
   .smeter i.on.over{background:var(--red)}
   .onair{
-    margin-top:12px;font-family:"Share Tech Mono",monospace;font-size:.95rem;min-height:1.5em;
-    background:var(--panel2);border:1px dashed var(--pink);border-left:5px solid var(--neon-pink);border-radius:6px;padding:9px 12px;color:var(--ink-soft);
+    margin-top:10px;font-family:"Share Tech Mono",monospace;font-size:.95rem;min-height:1.5em;
+    background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:7px 10px;color:var(--ink-soft);
   }
   .onair b{color:var(--ink)}
   .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .btn{
-    border:none;border-radius:4px;padding:11px 18px;font-family:"Bebas Neue",sans-serif;letter-spacing:.08em;font-weight:400;font-size:1.05rem;
-    background:var(--btn);color:var(--btn-ink);box-shadow:0 4px 0 rgba(0,0,0,.35);text-transform:uppercase;
+    border:none;border-radius:10px;padding:10px 16px;font-weight:800;font-size:.98rem;
+    background:var(--btn);color:var(--btn-ink);box-shadow:0 3px 0 rgba(0,0,0,.25);
   }
   .btn:active{transform:translateY(2px);box-shadow:none}
   .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
-  .btn.pink{background:linear-gradient(135deg,#ff2e88,#ff7a18);color:#fff;box-shadow:0 4px 0 #7a0038, 0 0 18px rgba(255,46,136,.45)}
-  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
-  .btn.amber{background:linear-gradient(135deg,#ffd23d,#ff7a18);color:#2b1500;box-shadow:0 4px 0 #7a3d00}
-  .cost{font-size:.75rem;font-weight:700;opacity:.85;font-family:"Nunito",sans-serif;letter-spacing:0;text-transform:none}
+  .btn.pink{background:var(--pink-deep);color:#fff}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+  .btn.amber{background:var(--amber);color:#3d2a00}
+  .cost{font-size:.75rem;font-weight:700;opacity:.85}
   .toggles{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:.88rem;font-weight:700;color:var(--ink-soft)}
   .toggles label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:2.25rem}
-  .toggles input{width:20px;height:20px;accent-color:var(--pink-deep)}
+  .toggles input{width:20px;height:20px;accent-color:var(--green-deep)}
 
   /* pig animations */
   .keyarm{transform-origin:298px 268px;transition:transform .06s}
@@ -149,25 +136,25 @@
   /* ---------- log form ---------- */
   .logform{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .logform .full{grid-column:1/-1}
-  .field label{display:block;font-family:"Bebas Neue",sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
-  .field label .pts{color:var(--pink-deep);letter-spacing:0}
+  .field label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .field label .pts{color:var(--pink-deep);letter-spacing:0;text-transform:none}
   .field input,.field select{
     width:100%;font-family:"Share Tech Mono",monospace;font-size:1.12rem;padding:9px 10px;
-    background:var(--field);color:var(--ink);border:2px solid var(--field-line);border-radius:6px;text-transform:uppercase;
+    background:var(--field);color:var(--ink);border:2px solid var(--field-line);border-radius:9px;text-transform:uppercase;
   }
-  .field input:focus,.field select:focus{outline:3px solid rgba(0,229,255,.55);border-color:var(--cyan-deep)}
+  .field input:focus,.field select:focus{outline:3px solid var(--amber-soft);border-color:var(--amber)}
   .scratch{margin-top:12px}
-  .scratch label{display:block;font-family:"Bebas Neue",sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+  .scratch label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
   .scratch textarea{
     width:100%;min-height:64px;font-family:"Share Tech Mono",monospace;font-size:1rem;padding:9px 10px;
-    background:var(--field);color:var(--ink);border:2px dashed var(--field-line);border-radius:6px;resize:vertical;
+    background:var(--field);color:var(--ink);border:2px dashed var(--field-line);border-radius:9px;resize:vertical;
   }
   .feedback{margin-top:14px;display:none}
   .feedback.show{display:block}
-  .fb-head{font-family:"Bebas Neue",sans-serif;letter-spacing:.05em;font-size:1.35rem;margin-bottom:6px}
+  .fb-head{font-family:"Baloo 2",cursive;font-size:1.15rem;margin-bottom:6px}
   .fb-rows{display:grid;gap:5px}
-  .fb-row{display:flex;gap:8px;align-items:baseline;font-size:.94rem;background:var(--chip);border-radius:6px;padding:6px 10px;flex-wrap:wrap}
-  .fb-row.bad{background:rgba(255,43,58,.13)}
+  .fb-row{display:flex;gap:8px;align-items:baseline;font-size:.94rem;background:var(--chip);border-radius:8px;padding:6px 10px;flex-wrap:wrap}
+  .fb-row.bad{background:rgba(214,69,69,.12)}
   .fb-row .fname{font-weight:800;min-width:74px}
   .fb-row .yours{font-family:"Share Tech Mono",monospace}
   .fb-row .corr{font-family:"Share Tech Mono",monospace;color:var(--green-deep);font-weight:700}
@@ -178,22 +165,22 @@
   .transcript code{font-family:"Share Tech Mono",monospace;color:var(--ink);word-break:break-word}
 
   /* ---------- logbook ---------- */
-  .logbook{margin-top:16px}
+  .logbook{margin-top:14px}
   table{width:100%;border-collapse:collapse;font-size:.95rem}
-  th{font-family:"Bebas Neue",sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:8px;border-bottom:3px solid var(--neon-pink)}
+  th{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:8px;border-bottom:2px solid var(--line)}
   td{padding:8px;border-bottom:1px solid var(--line);font-family:"Share Tech Mono",monospace}
   td:first-child,th:first-child{font-family:"Nunito",sans-serif}
   .empty-log{color:var(--ink-soft);font-style:italic;padding:10px 2px}
   @media (max-width:640px){
     table,thead,tbody,tr,td{display:block}
     thead{display:none}
-    tr{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:6px 4px;background:var(--panel2)}
+    tr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:6px 4px;background:var(--panel2)}
     td{border:none;padding:3px 8px;display:flex;justify-content:space-between;gap:10px}
-    td::before{content:attr(data-l);font-family:"Bebas Neue",sans-serif;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+    td::before{content:attr(data-l);font-family:"Nunito",sans-serif;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
   }
 
   details{margin-top:14px}
-  summary{font-weight:800;cursor:pointer;padding:8px 0;min-height:2.25rem;font-family:"Bebas Neue",sans-serif;letter-spacing:.08em;font-size:1.05rem;text-transform:uppercase}
+  summary{font-weight:800;cursor:pointer;padding:8px 0;min-height:2.25rem}
   .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:5px 14px;font-family:"Share Tech Mono",monospace;font-size:.92rem;margin-top:6px}
   .chart span b{color:var(--pink-deep)}
   .rules{font-size:.93rem;line-height:1.55;color:var(--ink)}
@@ -249,7 +236,7 @@
   }
   .splash-enter:hover,.splash-enter:focus-visible{background:linear-gradient(180deg,#ffd700,#ff9500);color:#1a0f00;outline:none}
   .splash-sound{
-    margin-top:22px;margin-right:10px;vertical-align:top;border:2px solid var(--neon-cyan);background:rgba(10,5,20,.85);
+    margin-top:22px;margin-right:10px;vertical-align:top;border:2px solid #00e5ff;background:rgba(10,5,20,.85);
     color:#7df9ff;font-family:"Bebas Neue",sans-serif;letter-spacing:.16em;font-size:1.05rem;
     padding:12px 22px 10px;border-radius:999px;box-shadow:0 0 20px rgba(0,229,255,.4), inset 0 0 12px rgba(0,229,255,.16);
     text-transform:uppercase;
@@ -262,22 +249,6 @@
     font-family:"Bebas Neue",sans-serif;letter-spacing:.16em;font-size:.92rem;padding:8px 20px 6px;border-radius:999px;text-transform:uppercase;
   }
   .splash-credits-btn:hover,.splash-credits-btn:focus-visible{border-color:#ffd700;color:#ffe066;outline:none}
-  /* ---------- credits page ---------- */
-  .credits-overlay{z-index:70}
-  .credits-sheet{text-align:left}
-  .credits-sheet h1{font-size:2.6rem}
-  .credit-call{
-    font-family:"Audiowide",system-ui,sans-serif;font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;letter-spacing:.02em;margin:6px 0 2px;
-    background:linear-gradient(180deg,#fffde7 0%,#ffe066 32%,#ffb800 62%,#9c5a00 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 2px 0 #5c1a00) drop-shadow(0 6px 14px rgba(0,0,0,.35));
-  }
-  .credit-rows{display:grid;gap:10px;margin-top:16px}
-  .credit-row{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
-  .credit-row .ck{font-family:"Bebas Neue",sans-serif;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pink-deep);display:block;margin-bottom:2px}
-  .credit-row .cv{font-size:1rem;line-height:1.5;color:var(--ink)}
-  .credit-row .cv b{color:var(--ink)}
-  .credits-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
   .splash-sid{
     display:inline-flex;align-items:center;gap:9px;margin:14px auto 0;padding:8px 14px;border-radius:999px;
     background:rgba(10,5,20,.72);border:1.5px solid rgba(0,229,255,.65);box-shadow:inset 0 0 14px rgba(0,229,255,.18), 0 0 16px rgba(0,229,255,.22);
@@ -292,40 +263,36 @@
     .splash-inner,.splash-call{animation:none}
   }
 
-  /* ---------- start / end overlays — GTA poster / loading screen ---------- */
+  /* ---------- start / end overlays ---------- */
   .overlay{
-    position:fixed;inset:0;background:linear-gradient(180deg,rgba(43,15,76,.92),rgba(255,46,136,.78) 55%,rgba(13,43,77,.94));display:flex;align-items:center;justify-content:center;
+    position:fixed;inset:0;background:rgba(10,18,26,.66);display:flex;align-items:center;justify-content:center;
     padding:16px;z-index:20;
   }
   .overlay.hidden{display:none}
   .sheet{
-    background:linear-gradient(180deg,#fffafc 0%,#ffeef7 100%);color:#1b0f2e;border-radius:8px;max-width:580px;width:100%;
-    padding:28px 24px 24px;box-shadow:10px 10px 0 #00e5ff, 0 24px 60px rgba(0,0,0,.6);max-height:92vh;overflow:auto;border:3px solid #0a0514;border-top:10px solid #ff2e88;
+    background:var(--panel);color:var(--ink);border-radius:18px;max-width:560px;width:100%;
+    padding:24px;box-shadow:var(--shadow);max-height:92vh;overflow:auto;border:2px solid var(--pink);
   }
-  @media (prefers-color-scheme: dark){
-    .sheet{background:linear-gradient(180deg,#241040,#190d2e);color:#fff5fa;border-color:#00e5ff}
-  }
-  .sheet h1{font-family:"Yellowtail",cursive;font-weight:400;font-size:3.1rem;line-height:.95;margin:0 0 4px;transform:rotate(-2deg);background:linear-gradient(180deg,#ff2e88 10%,#ff7a18 55%,#ffd23d 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 3px 0 rgba(10,5,20,.9))}
-  .sheet h1 .fp{color:transparent}
+  .sheet h1{font-family:"Baloo 2",cursive;font-size:1.7rem;line-height:1.1;margin:0 0 6px}
+  .sheet h1 .fp{color:var(--pink-deep)}
   .sheet p{line-height:1.55;margin:8px 0}
   .diffs{display:grid;gap:8px;margin-top:14px}
   .diff{
     display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;
-    background:var(--panel2);border:2px solid var(--line);border-left:6px solid var(--neon-pink);border-radius:6px;padding:12px 14px;color:var(--ink);
+    background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);
   }
-  .diff:hover{border-color:var(--neon-cyan);box-shadow:0 0 0 2px rgba(0,229,255,.4)}
-  .diff b{font-family:"Bebas Neue",sans-serif;letter-spacing:.06em;font-size:1.25rem;display:block}
+  .diff:hover{border-color:var(--pink)}
+  .diff b{font-family:"Baloo 2",cursive;font-size:1.05rem;display:block}
   .diff span{font-size:.86rem;color:var(--ink-soft)}
   .diff .wpm{font-family:"Share Tech Mono",monospace;font-size:1.15rem;color:var(--pink-deep);white-space:nowrap}
-  .call-entry{margin-top:14px;background:#0a0514;border:2px solid var(--neon-cyan);border-radius:6px;padding:14px;box-shadow:inset 0 0 20px rgba(0,229,255,.18)}
-  .call-entry label{display:block;font-family:"Bebas Neue",sans-serif;font-size:.9rem;letter-spacing:.18em;text-transform:uppercase;color:var(--neon-cyan);margin-bottom:6px}
-  .call-entry input{width:100%;font-family:"Share Tech Mono",monospace;font-size:1.25rem;letter-spacing:.08em;padding:10px 12px;background:#fff;color:#1b0f2e;border:2px solid var(--neon-pink);border-radius:6px;text-transform:uppercase}
-  .call-entry input:focus{outline:3px solid rgba(0,229,255,.6);border-color:var(--neon-cyan)}
-  .call-entry .hint{font-size:.85rem;color:#e8d8ff;margin:6px 0 0;line-height:1.45}
-  .final-score{font-family:"Share Tech Mono",monospace;font-size:2.6rem;color:var(--pink-deep);line-height:1;text-shadow:0 0 18px rgba(255,46,136,.35)}
-  .rank{font-family:"Yellowtail",cursive;font-size:1.9rem;margin-top:4px;color:var(--pink-deep)}
+  .call-entry{margin-top:14px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+  .call-entry label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+  .call-entry input{width:100%;font-family:"Share Tech Mono",monospace;font-size:1.25rem;letter-spacing:.08em;padding:10px 12px;background:var(--field);color:var(--ink);border:2px solid var(--field-line);border-radius:9px;text-transform:uppercase}
+  .call-entry input:focus{outline:3px solid var(--amber-soft);border-color:var(--amber)}
+  .call-entry .hint{font-size:.85rem;color:var(--ink-soft);margin:6px 0 0;line-height:1.45}
+  .final-score{font-family:"Share Tech Mono",monospace;font-size:2.4rem;color:var(--pink-deep);line-height:1}
+  .rank{font-family:"Baloo 2",cursive;font-size:1.3rem;margin-top:4px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
 </style>
 </head>
 <body>
@@ -349,8 +316,8 @@
   <div class="grid">
     <!-- shack -->
     <section class="card" aria-label="The pig shack">
-      <h2>🌴 The Vice Sty Shack — 40 m, QRP</h2>
-      <p class="sub">Down on the farm, hoof on the key. You're on the key as <b id="opCallDisplay">— pick your callsign to start</b>, Flying Pig operator. Listen for stations calling CQ FP, answer them, copy their exchange, and log it clean — busted copy costs points.</p>
+      <h2>The Shack — 40 m, QRP</h2>
+      <p class="sub">You're on the key as <b id="opCallDisplay">— pick your callsign to start</b>, Flying Pig operator. Listen for stations calling CQ FP, answer them, copy their exchange, and log it clean — busted copy costs points.</p>
 
       <svg class="scene" id="sceneSvg" viewBox="0 0 1125 730" role="img" aria-label="A winged flying pig wearing headphones at a radio on a farm table, logging a QSO with a Morse key, a CQ OINK mug and a logbook, farm fields and a barn behind">
         <title>Flying Pig at the Radio</title>
@@ -454,11 +421,6 @@
       <summary>Morse reference chart</summary>
       <div class="chart" id="chart"></div>
     </details>
-
-    <p style="margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-      <button class="btn ghost" id="btnMainCredits" type="button" style="font-size:.95rem;padding:8px 16px 6px">Credits — W8PIG · AC9HP</button>
-      <span style="font-size:.88rem;color:var(--ink-soft)">Club call <b>W8PIG</b> · Created by <b>AC9HP</b></span>
-    </p>
   </section>
 </div>
 
@@ -470,13 +432,12 @@
     <div class="splash-call" aria-label="W8PIG">W8PIG</div>
     <div class="splash-rule" aria-hidden="true"></div>
     <p class="splash-morse" aria-hidden="true">-.-. --.- &nbsp; -.-. --.- &nbsp; ..-. .--. &nbsp; .-- ---.. .--. .. --. &nbsp; -.-</p>
-    <div>
+    <p>
       <span class="splash-sid"><span class="splash-sid-dot" id="splashSidDot" aria-hidden="true"></span><span>CQ CQ FP W8PIG K · 40 WPM</span><span class="splash-sid-state" id="splashSidState">Tap the sound button to hear it</span></span>
-    </div>
-    <p class="splash-tag">An adventure in Morse, <b>Vice Sty</b> style — club station <b>W8PIG</b> is already on the air, calling at a full-gallop 40 WPM. Listen to the loop, then step into the shack, pick your own callsign, and work the sprint.</p>
+    </p>
+    <p class="splash-tag">An adventure in Morse — club station <b>W8PIG</b> is already on the air, calling at a full-gallop 40 WPM. Listen to the loop, then step into the shack, pick your own callsign, and work the sprint.</p>
     <button class="splash-sound" id="btnSplashSound" type="button">🔊 Tap here for sound</button>
     <button class="splash-enter" id="btnEnterSplash" type="button">Enter the Shack →</button>
-    <div><button class="splash-credits-btn" id="btnSplashCredits" type="button">Credits</button></div>
     <p class="splash-hint">On iPhone, tap sound first — audio can only start after a tap · Loop runs until you enter</p>
   </div>
 </div>
@@ -484,10 +445,8 @@
 <!-- start overlay -->
 <div class="overlay" id="startOverlay">
   <div class="sheet">
-    <p style="font-family:'Bebas Neue',sans-serif;letter-spacing:.28em;font-size:.85rem;color:#00a8c5;margin:0">★ VICE CITY · 40 METRES · SUNSET SPRINT ★</p>
     <h1>Flying Pigs <span class="fp">CW Sprint</span></h1>
-    <p style="font-family:'Share Tech Mono',monospace;font-size:.95rem;letter-spacing:.14em;margin:2px 0 0;color:var(--ink-soft)">CLUB STATION · <b style="color:var(--pink-deep)">W8PIG</b></p>
-    <p>The <b>Flying Pig QRP Club International</b> sprint is on — Vice Sty style! You're the pig at the rig — shades on, 5 watts on 40 metres at sunset, operating under your own callsign. Stations are calling <b>CQ FP</b>. Answer each one, copy the exchange in Morse — callsign, RST, name, state, and Flying Pig number — and log it accurately. Clean copy wins the sty.</p>
+    <p>The <b>Flying Pig QRP Club International</b> sprint is on! You're the pig at the rig — 5 watts on 40 metres, operating under your own callsign. Stations are calling <b>CQ FP</b>. Answer each one, copy the exchange in Morse — callsign, RST, name, state, and Flying Pig number — and log it accurately. Clean copy wins the sty.</p>
     <div class="call-entry">
       <label for="myCallInput">Your callsign</label>
       <input id="myCallInput" placeholder="e.g. W1AW" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" />
@@ -500,42 +459,6 @@
       <button class="diff" data-wpm="25"><span><b>Full Gallop</b><span>Hot hooves. For pigs who copy in their sleep.</span></span><span class="wpm">25 WPM</span></button>
     </div>
     <p style="font-size:.85rem;color:var(--ink-soft)">You can change speed any time with the slider up top. Ten QSOs per sprint.</p>
-    <p style="margin-top:2px"><button class="btn ghost" id="btnStartCredits" type="button" style="font-size:.95rem;padding:8px 16px 6px">Credits</button></p>
-  </div>
-</div>
-
-<!-- credits page -->
-<div class="overlay credits-overlay hidden" id="creditsOverlay" role="dialog" aria-modal="true" aria-label="Credits">
-  <div class="sheet credits-sheet">
-    <p style="font-family:'Bebas Neue',sans-serif;letter-spacing:.28em;font-size:.85rem;color:#00a8c5;margin:0">★ FLYING PIGS INTERNATIONAL · QRP CLUB ★</p>
-    <h1>Credits</h1>
-    <p>The <b>Flying Pigs CW Trainer</b> — a Vice Sty CW sprint for the Flying Pigs International QRP Club, in HTML and Commodore 64 versions.</p>
-    <div class="credit-rows">
-      <div class="credit-row">
-        <span class="ck">Club station</span>
-        <span class="cv"><b>W8PIG</b> — the Flying Pigs International QRP Club call, heard on the title screens and in the looping <b>CQ CQ FP W8PIG K</b> at 40 WPM.</span>
-      </div>
-      <div class="credit-row">
-        <span class="ck">Created by</span>
-        <div class="credit-call" aria-label="AC9HP">AC9HP</div>
-        <span class="cv"><b>Wayne R. Michael — AC9HP</b><br />Game, CW sprint design, and the shack this pig calls home.</span>
-      </div>
-      <div class="credit-row">
-        <span class="ck">Shack artwork</span>
-        <span class="cv"><b>Tess — K3TEA</b>, FP-5173 — the flying pig at the radio in the farm field.</span>
-      </div>
-      <div class="credit-row">
-        <span class="ck">The club</span>
-        <span class="cv">Flying Pigs International QRP Club — low power, straight keys, and pigs that fly on 40 metres.</span>
-      </div>
-      <div class="credit-row">
-        <span class="ck">How to play as yourself</span>
-        <span class="cv">The title screens belong to the club call <b>W8PIG</b>. In the sprint itself you operate under <b>your own callsign</b> — enter it on the start screen, or leave it blank and a random call is assigned for that run.</span>
-      </div>
-    </div>
-    <div class="credits-actions">
-      <button class="btn pink" id="btnCloseCredits" type="button">← Back</button>
-    </div>
   </div>
 </div>
 
@@ -668,88 +591,6 @@ function $(id){ return document.getElementById(id); }
 function setOnAir(html){ $("onair").innerHTML = html; }
 function sr(msg){ $("srStatus").textContent = msg; }
 function getWpm(){ return parseInt($("wpm").value, 10); }
-
-function setLamps(mode, keyDown){
-  $("lampRx").className = "dot" + (mode === "rx" ? " rx-on" : "");
-  $("lampTx").className = "dot" + (mode === "tx" ? " tx-on" : "");
-  var showKey = $("optShowKey").checked;
-  $("lampKey").className = "dot" + (keyDown && showKey ? " key-on" : "");
-  $("sceneSvg").classList.toggle("keying", !!keyDown && mode === "tx");
-  $("sceneSvg").classList.toggle("listening", mode === "rx");
-}
-function setSMeter(level){
-  var bars = $("smeter").children;
-  for (var i=0;i<bars.length;i++){
-    bars[i].className = i < level ? ("on" + (i>=8 ? " over" : i>=6 ? " hot" : "")) : "";
-    bars[i].style.height = (22 + i*7) + "%";
-  }
-}
-
-/* ================= cw player ================= */
-function playMorse(text, opts){
-  opts = opts || {};
-  ensureAudio();
-  if (!AC) return Promise.resolve();
-  var token = ++S.playToken;
-  S.playing = true;
-  var wpm = opts.wpm || getWpm();
-  var unit = 1200 / wpm; /* ms */
-  var freq = opts.freq || 640;
-  var mode = opts.mode || "rx";
-  var fading = $("optFading").checked && mode === "rx";
-  /* build element timeline */
-  var seq = []; /* {on:bool, units} */
-  var words = text.toUpperCase().split(" ");
-  words.forEach(function(word, wi){
-    for (var ci=0; ci<word.length; ci++){
-      var code = MORSE[word[ci]];
-      if (!code) continue;
-      for (var ei=0; ei<code.length; ei++){
-        seq.push({on:true, units: code[ei] === "." ? 1 : 3});
-        if (ei < code.length-1) seq.push({on:false, units:1});
-      }
-      if (ci < word.length-1) seq.push({on:false, units:3});
-    }
-    if (wi < words.length-1) seq.push({on:false, units:7});
-  });
-  var startAt = AC.currentTime + 0.08;
-  var t = startAt;
-  var events = [];
-  seq.forEach(function(el){
-    var durS = el.units * unit / 1000;
-    if (el.on){
-      var vol = 0.22;
-      if (fading) vol = 0.10 + Math.random() * 0.16;
-      tone(freq, t, durS, vol);
-      events.push({t:t, on:true});
-      events.push({t:t + durS, on:false});
-    }
-    t += durS;
-  });
-  var totalMs = (t - startAt) * 1000;
-  /* visual keying via rAF-ish interval */
-  var iv = setInterval(function(){
-    if (token !== S.playToken){ clearInterval(iv); return; }
-    var now = AC.currentTime;
-    var state = false;
-    for (var i=0;i<events.length;i++){ if (events[i].t <= now) state = events[i].on; else break; }
-    setLamps(mode, state);
-    if (mode === "rx") setSMeter(state ? 5 + Math.floor(Math.random()*5) : 2 + Math.floor(Math.random()*2));
-    else setSMeter(state ? 9 : 7);
-  }, 30);
-  return new Promise(function(resolve){
-    setTimeout(function(){
-      clearInterval(iv);
-      if (token === S.playToken){ S.playing = false; setLamps(null,false); setSMeter(0); }
-      resolve();
-    }, totalMs + 120);
-  });
-}
-function stopPlayback(){
-  S.playToken++;
-  S.playing = false;
-  setLamps(null,false); setSMeter(0);
-}
 
 /* ================= splash loop — "CQ CQ FP W8PIG K" at 40 WPM, looping ================= */
 var SPLASH_SID_TEXT = "CQ CQ FP W8PIG K";
@@ -920,6 +761,87 @@ function dismissSplash(){
   sr("Splash dismissed. W8PIG loop stopped. Pick your callsign and speed to start the sprint.");
   var inp = $("myCallInput");
   if (inp) inp.focus();
+}
+function setLamps(mode, keyDown){
+  $("lampRx").className = "dot" + (mode === "rx" ? " rx-on" : "");
+  $("lampTx").className = "dot" + (mode === "tx" ? " tx-on" : "");
+  var showKey = $("optShowKey").checked;
+  $("lampKey").className = "dot" + (keyDown && showKey ? " key-on" : "");
+  $("sceneSvg").classList.toggle("keying", !!keyDown && mode === "tx");
+  $("sceneSvg").classList.toggle("listening", mode === "rx");
+}
+function setSMeter(level){
+  var bars = $("smeter").children;
+  for (var i=0;i<bars.length;i++){
+    bars[i].className = i < level ? ("on" + (i>=8 ? " over" : i>=6 ? " hot" : "")) : "";
+    bars[i].style.height = (22 + i*7) + "%";
+  }
+}
+
+/* ================= cw player ================= */
+function playMorse(text, opts){
+  opts = opts || {};
+  ensureAudio();
+  if (!AC) return Promise.resolve();
+  var token = ++S.playToken;
+  S.playing = true;
+  var wpm = opts.wpm || getWpm();
+  var unit = 1200 / wpm; /* ms */
+  var freq = opts.freq || 640;
+  var mode = opts.mode || "rx";
+  var fading = $("optFading").checked && mode === "rx";
+  /* build element timeline */
+  var seq = []; /* {on:bool, units} */
+  var words = text.toUpperCase().split(" ");
+  words.forEach(function(word, wi){
+    for (var ci=0; ci<word.length; ci++){
+      var code = MORSE[word[ci]];
+      if (!code) continue;
+      for (var ei=0; ei<code.length; ei++){
+        seq.push({on:true, units: code[ei] === "." ? 1 : 3});
+        if (ei < code.length-1) seq.push({on:false, units:1});
+      }
+      if (ci < word.length-1) seq.push({on:false, units:3});
+    }
+    if (wi < words.length-1) seq.push({on:false, units:7});
+  });
+  var startAt = AC.currentTime + 0.08;
+  var t = startAt;
+  var events = [];
+  seq.forEach(function(el){
+    var durS = el.units * unit / 1000;
+    if (el.on){
+      var vol = 0.22;
+      if (fading) vol = 0.10 + Math.random() * 0.16;
+      tone(freq, t, durS, vol);
+      events.push({t:t, on:true});
+      events.push({t:t + durS, on:false});
+    }
+    t += durS;
+  });
+  var totalMs = (t - startAt) * 1000;
+  /* visual keying via rAF-ish interval */
+  var iv = setInterval(function(){
+    if (token !== S.playToken){ clearInterval(iv); return; }
+    var now = AC.currentTime;
+    var state = false;
+    for (var i=0;i<events.length;i++){ if (events[i].t <= now) state = events[i].on; else break; }
+    setLamps(mode, state);
+    if (mode === "rx") setSMeter(state ? 5 + Math.floor(Math.random()*5) : 2 + Math.floor(Math.random()*2));
+    else setSMeter(state ? 9 : 7);
+  }, 30);
+  return new Promise(function(resolve){
+    setTimeout(function(){
+      clearInterval(iv);
+      if (token === S.playToken){ S.playing = false; setLamps(null,false); setSMeter(0); }
+      resolve();
+    }, totalMs + 120);
+  });
+}
+function stopPlayback(){
+  S.playToken++;
+  S.playing = false;
+  setLamps(null,false); setSMeter(0);
 }
 
 /* ================= game flow ================= */
@@ -1165,39 +1087,6 @@ function resetGame(){
 }
 
 /* ================= wiring ================= */
-/* credits page — club call W8PIG on the titles, creator call AC9HP here */
-function openCredits(){
-  var o = $("creditsOverlay");
-  if (o) o.classList.remove("hidden");
-  var b = $("btnCloseCredits");
-  if (b) b.focus();
-}
-function closeCredits(){
-  var o = $("creditsOverlay");
-  if (o) o.classList.add("hidden");
-}
-$("btnSplashCredits").addEventListener("click", openCredits);
-$("btnStartCredits").addEventListener("click", openCredits);
-$("btnMainCredits").addEventListener("click", openCredits);
-$("btnCloseCredits").addEventListener("click", closeCredits);
-$("creditsOverlay").addEventListener("click", function(e){ if (e.target === this) closeCredits(); });
-document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeCredits(); });
-
-/* splash: Enter dismisses + stops the SID; any other first interaction starts it if autoplay was blocked */
-$("btnEnterSplash").addEventListener("click", dismissSplash);
-$("btnSplashSound").addEventListener("click", function(){ startSplashSidLoop(); });
-function splashFirstGesture(e){
-  if (!splashActive) return;
-  if (e.key === "Escape") return;
-  if (e.target && e.target.id === "btnEnterSplash") return;
-  if (e.target && (e.target.id === "btnSplashCredits" || e.target.id === "btnStartCredits" || e.target.id === "btnMainCredits" || e.target.id === "btnCloseCredits")) return;
-  if (e.target && e.target.closest && e.target.closest("#creditsOverlay")) return;
-  startSplashSidLoop();
-}
-document.addEventListener("pointerdown", splashFirstGesture);
-document.addEventListener("touchstart", splashFirstGesture, {passive:true});
-document.addEventListener("click", splashFirstGesture);
-document.addEventListener("keydown", splashFirstGesture);
 $("wpm").addEventListener("input", function(){ $("wpmOut").textContent = $("wpm").value + " WPM"; });
 $("btnCq").addEventListener("click", function(){ hearCq(false); });
 $("btnReplayCq").addEventListener("click", function(){ hearCq(true); });
@@ -1215,11 +1104,6 @@ $("myCallInput").addEventListener("input", function(){
 });
 document.querySelectorAll(".diff").forEach(function(btn){
   btn.addEventListener("click", function(){
-    /* game is starting — make sure the splash SID is fully stopped */
-    splashActive = false;
-    stopSplashSid();
-    var sp = $("splash");
-    if (sp) sp.classList.add("hidden");
     $("wpm").value = btn.getAttribute("data-wpm");
     $("wpmOut").textContent = btn.getAttribute("data-wpm") + " WPM";
     resolveMyCall();
@@ -1246,10 +1130,23 @@ document.querySelectorAll(".diff").forEach(function(btn){
   }
   $("chart").innerHTML = html;
 })();
+/* splash: Enter dismisses + stops the loop; any other first interaction starts it if autoplay was blocked */
+$("btnEnterSplash").addEventListener("click", dismissSplash);
+$("btnSplashSound").addEventListener("click", function(){ startSplashSidLoop(); });
+function splashFirstGesture(e){
+  if (!splashActive) return;
+  if (e.key === "Escape") return;
+  if (e.target && e.target.id === "btnEnterSplash") return;
+  startSplashSidLoop();
+}
+document.addEventListener("pointerdown", splashFirstGesture);
+document.addEventListener("touchstart", splashFirstGesture, {passive:true});
+document.addEventListener("click", splashFirstGesture);
+document.addEventListener("keydown", splashFirstGesture);
 updateStatus();
 updateCallDisplay();
 setSMeter(0);
-/* try to start the splash SID on load; if the browser blocks autoplay audio,
+/* try to start the splash loop on load; if the browser blocks autoplay audio,
    splashFirstGesture starts the same loop on the first tap / click / keypress */
 startSplashSidLoop();
 </script>

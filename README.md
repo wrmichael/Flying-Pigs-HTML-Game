@@ -1,15 +1,12 @@
-# Flying Pigs CW Trainer
+# Flying Pigs CW Trainer — Classic version
 
-A CW trainer game themed on the Flying Pigs International QRP Club.
+The original pre-GTA version of the game (first published 2026-11-30), with two
+later additions: the club's farm pig artwork in the shack, and the W8PIG gold
+splash screen with the looping `CQ CQ FP W8PIG K` at 40 WPM.
 
-You're the pig at the rig during a Flying Pig QRP Club International contest. Stations call CQ FP in real Morse audio — copy the callsign, answer, copy the full exchange (RST, name, state, and FP number, or power for non-members), and log each QSO. Scores are higher when the logged data is more accurate.
+- Original look and gameplay: 10 QSOs, 10–30 WPM, callsign picker, same scoring.
+- Shack artwork: Tess — K3TEA, FP-5173.
+- Club station W8PIG on the splash; play under your own callsign.
 
-- Enter your own callsign, or leave it blank and the game assigns a random one.
-- 10–30 WPM, with optional band noise and QSB fading.
-- Partial credit for one- and two-character copy busts, −5 per replay, +10 clean-copy streak bonuses, and a pig rank after 10 QSOs.
-
-Play it at https://wrmichael.github.io/Flying-Pigs-HTML-Game/ (GitHub Pages, once enabled on the `main` branch).
-
-Built with Muse, 2026-11-30. 73, and oink.
-
-Shack artwork: Tess — K3TEA, FP-5173.
+Play it at https://wrmichael.github.io/Flying-Pigs-HTML-Game/classic/ (once published
+from the `main` branch). The main version of the game lives one level up.
