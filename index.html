@@ -474,15 +474,15 @@
     <details>
       <summary>How scoring works</summary>
       <ul class="rules">
-        <li><b>100 points per QSO:</b> callsign 40, name 15, QTH 15, RST 10, plus FP number 10 and power 10 for members — or power 20 for non-members.</li>
+        <li><b>100 points per QSO:</b> callsign 40, name 15, QTH 15, RST 10, plus FP number 20 in the sprints (FP number 10 and power 10 in Worked All Pigs) — or power 20 for non-members.</li>
         <li><b>Partial credit:</b> one character wrong in the callsign still earns 20, two wrong earns 10. A near-miss name, FP number or power earns half.</li>
         <li><b>Replays cost 5 points</b> off that QSO — real contest ears don't get a rewind, but this is training, so it's cheap.</li>
         <li><b>Clean-copy streaks pay:</b> every perfect QSO after the first in a streak adds a +10 bonus.</li>
         <li><b>Band sound:</b> static crashes, distant CW and a faint heterodyne — like a real 40 m band. Check <b>HF band sound</b> to turn it on; it's off by default.</li>
         <li><b>Club station:</b> <b>W8PIG</b> ("Sty", Kettering, Ohio) is in the pool now.</li>
-        <li><b>Power:</b> every station runs a different power each QSO — members 0.01–5 W (QRP), everyone else 1–1500 W. Everyone sends their power in Morse now — log it in the <b>Power</b> box (members) or the <b>FP # / Power</b> box (non-members).</li>
+        <li><b>Power:</b> every station runs a different power each QSO — members 0.01–5 W (QRP), everyone else 1–1500 W. In the sprints, members send just their FP number — power is only sent by non-members, per the real sprint rules. In Worked All Pigs, everyone sends their power too — log it in the <b>Power</b> box (members) or the <b>FP # / Power</b> box (non-members).</li>
         <li><b>Creator:</b> work <b>AC9HP</b> — Wayne, who made this game — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
-        <li>Members send <b>FP NR</b> followed by their Flying Pig number, then their power. Non-members send just their power — log it like <b>5W</b>.</li>
+        <li>Members send <b>FP NR</b> followed by their Flying Pig number. In Worked All Pigs they also send their power. Non-members send just their power — log it like <b>5W</b>.</li>
         <li><b>Walk for the Bacon</b> (5–13 WPM) and <b>Run for the Bacon</b> (15+ WPM) are contest sprints — just the QSO info, no chat.</li>
         <li><b>Worked All Pigs:</b> ragchew mode — stations chat about their rig, antenna, weather and dinner. Copy what they say in the <b>notes box</b> for <b>+5 pts per bit</b> you catch, on top of the QSO points.</li>
         <li><b>Silent Keys:</b> calls ending in <b>/SK</b> are Silent Key members — working one earns <b>+25 pts</b> and a memorial QSL card.</li>
@@ -1374,7 +1374,7 @@ function pickStation(){
 }
 function cqText(st){ return "CQ FP CQ FP DE " + st.call + " " + st.call + " FP K"; }
 function exchangeText(st){
-  var tail = st.fp ? ("FP NR " + st.fp + " " + st.fp + " = PWR " + st.pwr + " W") : ("PWR " + st.pwr + " W");
+  var tail = st.fp ? ("FP NR " + st.fp + " " + st.fp + (S.mode === "wap" ? " = PWR " + st.pwr + " W" : "")) : ("PWR " + st.pwr + " W");
   var lid = st.leader ? " = THANKS FOR PLAYING LID" : "";
   var chew = (st.ragchew && st.ragchew.length) ? (" = " + st.ragchew.map(function(b){ return b.text; }).join(" = ")) : "";
   return MY_CALL + " DE " + st.call + lid + " = UR RST " + st.rst + " " + st.rst +
@@ -1387,9 +1387,9 @@ function newQso(){
   S.current.pwr = randomPower(S.current);
   S.current.ragchew = (S.mode === "wap") ? pickRagchew(S.current) : [];
   $("scratchLabel").textContent = S.mode === "wap" ? "Ragchew notes — copy what he says here, +5 pts per bit you catch" : "Scratch pad — jot your copy here, it's not scored";
-  $("pwrRow").style.display = S.current.fp ? "" : "none";
+  $("pwrRow").style.display = (S.current.fp && S.mode !== "wap") ? "none" : "";
   $("fpLabel").textContent = S.current.fp ? "FP number" : "Power";
-  $("fpPts").textContent = S.current.fp ? "· 10 pts" : "· 20 pts";
+  $("fpPts").textContent = S.current.fp ? (S.mode === "wap" ? "· 10 pts" : "· 20 pts") : "· 20 pts";
   S.phase = "cq";
   S.replayCost = 0;
   S.perfectThisQso = true;
@@ -1429,7 +1429,7 @@ async function answer(){
   setOnAir("🐷 <b>You (" + escapeHtml(MY_CALL) + ") are sending…</b> watch your hoof on the key!");
   sr("Sending your reply.");
   await playMorse(replyText(S.current), {mode:"tx", freq: 700});
-  setOnAir("📻 He came back to you! Copy the full exchange: <b>RST · NAME · QTH · FP number · POWER</b> (non-members send just power)." + (S.mode === "wap" ? " And copy his <b>ragchew</b> in the notes box — it scores too." : ""));
+  setOnAir("📻 He came back to you! Copy the full exchange: <b>RST · NAME · QTH · FP number</b> (non-members send just power)." + (S.mode === "wap" ? " Members send their <b>power</b> too in this mode — and copy his <b>ragchew</b> in the notes box, it scores too." : ""));
   sr("Playing the exchange. Copy RST, name, QTH and FP number.");
   S.phase = "exchange";
   await playMorse(exchangeText(S.current), {mode:"rx", freq: 620 + Math.random()*100});
@@ -1474,7 +1474,7 @@ function logQso(ev){
   if (!S.current || S.phase !== "exchange" || S.playing) return;
   var st = S.current;
   var fpCorrect = st.fp ? String(st.fp) : (st.pwr + "W");
-  var fpPts = st.fp ? 10 : 20;
+  var fpPts = st.fp ? (S.mode === "wap" ? 10 : 20) : 20;
   var rows = [
     {name:"Callsign", yours: $("fCall").value || "—", correct: st.call,
      r: scoreField($("fCall").value, st.call, 40, 20, 10)},
@@ -1487,7 +1487,7 @@ function logQso(ev){
     {name: st.fp ? "FP number" : "Power", yours: ($("fFp").value || "—").toUpperCase(), correct: fpCorrect,
      r: scoreField($("fFp").value, fpCorrect, fpPts, fpPts/2, 0)}
   ];
-  if (st.fp) rows.push({name:"Power", yours: ($("fPwr").value || "—").toUpperCase(), correct: st.pwr + "W",
+  if (st.fp && S.mode === "wap") rows.push({name:"Power", yours: ($("fPwr").value || "—").toUpperCase(), correct: st.pwr + "W",
      r: scoreField($("fPwr").value, st.pwr + "W", 10, 5, 0)});
   var raw = rows.reduce(function(s,r){ return s + r.r.pts; }, 0);
   var perfect = rows.every(function(r){ return r.r.d === 0; });

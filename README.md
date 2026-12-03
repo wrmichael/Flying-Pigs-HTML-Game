@@ -21,7 +21,7 @@ Shack artwork: Tess — K3TEA, FP-5173.
 - Random power every QSO: members run 0.01–5 W (QRP, shown in the log), non-members run 1–1500 W and send it in the exchange.
 
 - Two sprints: Walk for the Bacon (slow code, 5–13 WPM, stations send friendly niceties) and Run for the Bacon (contest pace, 15+ WPM, QSO info only).
-- Everyone sends their power in Morse now. Members send FP NR + PWR; non-members send just PWR. Log power in the Power box (members) or the FP/Pwr box (non-members). Scoring: callsign 40, name 15, QTH 15, RST 10, FP number 10 + power 10 (members) or power 20 (non-members).
+- Per the real sprint rules, members send just their FP number in the sprints — power is only sent by non-members. In Worked All Pigs, everyone sends their power too. Scoring: callsign 40, name 15, QTH 15, RST 10, FP number 20 in the sprints (FP number 10 + power 10 in Worked All Pigs) or power 20 for non-members.
 - The station pool now includes 81 Silent Key members from the club roster (calls ending /SK, +25 bonus and a memorial QSL card) and a sample of 117 real FP members — 224 stations total.
 - HF band sound is off by default; check "HF band sound" to turn the real band sound on.
 - Finish a sprint to get a certificate: print it or download it as a standalone page, with callsign, sprint, score, rank, QSOs, perfect copies, best streak, speed, sprint time and date/time.
