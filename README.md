@@ -16,3 +16,6 @@ Shack artwork: Tess — K3TEA, FP-5173.
 
 - HF band sound: shaped noise floor, random static crashes, a faint drifting heterodyne, and distant stations working CW in the background — like a real 40 m band. Uncheck "HF band sound" for just the sidetone.
 - AC9HP (Wayne, Indiana, 5 W) calls CQ once per sprint. He sends "THANKS FOR PLAYING LID" in Morse before his signal report. Working him earns +25 creator bonus points and a QSL card popup.
+
+- Club station W8PIG ("Sty", Kettering, Ohio) is in the station pool.
+- Random power every QSO: members run 0.01–5 W (QRP, shown in the log), non-members run 1–1500 W and send it in the exchange.

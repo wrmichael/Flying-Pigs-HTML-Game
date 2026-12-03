@@ -459,6 +459,8 @@
         <li><b>Replays cost 5 points</b> off that QSO — real contest ears don't get a rewind, but this is training, so it's cheap.</li>
         <li><b>Clean-copy streaks pay:</b> every perfect QSO after the first in a streak adds a +10 bonus.</li>
         <li><b>Band sound:</b> static crashes, distant CW and a faint heterodyne — like a real 40 m band. Uncheck <b>HF band sound</b> for just the sidetone.</li>
+        <li><b>Club station:</b> <b>W8PIG</b> ("Sty", Kettering, Ohio) is in the pool now.</li>
+        <li><b>Power:</b> every station runs a different power each QSO — members 0.01–5 W (QRP), everyone else 1–1500 W. Non-members send their power; members send their FP number, and their power shows in the log.</li>
         <li><b>Creator:</b> work <b>AC9HP</b> — Wayne, who made this game — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
         <li>Members send <b>FP NR</b> followed by their Flying Pig number. Non-members send their power instead — log it like <b>5W</b>.</li>
         <li>Work all <b>10 QSOs</b> to finish the sprint and earn your pig rank.</li>
@@ -577,7 +579,7 @@
       <div><span>Band</span><b>40 m</b></div>
       <div><span>Mode</span><b>CW</b></div>
       <div><span>RST sent</span><b id="qslRst">599</b></div>
-      <div><span>Power</span><b>5 W</b></div>
+      <div><span>Power</span><b id="qslPwr">5 W</b></div>
     </div>
     <p class="qsl-note">"Thanks for playing, LID!" — and thanks for working the sprint.</p>
     <p class="qsl-bonus" id="qslPts"></p>
@@ -619,7 +621,8 @@ var STATIONS = [
   {call:"N6QRP", name:"ANN",   qth:"CA", rst:"559", fp:null, pwr:"3"},
   {call:"K3HAM", name:"PAUL",  qth:"MD", rst:"599", fp:null, pwr:"5"},
   {call:"W2OINK",name:"RICK",  qth:"NJ", rst:"579", fp:"842"},
-  {call:"AC9HP", name:"WAYNE", qth:"IN", rst:"599", fp:null, pwr:"5", leader:true}
+  {call:"AC9HP", name:"WAYNE", qth:"IN", rst:"599", fp:null, pwr:"5", leader:true, qrp:true},
+  {call:"W8PIG", name:"STY",   qth:"OH", rst:"599", fp:null, pwr:"5", qrp:true}
 ];
 var MORSE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
   "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
@@ -1061,6 +1064,14 @@ function dismissSplash(){
 }
 
 /* ================= game flow ================= */
+function randomPower(st){
+  /* members run QRP, 0.01–5 W; everyone else runs 1–1500 W. Re-rolled every QSO. */
+  if (st.fp || st.qrp){
+    var vals = [0.01,0.05,0.1,0.25,0.5,1,1.5,2,2.5,3,4,5];
+    return vals[Math.floor(Math.random()*vals.length)];
+  }
+  return 1 + Math.floor(Math.random()*1500);
+}
 function pickStation(){
   /* AC9HP is guaranteed once per sprint, at a random QSO */
   var leaderIdx = -1;
@@ -1090,6 +1101,7 @@ function replyText(st){ return st.call + " DE " + MY_CALL + " " + MY_CALL + " K"
 
 function newQso(){
   S.current = pickStation();
+  S.current.pwr = randomPower(S.current);
   S.phase = "cq";
   S.replayCost = 0;
   S.perfectThisQso = true;
@@ -1200,7 +1212,7 @@ function logQso(ev){
   if (st.leader){ leaderBonus = 25; pts += leaderBonus; }
   S.score += pts;
   S.qsoNum++;
-  S.logged.push({st:st, pts:pts, fpCorrect:fpCorrect});
+  S.logged.push({st:st, pts:pts, fpCorrect:fpCorrect, pwr:st.pwr});
   S.phase = "done";
 
   /* feedback */
@@ -1223,6 +1235,7 @@ function logQso(ev){
   if (leaderBonus) html += "<div class='fb-row'><span class='fname'>Creator</span><span>Worked the creator — AC9HP!</span><span class='fpts'>+" + leaderBonus + " pts</span></div>";
   html += "</div>";
   html += "<div class='transcript'>What he actually sent: <code>" + escapeHtml(exchangeText(st)) + "</code></div>";
+  if (st.fp) html += "<div class='transcript'>" + escapeHtml(st.call) + " was running " + st.pwr + " W that QSO.</div>";
   html += "<div style='margin-top:12px'><button class='btn pink' id='btnNext' type='button'>" +
           (S.qsoNum >= TOTAL_QSOS ? "Finish the Sprint 🏁" : "Next QSO →") + "</button></div>";
   fb.innerHTML = html;
@@ -1234,6 +1247,7 @@ function logQso(ev){
     var now = new Date();
     $("qslCall").textContent = MY_CALL;
     $("qslRst").textContent = st.rst;
+    $("qslPwr").textContent = st.pwr + " W";
     $("qslDate").textContent = now.toISOString().slice(0,10);
     $("qslTime").textContent = now.toISOString().slice(11,16) + " UTC";
     $("qslPts").textContent = "+" + leaderBonus + " creator bonus — worked AC9HP, who made this game!";
@@ -1276,7 +1290,7 @@ function renderLog(){
   var tb = $("logBody"); tb.innerHTML = "";
   S.logged.forEach(function(e, i){
     var tr = document.createElement("tr");
-    var cells = [String(i+1), e.st.call, e.st.rst, e.st.name, e.st.qth, e.fpCorrect, e.pts + " pts"];
+    var cells = [String(i+1), e.st.call, e.st.rst, e.st.name, e.st.qth, e.st.fp ? (e.fpCorrect + " \u00b7 " + e.pwr + "W") : e.fpCorrect, e.pts + " pts"];
     var labels = ["#","Call","RST","Name","QTH","FP / Pwr","Pts"];
     cells.forEach(function(c, ci){
       var td = document.createElement("td");
