@@ -338,6 +338,21 @@
   .final-score{font-family:"Share Tech Mono",monospace;font-size:2.6rem;color:var(--pink-deep);line-height:1;text-shadow:0 0 18px rgba(255,46,136,.35)}
   .rank{font-family:"Yellowtail",cursive;font-size:1.9rem;margin-top:4px;color:var(--pink-deep)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cert-sheet{background:#fdf8ec;color:#2a2118;border:3px double #b8860b;border-radius:10px;padding:22px 20px;margin:14px 0;text-align:center}
+.cert-kicker{font-family:'Bebas Neue',sans-serif;letter-spacing:.22em;font-size:.8rem;color:#8a6d1b;margin:0}
+.cert-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.06em;margin:4px 0;color:#2a2118}
+.cert-body{font-size:1rem;margin:6px 0 14px}
+.cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;margin:0 auto 12px;max-width:560px;text-align:left}
+.cert-grid div{border-top:1px solid #d8c690;padding-top:6px}
+.cert-grid span{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#8a6d1b}
+.cert-grid b{font-size:1.05rem}
+.cert-sign{font-size:.85rem;color:#6b5a33;margin:4px 0 0}
+@media print{
+  body *{visibility:hidden !important}
+  #certSheet,#certSheet *{visibility:visible !important}
+  #certSheet{position:absolute;left:0;top:0;width:100%;margin:0}
+  @page{margin:1.5cm}
+}
 
 </style>
 </head>
@@ -349,6 +364,7 @@
     <div class="stat"><span class="k">Your Call</span><span class="v" id="stCall">—</span></div>
     <div class="stat"><span class="k">Score</span><span class="v" id="stScore">0</span></div>
     <div class="stat"><span class="k">QSO</span><span class="v"><span id="stQso">0</span><small> / 10</small></span></div>
+    <div class="stat"><span class="k">Mode</span><span class="v" id="stMode">Run</span></div>
     <div class="stat"><span class="k">Streak</span><span class="v" id="stStreak">×0</span></div>
     <div class="stat"><span class="k">Clock</span><span class="v" id="stClock">00:00</span></div>
     <div class="grow"></div>
@@ -393,7 +409,7 @@
       </div>
 
       <div class="toggles">
-        <label><input type="checkbox" id="optNoise" checked /> HF band sound</label>
+        <label><input type="checkbox" id="optNoise" /> HF band sound</label>
         <label><input type="checkbox" id="optFading" checked /> QSB fading</label>
         <label><input type="checkbox" id="optShowKey" checked /> Show keying light</label>
       </div>
@@ -421,12 +437,16 @@
           <input id="fQth" placeholder="OH" maxlength="3" />
         </div>
         <div class="field">
-          <label for="fName">Name <span class="pts">· 20 pts</span></label>
+          <label for="fName">Name <span class="pts">· 15 pts</span></label>
           <input id="fName" placeholder="e.g. WALT" maxlength="12" style="text-transform:uppercase" />
         </div>
         <div class="field">
-          <label for="fFp">FP # or power <span class="pts">· 15 pts</span></label>
+          <label for="fFp"><span id="fpLabel">FP # or power</span> <span class="pts" id="fpPts">· 15 pts</span></label>
           <input id="fFp" placeholder="214 or 5W" maxlength="6" />
+        </div>
+        <div class="field" id="pwrRow">
+          <label for="fPwr">Power <span class="pts">· 10 pts</span></label>
+          <input id="fPwr" placeholder="e.g. 2.5W" maxlength="6" />
         </div>
         <div class="field full">
           <button class="btn" type="submit" id="btnLog" disabled style="width:100%">Log QSO ✓</button>
@@ -454,15 +474,18 @@
     <details>
       <summary>How scoring works</summary>
       <ul class="rules">
-        <li><b>100 points per QSO:</b> callsign 40, name 20, QTH 15, FP number (or power for non-members) 15, RST 10.</li>
-        <li><b>Partial credit:</b> one character wrong in the callsign still earns 20, two wrong earns 10. A near-miss name earns 10.</li>
+        <li><b>100 points per QSO:</b> callsign 40, name 15, QTH 15, RST 10, plus FP number 10 and power 10 for members — or power 20 for non-members.</li>
+        <li><b>Partial credit:</b> one character wrong in the callsign still earns 20, two wrong earns 10. A near-miss name, FP number or power earns half.</li>
         <li><b>Replays cost 5 points</b> off that QSO — real contest ears don't get a rewind, but this is training, so it's cheap.</li>
         <li><b>Clean-copy streaks pay:</b> every perfect QSO after the first in a streak adds a +10 bonus.</li>
-        <li><b>Band sound:</b> static crashes, distant CW and a faint heterodyne — like a real 40 m band. Uncheck <b>HF band sound</b> for just the sidetone.</li>
+        <li><b>Band sound:</b> static crashes, distant CW and a faint heterodyne — like a real 40 m band. Check <b>HF band sound</b> to turn it on; it's off by default.</li>
         <li><b>Club station:</b> <b>W8PIG</b> ("Sty", Kettering, Ohio) is in the pool now.</li>
-        <li><b>Power:</b> every station runs a different power each QSO — members 0.01–5 W (QRP), everyone else 1–1500 W. Non-members send their power; members send their FP number, and their power shows in the log.</li>
+        <li><b>Power:</b> every station runs a different power each QSO — members 0.01–5 W (QRP), everyone else 1–1500 W. Everyone sends their power in Morse now — log it in the <b>Power</b> box (members) or the <b>FP # / Power</b> box (non-members).</li>
         <li><b>Creator:</b> work <b>AC9HP</b> — Wayne, who made this game — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
-        <li>Members send <b>FP NR</b> followed by their Flying Pig number. Non-members send their power instead — log it like <b>5W</b>.</li>
+        <li>Members send <b>FP NR</b> followed by their Flying Pig number, then their power. Non-members send just their power — log it like <b>5W</b>.</li>
+        <li><b>Walk for the Bacon:</b> slow code (5–13 WPM) with friendly niceties — good days, thanks for the call, 73 and OO. <b>Run for the Bacon</b> is contest pace (15+ WPM), just the QSO info.</li>
+        <li><b>Silent Keys:</b> calls ending in <b>/SK</b> are Silent Key members — working one earns <b>+25 pts</b> and a memorial QSL card.</li>
+        <li><b>Certificate:</b> finish the sprint and you can print or download a certificate with your score, rank and stats.</li>
         <li>Work all <b>10 QSOs</b> to finish the sprint and earn your pig rank.</li>
       </ul>
     </details>
@@ -504,19 +527,18 @@
     <p style="font-family:'Bebas Neue',sans-serif;letter-spacing:.28em;font-size:.85rem;color:#00a8c5;margin:0">★ VICE CITY · 40 METRES · SUNSET SPRINT ★</p>
     <h1>Flying Pigs <span class="fp">CW Sprint</span></h1>
     <p style="font-family:'Share Tech Mono',monospace;font-size:.95rem;letter-spacing:.14em;margin:2px 0 0;color:var(--ink-soft)">CLUB STATION · <b style="color:var(--pink-deep)">W8PIG</b></p>
-    <p>The <b>Flying Pig QRP Club International</b> sprint is on — Vice Sty style! You're the pig at the rig — shades on, 5 watts on 40 metres at sunset, operating under your own callsign. Stations are calling <b>CQ FP</b>. Answer each one, copy the exchange in Morse — callsign, RST, name, state, and Flying Pig number — and log it accurately. Clean copy wins the sty.</p>
+    <p>The <b>Flying Pig QRP Club International</b> sprint is on — Vice Sty style! You're the pig at the rig — shades on, 5 watts on 40 metres at sunset, operating under your own callsign. Stations are calling <b>CQ FP</b>. Answer each one, copy the exchange in Morse — callsign, RST, name, state, Flying Pig number and power — and log it accurately. Clean copy wins the sty.</p>
     <div class="call-entry">
       <label for="myCallInput">Your callsign</label>
       <input id="myCallInput" placeholder="e.g. W1AW" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" />
       <p class="hint">Play as yourself — enter your own callsign. No callsign? Leave it blank and we'll assign you a random one for this sprint.</p>
     </div>
-    <p style="font-size:.92rem">🔊 Sound on — the CW is real audio. Pick your speed to start:</p>
+    <p style="font-size:.92rem">🔊 Sound on — the CW is real audio. Pick your sprint:</p>
     <div class="diffs">
-      <button class="diff" data-wpm="13"><span><b>Piglet Pace</b><span>Learning the code. Exchanges sent at a friendly trot.</span></span><span class="wpm">13 WPM</span></button>
-      <button class="diff" data-wpm="18"><span><b>Barnyard Standard</b><span>A proper contest trot for the seasoned pig.</span></span><span class="wpm">18 WPM</span></button>
-      <button class="diff" data-wpm="25"><span><b>Full Gallop</b><span>Hot hooves. For pigs who copy in their sleep.</span></span><span class="wpm">25 WPM</span></button>
+      <button class="diff" data-mode="walk" data-wpm="10"><span><b>🚶 Walk for the Bacon</b><span>Slow code, friendly pace — stations send good days and 73s at a relaxed trot.</span></span><span class="wpm">5–13 WPM</span></button>
+      <button class="diff" data-mode="run" data-wpm="20"><span><b>🏃 Run for the Bacon</b><span>Contest pace, 15+ WPM — just the QSO info, no niceties, like the real sprints.</span></span><span class="wpm">15–30 WPM</span></button>
     </div>
-    <p style="font-size:.85rem;color:var(--ink-soft)">You can change speed any time with the slider up top. Ten QSOs per sprint.</p>
+    <p style="font-size:.85rem;color:var(--ink-soft)">You can change speed any time with the slider up top (within your sprint's range). Ten QSOs per sprint.</p>
     <p style="margin-top:2px"><button class="btn ghost" id="btnStartCredits" type="button" style="font-size:.95rem;padding:8px 16px 6px">Credits</button></p>
   </div>
 </div>
@@ -563,16 +585,37 @@
     <div class="final-score" id="finalScore">0</div>
     <div class="rank" id="finalRank"></div>
     <p id="finalText"></p>
+    <div id="certSheet" class="cert-sheet">
+      <p class="cert-kicker">★ Flying Pigs International QRP Club · W8PIG ★</p>
+      <h2 class="cert-title">Certificate of Completion</h2>
+      <p class="cert-body">This certifies that <b id="certCall">—</b> completed the <b id="certMode">Run for the Bacon</b> sprint</p>
+      <div class="cert-grid">
+        <div><span>Score</span><b id="certScore">—</b></div>
+        <div><span>Rank</span><b id="certRank">—</b></div>
+        <div><span>QSOs worked</span><b id="certQsos">—</b></div>
+        <div><span>Perfect copies</span><b id="certPerfect">—</b></div>
+        <div><span>Best clean streak</span><b id="certStreak">—</b></div>
+        <div><span>Speed</span><b id="certWpm">—</b></div>
+        <div><span>Sprint time</span><b id="certClock">—</b></div>
+        <div><span>Date</span><b id="certDate">—</b></div>
+        <div><span>Finished</span><b id="certTime">—</b></div>
+      </div>
+      <p class="cert-sign">73 · Flying Pigs International QRP Club — low power, straight keys, and pigs that fly</p>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+      <button class="btn ghost" id="btnPrintCert" type="button">🖨️ Print certificate</button>
+      <button class="btn ghost" id="btnDownloadCert" type="button">⬇️ Download certificate</button>
+    </div>
     <button class="btn pink" id="btnAgain" style="margin-top:10px">↻ Run Another Sprint</button>
   </div>
 </div>
 
-<!-- QSL card popup — shown when you work AC9HP -->
-<div class="overlay hidden" id="qslOverlay" role="dialog" aria-modal="true" aria-label="QSL card from AC9HP">
+<!-- QSL card popup — shown when you work AC9HP or a Silent Key -->
+<div class="overlay hidden" id="qslOverlay" role="dialog" aria-modal="true" aria-label="QSL card">
   <div class="sheet qsl-card">
     <p class="qsl-kicker">★ Flying Pigs International · QRP Club ★</p>
     <h1 class="qsl-title">QSL Card</h1>
-    <p class="qsl-confirm"><b>AC9HP</b> confirms a two-way CW QSO with <b id="qslCall">—</b></p>
+    <p class="qsl-confirm"><span id="qslConfirm"><b>AC9HP</b> confirms a two-way CW QSO with</span> <b id="qslCall">—</b></p>
     <div class="qsl-grid">
       <div><span>Date</span><b id="qslDate">—</b></div>
       <div><span>Time</span><b id="qslTime">—</b></div>
@@ -581,9 +624,9 @@
       <div><span>RST sent</span><b id="qslRst">599</b></div>
       <div><span>Power</span><b id="qslPwr">5 W</b></div>
     </div>
-    <p class="qsl-note">"Thanks for playing, LID!" — and thanks for working the sprint.</p>
+    <p class="qsl-note" id="qslNote">"Thanks for playing, LID!" — and thanks for working the sprint.</p>
     <p class="qsl-bonus" id="qslPts"></p>
-    <p class="qsl-sign">73 de Wayne — <b>AC9HP</b> · Indiana 🐷</p>
+    <p class="qsl-sign" id="qslSign">73 de Wayne — <b>AC9HP</b> · Indiana 🐷</p>
     <button class="btn pink" id="btnCloseQsl" type="button">73! Close</button>
   </div>
 </div>
@@ -597,32 +640,232 @@ var MY_CALL = "";
 var MY_CALL_WAS_RANDOM = false;
 var TOTAL_QSOS = 10;
 var STATIONS = [
-  {call:"K8FP",  name:"WALT",  qth:"OH", rst:"599", fp:"12"},
-  {call:"N3PIG", name:"SUE",   qth:"PA", rst:"579", fp:"104"},
-  {call:"W9SCH", name:"JIM",   qth:"IL", rst:"599", fp:"221"},
-  {call:"KA8W",  name:"TOM",   qth:"MI", rst:"559", fp:"87"},
-  {call:"WB8QPG",name:"MARY",  qth:"OH", rst:"599", fp:"340"},
-  {call:"K2FP",  name:"BOB",   qth:"NY", rst:"579", fp:"45"},
-  {call:"N8QRP", name:"DAVE",  qth:"WV", rst:"599", fp:"512"},
-  {call:"W4PIG", name:"CAROL", qth:"NC", rst:"569", fp:"198"},
-  {call:"KD8HOG",name:"STEVE", qth:"OH", rst:"599", fp:"77"},
-  {call:"N0FP",  name:"LARRY", qth:"MO", rst:"549", fp:"633"},
-  {call:"W7SWN", name:"PEG",   qth:"OR", rst:"579", fp:"289"},
-  {call:"K5OIK", name:"HANK",  qth:"TX", rst:"599", fp:"156"},
-  {call:"VE3FP", name:"GORD",  qth:"ON", rst:"599", fp:"410"},
-  {call:"N9AW",  name:"JOE",   qth:"WI", rst:"559", fp:"93"},
-  {call:"W1AW",  name:"HIRAM", qth:"CT", rst:"599", fp:"1"},
-  {call:"KB3SOW",name:"LISA",  qth:"PA", rst:"579", fp:"724"},
-  {call:"K7PIG", name:"RUSS",  qth:"AZ", rst:"599", fp:"260"},
-  {call:"N4STY", name:"BETTY", qth:"AL", rst:"449", fp:"318"},
-  {call:"W8CWO", name:"FRED",  qth:"MI", rst:"599", fp:"59"},
-  {call:"K9TROT",name:"ED",    qth:"IN", rst:"579", fp:"481"},
-  {call:"WA5PIG",name:"SAM",   qth:"OK", rst:"599", fp:null, pwr:"5"},
-  {call:"N6QRP", name:"ANN",   qth:"CA", rst:"559", fp:null, pwr:"3"},
-  {call:"K3HAM", name:"PAUL",  qth:"MD", rst:"599", fp:null, pwr:"5"},
-  {call:"W2OINK",name:"RICK",  qth:"NJ", rst:"579", fp:"842"},
-  {call:"AC9HP", name:"WAYNE", qth:"IN", rst:"599", fp:null, pwr:"5", leader:true, qrp:true},
-  {call:"W8PIG", name:"STY",   qth:"OH", rst:"599", fp:null, pwr:"5", qrp:true}
+{call:"K8FP",  name:"WALT",  qth:"OH", rst:"599", fp:"12"},
+{call:"N3PIG", name:"SUE",   qth:"PA", rst:"579", fp:"104"},
+{call:"W9SCH", name:"JIM",   qth:"IL", rst:"599", fp:"221"},
+{call:"KA8W",  name:"TOM",   qth:"MI", rst:"559", fp:"87"},
+{call:"WB8QPG",name:"MARY",  qth:"OH", rst:"599", fp:"340"},
+{call:"K2FP",  name:"BOB",   qth:"NY", rst:"579", fp:"45"},
+{call:"N8QRP", name:"DAVE",  qth:"WV", rst:"599", fp:"512"},
+{call:"W4PIG", name:"CAROL", qth:"NC", rst:"569", fp:"198"},
+{call:"KD8HOG",name:"STEVE", qth:"OH", rst:"599", fp:"77"},
+{call:"N0FP",  name:"LARRY", qth:"MO", rst:"549", fp:"633"},
+{call:"W7SWN", name:"PEG",   qth:"OR", rst:"579", fp:"289"},
+{call:"K5OIK", name:"HANK",  qth:"TX", rst:"599", fp:"156"},
+{call:"VE3FP", name:"GORD",  qth:"ON", rst:"599", fp:"410"},
+{call:"N9AW",  name:"JOE",   qth:"WI", rst:"559", fp:"93"},
+{call:"W1AW",  name:"HIRAM", qth:"CT", rst:"599", fp:"1"},
+{call:"KB3SOW",name:"LISA",  qth:"PA", rst:"579", fp:"724"},
+{call:"K7PIG", name:"RUSS",  qth:"AZ", rst:"599", fp:"260"},
+{call:"N4STY", name:"BETTY", qth:"AL", rst:"449", fp:"318"},
+{call:"W8CWO", name:"FRED",  qth:"MI", rst:"599", fp:"59"},
+{call:"K9TROT",name:"ED",    qth:"IN", rst:"579", fp:"481"},
+{call:"WA5PIG",name:"SAM",   qth:"OK", rst:"599", fp:null, pwr:"5"},
+{call:"N6QRP", name:"ANN",   qth:"CA", rst:"559", fp:null, pwr:"3"},
+{call:"K3HAM", name:"PAUL",  qth:"MD", rst:"599", fp:null, pwr:"5"},
+{call:"W2OINK",name:"RICK",  qth:"NJ", rst:"579", fp:"842"},
+{call:"AC9HP", name:"WAYNE", qth:"IN", rst:"599", fp:null, pwr:"5", leader:true, qrp:true},
+{call:"W8PIG", name:"STY",   qth:"OH", rst:"599", fp:null, pwr:"5", qrp:true},
+  /* --- Silent Key members, from the club roster (+25 bonus, memorial QSL) --- */
+  {call:"W8DIZ/SK", name:"DIZ", qth:"FL", rst:"599", fp:"1", sk:true},
+  {call:"WB6JBM/SK", name:"RICK", qth:"OH", rst:"599", fp:"2", sk:true},
+  {call:"W4QO/SK", name:"JIM", qth:"GA", rst:"599", fp:"21", sk:true},
+  {call:"W0CH/SK", name:"DAVID", qth:"MO", rst:"599", fp:"32", sk:true},
+  {call:"NA6E/SK", name:"MARY", qth:"CA", rst:"599", fp:"35", sk:true},
+  {call:"W8ERV/SK", name:"ERV", qth:"MI", rst:"599", fp:"50", sk:true},
+  {call:"WB8ABE/SK", name:"PHIL", qth:"OH", rst:"599", fp:"61", sk:true},
+  {call:"K8YS/SK", name:"BOB", qth:"OH", rst:"599", fp:"78", sk:true},
+  {call:"AA8VS/SK", name:"CHUCK", qth:"MI", rst:"599", fp:"113", sk:true},
+  {call:"KH6B/SK", name:"DEAN", qth:"HI", rst:"599", fp:"127", sk:true},
+  {call:"W5TB/SK", name:"DOC", qth:"TX", rst:"599", fp:"128", sk:true},
+  {call:"NV4V/SK", name:"PETE", qth:"KY", rst:"599", fp:"150", sk:true},
+  {call:"K7SZ/SK", name:"RICH", qth:"PA", rst:"599", fp:"169", sk:true},
+  {call:"KE1LA/SK", name:"JOEL", qth:"ME", rst:"599", fp:"190", sk:true},
+  {call:"W9FIF/SK", name:"BOB", qth:"IL", rst:"599", fp:"211", sk:true},
+  {call:"WB9NLZ/SK", name:"TIM", qth:"IN", rst:"599", fp:"243", sk:true},
+  {call:"W2IX/SK", name:"FRANK", qth:"NY", rst:"599", fp:"267", sk:true},
+  {call:"K8DD/SK", name:"HANK", qth:"MI", rst:"599", fp:"281", sk:true},
+  {call:"N8CQA/SK", name:"BUCK", qth:"MI", rst:"599", fp:"285", sk:true},
+  {call:"W3IRZ/SK", name:"MIKE", qth:"GA", rst:"599", fp:"293", sk:true},
+  {call:"W4DU/SK", name:"KEN", qth:"GA", rst:"599", fp:"295", sk:true},
+  {call:"K5HOY/SK", name:"JO", qth:"NM", rst:"599", fp:"325", sk:true},
+  {call:"NM4T/SK", name:"CRAIG", qth:"AL", rst:"599", fp:"331", sk:true},
+  {call:"W5YR/SK", name:"GEORGE", qth:"TX", rst:"599", fp:"404", sk:true},
+  {call:"W5USJ/SK", name:"CHUCK", qth:"TX", rst:"599", fp:"601", sk:true},
+  {call:"N8WE/SK", name:"GLEN", qth:"OH", rst:"599", fp:"604", sk:true},
+  {call:"W6UR/SK", name:"LOU", qth:"CA", rst:"599", fp:"619", sk:true},
+  {call:"K8WMW/SK", name:"BOB", qth:"MI", rst:"599", fp:"637", sk:true},
+  {call:"KA8TQR/SK", name:"DENNIS", qth:"OH", rst:"599", fp:"651", sk:true},
+  {call:"N0JRM/SK", name:"SUZY", qth:"MO", rst:"599", fp:"708", sk:true},
+  {call:"AD0BC/SK", name:"JERRY", qth:"MO", rst:"599", fp:"720", sk:true},
+  {call:"N3PXF/SK", name:"ERNIE", qth:"KS", rst:"599", fp:"741", sk:true},
+  {call:"WA8REI/SK", name:"KEN", qth:"MI", rst:"599", fp:"766", sk:true},
+  {call:"KA0TIE/SK", name:"DANNY", qth:"MO", rst:"599", fp:"805", sk:true},
+  {call:"W5ACM/SK", name:"ANDY", qth:"TX", rst:"599", fp:"836", sk:true},
+  {call:"W0UFO/SK", name:"MERT", qth:"MN", rst:"599", fp:"949", sk:true},
+  {call:"N3ARU/SK", name:"DWIGHT", qth:"KS", rst:"599", fp:"1053", sk:true},
+  {call:"K8WFL/SK", name:"TIM", qth:"OH", rst:"599", fp:"1186", sk:true},
+  {call:"W1OH/SK", name:"GEOFF", qth:"MA", rst:"599", fp:"1224", sk:true},
+  {call:"NV0U/SK", name:"RANDY", qth:"MO", rst:"599", fp:"1292", sk:true},
+  {call:"NU7T/SK", name:"STEVE", qth:"NV", rst:"599", fp:"1294", sk:true},
+  {call:"WD4LYV/SK", name:"WAYNE", qth:"GA", rst:"599", fp:"1506", sk:true},
+  {call:"W0UCE/SK", name:"JACK", qth:"NC", rst:"599", fp:"1573", sk:true},
+  {call:"NT4D/SK", name:"JAY", qth:"NC", rst:"599", fp:"1587", sk:true},
+  {call:"K1TXU/SK", name:"ERNEST", qth:"CO", rst:"599", fp:"1603", sk:true},
+  {call:"N8YOH/SK", name:"GORDON", qth:"OH", rst:"599", fp:"1668", sk:true},
+  {call:"K4DSP/SK", name:"DOUG", qth:"NC", rst:"599", fp:"1685", sk:true},
+  {call:"W6GMT/SK", name:"BROCK", qth:"MN", rst:"599", fp:"1830", sk:true},
+  {call:"KB5JSG/SK", name:"LIONEL", qth:"LA", rst:"599", fp:"1840", sk:true},
+  {call:"NT9K/SK", name:"BILL", qth:"FL", rst:"599", fp:"1937", sk:true},
+  {call:"K2WO/SK", name:"GEORGE", qth:"FL", rst:"599", fp:"2118", sk:true},
+  {call:"W8VVE/SK", name:"SAM", qth:"WV", rst:"599", fp:"2154", sk:true},
+  {call:"K2PW/SK", name:"JIM", qth:"NJ", rst:"599", fp:"2243", sk:true},
+  {call:"N5NVP/SK", name:"JIM", qth:"LA", rst:"599", fp:"2368", sk:true},
+  {call:"KE5UPK/SK", name:"IRMA", qth:"LA", rst:"599", fp:"2369", sk:true},
+  {call:"N3EFN/SK", name:"BERNIE", qth:"PA", rst:"599", fp:"2379", sk:true},
+  {call:"W4CUX/SK", name:"BILL", qth:"GA", rst:"599", fp:"2405", sk:true},
+  {call:"WK4W/SK", name:"JIM", qth:"VA", rst:"599", fp:"2481", sk:true},
+  {call:"AF4K/SK", name:"BRY", qth:"FL", rst:"599", fp:"2586", sk:true},
+  {call:"K2CWM/SK", name:"CURT", qth:"NJ", rst:"599", fp:"2602", sk:true},
+  {call:"AB0XE/SK", name:"STEVE", qth:"MN", rst:"599", fp:"2712", sk:true},
+  {call:"W9CC/SK", name:"LARRY", qth:"IN", rst:"599", fp:"2736", sk:true},
+  {call:"K9TS/SK", name:"PHILIP", qth:"IL", rst:"599", fp:"2784", sk:true},
+  {call:"W5FAR/SK", name:"FRANCIS", qth:"NM", rst:"599", fp:"2957", sk:true},
+  {call:"WB0PYF/SK", name:"RAY", qth:"MO", rst:"599", fp:"3002", sk:true},
+  {call:"N5DRG/SK", name:"DANNY", qth:"TX", rst:"599", fp:"3078", sk:true},
+  {call:"WB4OMM/SK", name:"STEVE", qth:"FL", rst:"599", fp:"3091", sk:true},
+  {call:"WA5TYJ/SK", name:"DENIS", qth:"NM", rst:"599", fp:"3258", sk:true},
+  {call:"WB0CFF/SK", name:"CARL", qth:"MN", rst:"599", fp:"3360", sk:true},
+  {call:"WB2LQF/SK", name:"STAN", qth:"NY", rst:"599", fp:"3476", sk:true},
+  {call:"W3TTT/SK", name:"JOE", qth:"MD", rst:"599", fp:"3538", sk:true},
+  {call:"KF7VQO/SK", name:"GARY", qth:"MT", rst:"599", fp:"3552", sk:true},
+  {call:"K5JYD/SK", name:"WAYNE", qth:"TX", rst:"599", fp:"3755", sk:true},
+  {call:"KC6CNN/SK", name:"GERALD", qth:"TX", rst:"599", fp:"3953", sk:true},
+  {call:"W8BUD/SK", name:"BUDDY", qth:"MI", rst:"599", fp:"4046", sk:true},
+  {call:"WA4DOU/SK", name:"ROY", qth:"NC", rst:"599", fp:"4141", sk:true},
+  {call:"W4FKM/SK", name:"CLAUDE", qth:"TN", rst:"599", fp:"4335", sk:true},
+  {call:"K5MUG/SK", name:"CRAY", qth:"TX", rst:"599", fp:"4350", sk:true},
+  {call:"AG4CC/SK", name:"KAREN", qth:"TN", rst:"599", fp:"4366", sk:true},
+  {call:"W3WTD/SK", name:"BILL", qth:"MD", rst:"599", fp:"4577", sk:true},
+  {call:"AB1GF/SK", name:"TOM", qth:"MA", rst:"599", fp:"4728", sk:true},
+  /* --- real FP members, from the club roster (sample) --- */
+  {call:"W8DRK", name:"DAVID", qth:"OH", rst:"599", fp:"3"},
+  {call:"N8IE", name:"DAN", qth:"OH", rst:"599", fp:"6"},
+  {call:"WT6P", name:"MARK", qth:"AZ", rst:"599", fp:"46"},
+  {call:"KB9BVN", name:"BRIAN", qth:"IN", rst:"599", fp:"57"},
+  {call:"WJ3E", name:"EMIL", qth:"DE", rst:"599", fp:"99"},
+  {call:"KB9NDF", name:"RICK", qth:"IN", rst:"599", fp:"145"},
+  {call:"K7IN", name:"PAUL", qth:"NV", rst:"599", fp:"193"},
+  {call:"WB2WPL", name:"EMIL", qth:"NY", rst:"599", fp:"234"},
+  {call:"KB8TXZ", name:"JIM", qth:"MI", rst:"599", fp:"282"},
+  {call:"KB5ELV", name:"BUDDY", qth:"TX", rst:"599", fp:"329"},
+  {call:"KH6RD", name:"ROB", qth:"AL", rst:"599", fp:"374"},
+  {call:"AG4NT", name:"STEPHEN", qth:"SC", rst:"599", fp:"420"},
+  {call:"W8RIK", name:"JOE", qth:"OH", rst:"599", fp:"466"},
+  {call:"K4KO", name:"GREG", qth:"TN", rst:"599", fp:"517"},
+  {call:"WB1EVP", name:"DAVID", qth:"MA", rst:"599", fp:"559"},
+  {call:"KD7UQX", name:"KEITH", qth:"AZ", rst:"599", fp:"603"},
+  {call:"W0EB", name:"JIM", qth:"KS", rst:"599", fp:"616"},
+  {call:"K2MRK", name:"MARK", qth:"NY", rst:"599", fp:"647"},
+  {call:"KD5ZKU", name:"RON", qth:"TX", rst:"599", fp:"693"},
+  {call:"AB6UI", name:"BRIAN", qth:"CA", rst:"599", fp:"739"},
+  {call:"N9NE", name:"TODD", qth:"WI", rst:"599", fp:"783"},
+  {call:"KB9YIG", name:"TONY", qth:"IN", rst:"599", fp:"827"},
+  {call:"KD4BTH", name:"STAN", qth:"NC", rst:"599", fp:"871"},
+  {call:"W5ESE", name:"SCOTT", qth:"TX", rst:"599", fp:"924"},
+  {call:"N2SOU", name:"DAWN", qth:"NJ", rst:"599", fp:"968"},
+  {call:"NE1OB", name:"GREG", qth:"MA", rst:"599", fp:"1009"},
+  {call:"AL0A", name:"GREG", qth:"ME", rst:"599", fp:"1050"},
+  {call:"W1CG", name:"CHAS", qth:"RI", rst:"599", fp:"1095"},
+  {call:"KC0SOY", name:"KEVAN", qth:"CO", rst:"599", fp:"1140"},
+  {call:"N8ZEE", name:"WILLIAM", qth:"TN", rst:"599", fp:"1184"},
+  {call:"KB8BMY", name:"MIKE", qth:"OH", rst:"599", fp:"1237"},
+  {call:"AF4LD", name:"GARY", qth:"FL", rst:"599", fp:"1278"},
+  {call:"WA1GCT", name:"ROGER", qth:"RI", rst:"599", fp:"1325"},
+  {call:"KA5ALO", name:"RICK", qth:"OK", rst:"599", fp:"1369"},
+  {call:"KI4JKU", name:"CLYDE", qth:"GA", rst:"599", fp:"1416"},
+  {call:"K8QV", name:"CHRIS", qth:"FL", rst:"599", fp:"1462"},
+  {call:"KB8UUZ", name:"TOM", qth:"OH", rst:"599", fp:"1508"},
+  {call:"WB2WGX", name:"RICH", qth:"NY", rst:"599", fp:"1550"},
+  {call:"KD0ACY", name:"MIKE", qth:"IA", rst:"599", fp:"1596"},
+  {call:"KE5TC", name:"ROYCE", qth:"OK", rst:"599", fp:"1644"},
+  {call:"WB4FEN", name:"JOHN", qth:"TN", rst:"599", fp:"1690"},
+  {call:"KA2WNS", name:"WILLIAM", qth:"NY", rst:"599", fp:"1734"},
+  {call:"KS4DU", name:"JIM", qth:"ID", rst:"599", fp:"1775"},
+  {call:"WA4DDA", name:"PRESTON", qth:"MS", rst:"599", fp:"1823"},
+  {call:"AB6TY", name:"RICHARD", qth:"CA", rst:"599", fp:"1877"},
+  {call:"KC9CS", name:"BILL", qth:"FL", rst:"599", fp:"1923"},
+  {call:"N8LA", name:"LOU", qth:"MO", rst:"599", fp:"1974"},
+  {call:"K6CKT", name:"CHUCK", qth:"CA", rst:"599", fp:"2022"},
+  {call:"K4PQC", name:"PHIL", qth:"GA", rst:"599", fp:"2071"},
+  {call:"NA9L", name:"VERNON", qth:"IN", rst:"599", fp:"2128"},
+  {call:"KI6PZC", name:"RICK", qth:"CA", rst:"599", fp:"2174"},
+  {call:"W8AQ", name:"JACK", qth:"TX", rst:"599", fp:"2223"},
+  {call:"WC7S", name:"DALE", qth:"WY", rst:"599", fp:"2271"},
+  {call:"KA8SYV", name:"FRANK", qth:"WV", rst:"599", fp:"2325"},
+  {call:"W9BOK", name:"WILLIAM", qth:"WI", rst:"599", fp:"2375"},
+  {call:"WB3T", name:"BOB", qth:"PA", rst:"599", fp:"2422"},
+  {call:"KK9D", name:"DALE", qth:"WI", rst:"599", fp:"2473"},
+  {call:"WA2OQJ", name:"JAMES", qth:"NY", rst:"599", fp:"2524"},
+  {call:"AI4SV", name:"JACK", qth:"VA", rst:"599", fp:"2571"},
+  {call:"W6ZKH", name:"JOHN", qth:"CA", rst:"599", fp:"2614"},
+  {call:"NN9S", name:"BEN", qth:"IL", rst:"599", fp:"2663"},
+  {call:"KA0CSW", name:"JIM", qth:"MN", rst:"599", fp:"2715"},
+  {call:"KG6IIP", name:"RANDEL", qth:"OR", rst:"599", fp:"2759"},
+  {call:"KB0MAI", name:"GEORGE", qth:"MO", rst:"599", fp:"2803"},
+  {call:"W4DAX", name:"TOM", qth:"SC", rst:"599", fp:"2853"},
+  {call:"K9KFR", name:"BOB", qth:"IN", rst:"599", fp:"2903"},
+  {call:"KD8QOW", name:"BRUCE", qth:"OH", rst:"599", fp:"2949"},
+  {call:"AB4KJ", name:"MIKE", qth:"IL", rst:"599", fp:"3004"},
+  {call:"KD8IXP", name:"FRED", qth:"MI", rst:"599", fp:"3054"},
+  {call:"WF0GMN", name:"GARY", qth:"MO", rst:"599", fp:"3103"},
+  {call:"AA5CO", name:"BRUCE", qth:"OK", rst:"599", fp:"3150"},
+  {call:"W2DSX", name:"JAMES", qth:"NY", rst:"599", fp:"3200"},
+  {call:"KF7WNS", name:"GARY", qth:"OR", rst:"599", fp:"3242"},
+  {call:"KD2ABK", name:"HOWARD", qth:"NY", rst:"599", fp:"3297"},
+  {call:"NB7B", name:"GARY", qth:"UT", rst:"599", fp:"3351"},
+  {call:"N7IGK", name:"DONALD", qth:"WA", rst:"599", fp:"3401"},
+  {call:"N6OZI", name:"ORVAL", qth:"CA", rst:"599", fp:"3446"},
+  {call:"N0FN", name:"NEIL", qth:"IA", rst:"599", fp:"3499"},
+  {call:"N4DLT", name:"DAVID", qth:"NC", rst:"599", fp:"3545"},
+  {call:"KF5TWJ", name:"JEFF", qth:"AR", rst:"599", fp:"3593"},
+  {call:"K8TJ", name:"TIM", qth:"MI", rst:"599", fp:"3638"},
+  {call:"W3ATB", name:"TIM", qth:"NH", rst:"599", fp:"3682"},
+  {call:"N4ERO", name:"CARL", qth:"VA", rst:"599", fp:"3725"},
+  {call:"KF6FVD", name:"JOSEPH", qth:"CA", rst:"599", fp:"3771"},
+  {call:"WA4RG", name:"RICK", qth:"GA", rst:"599", fp:"3815"},
+  {call:"KN4BDR", name:"OZ", qth:"GA", rst:"599", fp:"3863"},
+  {call:"N4MJG", name:"JACKIE", qth:"TN", rst:"599", fp:"3905"},
+  {call:"KF4WCE", name:"DAVID", qth:"AL", rst:"599", fp:"3950"},
+  {call:"KN4GEO", name:"TERRY", qth:"TN", rst:"599", fp:"3994"},
+  {call:"W1WSO", name:"TOM", qth:"WY", rst:"599", fp:"4037"},
+  {call:"NK3D", name:"JONATHAN", qth:"MD", rst:"599", fp:"4083"},
+  {call:"WA4AAK", name:"EVAN", qth:"AL", rst:"599", fp:"4134"},
+  {call:"KE7ADD", name:"CHIP", qth:"OR", rst:"599", fp:"4178"},
+  {call:"WB4HXF", name:"DICK", qth:"GA", rst:"599", fp:"4224"},
+  {call:"K3BOC", name:"MIKE", qth:"PA", rst:"599", fp:"4270"},
+  {call:"W2CTX", name:"RON", qth:"MA", rst:"599", fp:"4318"},
+  {call:"WA3TLT", name:"LARRY", qth:"PA", rst:"599", fp:"4365"},
+  {call:"KN4UNO", name:"CHRIS", qth:"VA", rst:"599", fp:"4409"},
+  {call:"K4EQ", name:"DALE", qth:"MO", rst:"599", fp:"4455"},
+  {call:"N9YPN", name:"TONY", qth:"IL", rst:"599", fp:"4499"},
+  {call:"N4FH", name:"MARK", qth:"AL", rst:"599", fp:"4542"},
+  {call:"AA0B", name:"ROY", qth:"MO", rst:"599", fp:"4585"},
+  {call:"KC1OYN", name:"RICK", qth:"CT", rst:"599", fp:"4630"},
+  {call:"KC9REN", name:"DEAN", qth:"WI", rst:"599", fp:"4673"},
+  {call:"KG5KCW", name:"STEVEN", qth:"OK", rst:"599", fp:"4718"},
+  {call:"KK4LBJ", name:"WAYNE", qth:"GA", rst:"599", fp:"4762"},
+  {call:"KJ5WU", name:"KURT", qth:"MN", rst:"599", fp:"4811"},
+  {call:"N5IM", name:"BILL", qth:"TX", rst:"599", fp:"4853"},
+  {call:"WS4JM", name:"JAY", qth:"TN", rst:"599", fp:"4895"},
+  {call:"WQ8P", name:"NATHANIEL", qth:"FL", rst:"599", fp:"4947"},
+  {call:"N1DUC", name:"JUNIE", qth:"MS", rst:"599", fp:"4998"},
+  {call:"W2JPM", name:"JOHN", qth:"NY", rst:"599", fp:"5047"},
+  {call:"WA9MTY", name:"KEVIN", qth:"IN", rst:"599", fp:"5095"},
+  {call:"K3CBK", name:"CHRIS", qth:"MS", rst:"599", fp:"5145"},
+  {call:"K3TEA", name:"TESS", qth:"NM", rst:"599", fp:"5173"},
+  {call:"K6AAO", name:"TIMM", qth:"CA", rst:"599", fp:"5189"},
+  {call:"KF8FCC", name:"ERIC", qth:"MI", rst:"599", fp:"5200"}
 ];
 var MORSE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
   "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
@@ -665,7 +908,7 @@ function updateCallDisplay(){
 
 /* ================= state ================= */
 var S = {
-  started:false, score:0, qsoNum:0, streak:0, bestStreak:0, leaderSlot:5,
+  started:false, mode:"run", score:0, qsoNum:0, streak:0, bestStreak:0, leaderSlot:5,
   phase:"idle", /* idle | cq | answered | exchange | done */
   current:null, usedIdx:[], replayCost:0, perfectThisQso:true,
   playing:false, playToken:0, startTime:null, timerId:null, logged:[]
@@ -1072,6 +1315,16 @@ function randomPower(st){
   }
   return 1 + Math.floor(Math.random()*1500);
 }
+/* niceties — friendly phrases, Walk for the Bacon only; contest mode stays all business */
+var NICETIES = [
+  "GD DAY DE {name}",
+  "NICE TO MEET U DE {name}",
+  "TNX FER CALL DE {name}",
+  "TNX FER QSO",
+  "UR SIG FB",
+  "HPE CU AGN SN",
+  "73 ES OO DE {name}"
+];
 function pickStation(){
   /* AC9HP is guaranteed once per sprint, at a random QSO */
   var leaderIdx = -1;
@@ -1092,16 +1345,21 @@ function pickStation(){
 }
 function cqText(st){ return "CQ FP CQ FP DE " + st.call + " " + st.call + " FP K"; }
 function exchangeText(st){
-  var tail = st.fp ? ("FP NR " + st.fp + " " + st.fp) : ("PWR " + st.pwr + " W");
+  var tail = st.fp ? ("FP NR " + st.fp + " " + st.fp + " = PWR " + st.pwr + " W") : ("PWR " + st.pwr + " W");
   var lid = st.leader ? " = THANKS FOR PLAYING LID" : "";
+  var nice = st.nicety ? (" = " + st.nicety) : "";
   return MY_CALL + " DE " + st.call + lid + " = UR RST " + st.rst + " " + st.rst +
-         " = NAME HR IS " + st.name + " " + st.name + " = QTH " + st.qth + " = " + tail + " = HW CPI? BK";
+         " = NAME HR IS " + st.name + " " + st.name + " = QTH " + st.qth + " = " + tail + nice + " = HW CPI? BK";
 }
 function replyText(st){ return st.call + " DE " + MY_CALL + " " + MY_CALL + " K"; }
 
 function newQso(){
   S.current = pickStation();
   S.current.pwr = randomPower(S.current);
+  S.current.nicety = (S.mode === "walk") ? NICETIES[Math.floor(Math.random()*NICETIES.length)].replace("{name}", S.current.name) : "";
+  $("pwrRow").style.display = S.current.fp ? "" : "none";
+  $("fpLabel").textContent = S.current.fp ? "FP number" : "Power";
+  $("fpPts").textContent = S.current.fp ? "· 10 pts" : "· 20 pts";
   S.phase = "cq";
   S.replayCost = 0;
   S.perfectThisQso = true;
@@ -1110,7 +1368,7 @@ function newQso(){
   $("btnAnswer").disabled = true;
   $("btnReplayEx").disabled = true;
   $("btnLog").disabled = true;
-  ["fCall","fName","fQth","fFp"].forEach(function(id){ $(id).value = ""; });
+  ["fCall","fName","fQth","fFp","fPwr"].forEach(function(id){ $(id).value = ""; });
   $("fRst").value = "";
   $("scratch").value = "";
   $("feedback").className = "feedback";
@@ -1141,7 +1399,7 @@ async function answer(){
   setOnAir("🐷 <b>You (" + escapeHtml(MY_CALL) + ") are sending…</b> watch your hoof on the key!");
   sr("Sending your reply.");
   await playMorse(replyText(S.current), {mode:"tx", freq: 700});
-  setOnAir("📻 He came back to you! Copy the full exchange: <b>RST · NAME · QTH · FP number</b> (or his power if he's not a member).");
+  setOnAir("📻 He came back to you! Copy the full exchange: <b>RST · NAME · QTH · FP number · POWER</b> (non-members send just power).");
   sr("Playing the exchange. Copy RST, name, QTH and FP number.");
   S.phase = "exchange";
   await playMorse(exchangeText(S.current), {mode:"rx", freq: 620 + Math.random()*100});
@@ -1186,18 +1444,21 @@ function logQso(ev){
   if (!S.current || S.phase !== "exchange" || S.playing) return;
   var st = S.current;
   var fpCorrect = st.fp ? String(st.fp) : (st.pwr + "W");
+  var fpPts = st.fp ? 10 : 20;
   var rows = [
     {name:"Callsign", yours: $("fCall").value || "—", correct: st.call,
      r: scoreField($("fCall").value, st.call, 40, 20, 10)},
     {name:"RST", yours: $("fRst").value || "—", correct: st.rst,
      r: scoreField($("fRst").value, st.rst, 10, 5, 0)},
     {name:"Name", yours: ($("fName").value || "—").toUpperCase(), correct: st.name,
-     r: scoreField($("fName").value, st.name, 20, 10, 0)},
+     r: scoreField($("fName").value, st.name, 15, 5, 0)},
     {name:"QTH", yours: ($("fQth").value || "—").toUpperCase(), correct: st.qth,
      r: scoreField($("fQth").value, st.qth, 15, 5, 0)},
-    {name:"FP / Pwr", yours: ($("fFp").value || "—").toUpperCase(), correct: fpCorrect,
-     r: scoreField($("fFp").value, fpCorrect, 15, 5, 0)}
+    {name: st.fp ? "FP number" : "Power", yours: ($("fFp").value || "—").toUpperCase(), correct: fpCorrect,
+     r: scoreField($("fFp").value, fpCorrect, fpPts, fpPts/2, 0)}
   ];
+  if (st.fp) rows.push({name:"Power", yours: ($("fPwr").value || "—").toUpperCase(), correct: st.pwr + "W",
+     r: scoreField($("fPwr").value, st.pwr + "W", 10, 5, 0)});
   var raw = rows.reduce(function(s,r){ return s + r.r.pts; }, 0);
   var perfect = rows.every(function(r){ return r.r.d === 0; });
   var pts = Math.max(0, raw - S.replayCost);
@@ -1210,6 +1471,8 @@ function logQso(ev){
   pts += bonus;
   var leaderBonus = 0;
   if (st.leader){ leaderBonus = 25; pts += leaderBonus; }
+  var skBonus = 0;
+  if (st.sk){ skBonus = 25; pts += skBonus; }
   S.score += pts;
   S.qsoNum++;
   S.logged.push({st:st, pts:pts, fpCorrect:fpCorrect, pwr:st.pwr});
@@ -1233,24 +1496,34 @@ function logQso(ev){
   if (S.replayCost) html += "<div class='fb-row bad'><span class='fname'>Replays</span><span>Used the rewind</span><span class='fpts'>−" + S.replayCost + " pts</span></div>";
   if (bonus) html += "<div class='fb-row'><span class='fname'>Streak</span><span>Clean-copy streak ×" + S.streak + "</span><span class='fpts'>+" + bonus + " pts</span></div>";
   if (leaderBonus) html += "<div class='fb-row'><span class='fname'>Creator</span><span>Worked the creator — AC9HP!</span><span class='fpts'>+" + leaderBonus + " pts</span></div>";
+  if (skBonus) html += "<div class='fb-row'><span class='fname'>Silent Key</span><span>Worked a Silent Key — " + escapeHtml(st.call) + "!</span><span class='fpts'>+" + skBonus + " pts</span></div>";
   html += "</div>";
   html += "<div class='transcript'>What he actually sent: <code>" + escapeHtml(exchangeText(st)) + "</code></div>";
-  if (st.fp) html += "<div class='transcript'>" + escapeHtml(st.call) + " was running " + st.pwr + " W that QSO.</div>";
   html += "<div style='margin-top:12px'><button class='btn pink' id='btnNext' type='button'>" +
           (S.qsoNum >= TOTAL_QSOS ? "Finish the Sprint 🏁" : "Next QSO →") + "</button></div>";
   fb.innerHTML = html;
   fb.className = "feedback show";
   $("btnNext").addEventListener("click", nextStep);
 
-  /* creator bonus: a QSL card for working AC9HP */
-  if (st.leader){
+  /* bonus QSL card: creator AC9HP, or a Silent Key in memory */
+  if (st.leader || st.sk){
     var now = new Date();
     $("qslCall").textContent = MY_CALL;
     $("qslRst").textContent = st.rst;
     $("qslPwr").textContent = st.pwr + " W";
     $("qslDate").textContent = now.toISOString().slice(0,10);
     $("qslTime").textContent = now.toISOString().slice(11,16) + " UTC";
-    $("qslPts").textContent = "+" + leaderBonus + " creator bonus — worked AC9HP, who made this game!";
+    if (st.leader){
+      $("qslConfirm").innerHTML = "<b>AC9HP</b> confirms a two-way CW QSO with";
+      $("qslNote").textContent = "\"Thanks for playing, LID!\" — and thanks for working the sprint.";
+      $("qslSign").innerHTML = "73 de Wayne — <b>AC9HP</b> · Indiana 🐷";
+      $("qslPts").textContent = "+" + leaderBonus + " creator bonus — worked AC9HP, who made this game!";
+    } else {
+      $("qslConfirm").innerHTML = "<b>" + escapeHtml(st.call) + "</b> (in memory of " + escapeHtml(st.name) + ") confirms a two-way CW QSO with";
+      $("qslNote").textContent = "Gone but not forgotten — thanks for working " + st.call + " in the sprint.";
+      $("qslSign").innerHTML = "73 · Flying Pigs International QRP Club";
+      $("qslPts").textContent = "+" + skBonus + " silent key bonus — worked " + st.call + " (SK)!";
+    }
     $("qslOverlay").classList.remove("hidden");
     $("btnCloseQsl").focus();
   }
@@ -1328,10 +1601,45 @@ function endGame(){
   $("finalScore").textContent = S.score + " pts";
   $("finalRank").textContent = r.rank;
   $("finalText").textContent = r.text + " Operating as " + (MY_CALL || "—") + (MY_CALL_WAS_RANDOM ? " (randomly assigned)" : "") + ", you worked " + S.qsoNum + " stations with " + perfects +
-    " perfect copies and a best clean streak of ×" + S.bestStreak + ". Final clock: " + $("stClock").textContent + ".";
+    " perfect copies and a best clean streak of ×" + S.bestStreak + ". Final clock: " + $("stClock").textContent + ". Sprint: " + (S.mode === "walk" ? "Walk for the Bacon" : "Run for the Bacon") + ".";
+  fillCertificate();
   $("endOverlay").classList.remove("hidden");
   setOnAir("🏁 <b>Sprint over!</b> Ten QSOs in the log. Time for the pig to hang up the headphones and hit the trough.");
   sr("Sprint complete. Final score " + S.score + ".");
+}
+function fillCertificate(){
+  var now = new Date();
+  $("certCall").textContent = MY_CALL || "—";
+  $("certMode").textContent = S.mode === "walk" ? "Walk for the Bacon" : "Run for the Bacon";
+  $("certScore").textContent = S.score + " pts";
+  $("certRank").textContent = rankFor(S.score).rank;
+  $("certQsos").textContent = S.qsoNum + " / " + TOTAL_QSOS;
+  $("certPerfect").textContent = S.logged.filter(function(e){ return e.pts >= 100; }).length;
+  $("certStreak").textContent = "×" + S.bestStreak;
+  $("certWpm").textContent = $("wpm").value + " WPM";
+  $("certClock").textContent = $("stClock").textContent;
+  $("certDate").textContent = now.toLocaleDateString();
+  $("certTime").textContent = now.toLocaleTimeString() + " (" + now.toISOString().slice(11,16) + " UTC)";
+}
+function downloadCertificate(){
+  var css = ".cert-sheet{background:#fdf8ec;color:#2a2118;border:3px double #b8860b;border-radius:10px;padding:28px 24px;margin:0 auto;max-width:640px;text-align:center;font-family:Georgia,serif}"
+    + ".cert-kicker{letter-spacing:.22em;font-size:.8rem;color:#8a6d1b;margin:0}"
+    + ".cert-title{font-size:2rem;letter-spacing:.06em;margin:4px 0}"
+    + ".cert-body{font-size:1rem;margin:6px 0 14px}"
+    + ".cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;margin:0 auto 12px;text-align:left}"
+    + ".cert-grid div{border-top:1px solid #d8c690;padding-top:6px}"
+    + ".cert-grid span{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#8a6d1b}"
+    + ".cert-grid b{font-size:1.05rem}"
+    + ".cert-sign{font-size:.85rem;color:#6b5a33;margin:4px 0 0}";
+  var doc = "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Flying Pigs CW Sprint Certificate — " + escapeHtml(MY_CALL || "pig") + "</title><style>" + css + "</style></head><body>" + $("certSheet").outerHTML + "</body></html>";
+  var blob = new Blob([doc], {type:"text/html"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "flying-pigs-certificate-" + (MY_CALL || "pig") + "-" + new Date().toISOString().slice(0,10) + ".html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
 }
 function resetGame(){
   stopPlayback();
@@ -1386,6 +1694,8 @@ $("btnAnswer").addEventListener("click", answer);
 $("btnReplayEx").addEventListener("click", replayExchange);
 $("logForm").addEventListener("submit", logQso);
 $("btnAgain").addEventListener("click", resetGame);
+$("btnPrintCert").addEventListener("click", function(){ window.print(); });
+$("btnDownloadCert").addEventListener("click", downloadCertificate);
 $("optNoise").addEventListener("change", function(){
   if (noiseNode) noiseNode.gain.value = $("optNoise").checked ? 1 : 0;
 });
@@ -1401,8 +1711,14 @@ document.querySelectorAll(".diff").forEach(function(btn){
     stopSplashSid();
     var sp = $("splash");
     if (sp) sp.classList.add("hidden");
-    $("wpm").value = btn.getAttribute("data-wpm");
+    var mode = btn.getAttribute("data-mode") || "run";
+    S.mode = mode;
+    var wpmEl = $("wpm");
+    if (mode === "walk"){ wpmEl.min = 5; wpmEl.max = 13; }
+    else { wpmEl.min = 15; wpmEl.max = 30; }
+    wpmEl.value = btn.getAttribute("data-wpm");
     $("wpmOut").textContent = btn.getAttribute("data-wpm") + " WPM";
+    $("stMode").textContent = mode === "walk" ? "Walk" : "Run";
     resolveMyCall();
     ensureAudio();
     $("startOverlay").classList.add("hidden");
