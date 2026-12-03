@@ -27,3 +27,5 @@ Shack artwork: Tess — K3TEA, FP-5173.
 - Finish a sprint to get a certificate: print it or download it as a standalone page, with callsign, sprint, score, rank, QSOs, perfect copies, best streak, speed, sprint time and date/time.
 
 - Three modes: Run for the Bacon (contest sprint, 15–30 WPM) and Walk for the Bacon (slow contest sprint, 5–13 WPM) are all business — just the QSO info. Worked All Pigs (8–18 WPM) is the ragchew mode: stations chat about their rig, antenna, weather, dinner and the dog, and you copy the chat into the notes box for +5 pts per bit you catch, on top of the QSO points.
+
+- AC9HP (Wayne, the creator) sends his real FP number, 4286, in Morse now — straight from the club member list.
