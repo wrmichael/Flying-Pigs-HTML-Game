@@ -11,3 +11,5 @@ You're the pig at the rig during a Flying Pig QRP Club International contest. St
 Play it at https://wrmichael.github.io/Flying-Pigs-HTML-Game/ (GitHub Pages, once enabled on the `main` branch).
 
 Built with Muse, 2026-11-30. 73, and oink.
+
+Shack artwork: Tess — K3TEA, FP-5173.
