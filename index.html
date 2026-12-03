@@ -92,6 +92,19 @@
   .card h2::after{content:"";display:block;width:52px;height:4px;background:linear-gradient(90deg,var(--neon-pink),var(--amber));margin-top:6px}
   .card .sub{color:var(--ink-soft);font-size:.92rem;margin:0 0 10px;line-height:1.5}
 
+  /* ---------- QSL card popup ---------- */
+  .qsl-card{text-align:center;border:3px double var(--pink-deep);background:var(--panel2)}
+  .qsl-kicker{font-family:"Bebas Neue",sans-serif;letter-spacing:.28em;font-size:.8rem;color:var(--pink-deep);margin:0}
+  .qsl-title{font-size:2.4rem;margin:2px 0 6px}
+  .qsl-confirm{font-size:1.05rem}
+  .qsl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;text-align:left}
+  .qsl-grid div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+  .qsl-grid span{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .qsl-grid b{font-size:1.05rem}
+  .qsl-note{font-style:italic;color:var(--ink-soft)}
+  .qsl-bonus{font-weight:800;color:var(--green-deep)}
+  .qsl-sign{margin:10px 0 14px}
+
   /* ---------- shack scene ---------- */
   .scene{width:100%;height:auto;display:block;border-radius:6px;border:3px solid #0a0514;box-shadow:0 0 0 2px var(--neon-cyan), 0 10px 24px rgba(0,0,0,.35);background:linear-gradient(180deg,#2b0f4c,#ff2e88 55%,#ff8a3d)}
   .freqrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
@@ -380,7 +393,7 @@
       </div>
 
       <div class="toggles">
-        <label><input type="checkbox" id="optNoise" checked /> Band noise</label>
+        <label><input type="checkbox" id="optNoise" checked /> HF band sound</label>
         <label><input type="checkbox" id="optFading" checked /> QSB fading</label>
         <label><input type="checkbox" id="optShowKey" checked /> Show keying light</label>
       </div>
@@ -445,6 +458,8 @@
         <li><b>Partial credit:</b> one character wrong in the callsign still earns 20, two wrong earns 10. A near-miss name earns 10.</li>
         <li><b>Replays cost 5 points</b> off that QSO — real contest ears don't get a rewind, but this is training, so it's cheap.</li>
         <li><b>Clean-copy streaks pay:</b> every perfect QSO after the first in a streak adds a +10 bonus.</li>
+        <li><b>Band sound:</b> static crashes, distant CW and a faint heterodyne — like a real 40 m band. Uncheck <b>HF band sound</b> for just the sidetone.</li>
+        <li><b>Leadership:</b> work <b>AC9HP</b> — club leadership — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
         <li>Members send <b>FP NR</b> followed by their Flying Pig number. Non-members send their power instead — log it like <b>5W</b>.</li>
         <li>Work all <b>10 QSOs</b> to finish the sprint and earn your pig rank.</li>
       </ul>
@@ -550,6 +565,27 @@
   </div>
 </div>
 
+<!-- QSL card popup — shown when you work club leadership -->
+<div class="overlay hidden" id="qslOverlay" role="dialog" aria-modal="true" aria-label="QSL card from AC9HP">
+  <div class="sheet qsl-card">
+    <p class="qsl-kicker">★ Flying Pigs International · QRP Club ★</p>
+    <h1 class="qsl-title">QSL Card</h1>
+    <p class="qsl-confirm"><b>AC9HP</b> confirms a two-way CW QSO with <b id="qslCall">—</b></p>
+    <div class="qsl-grid">
+      <div><span>Date</span><b id="qslDate">—</b></div>
+      <div><span>Time</span><b id="qslTime">—</b></div>
+      <div><span>Band</span><b>40 m</b></div>
+      <div><span>Mode</span><b>CW</b></div>
+      <div><span>RST sent</span><b id="qslRst">599</b></div>
+      <div><span>Power</span><b>5 W</b></div>
+    </div>
+    <p class="qsl-note">"Thanks for playing, LID!" — and thanks for working the sprint.</p>
+    <p class="qsl-bonus" id="qslPts"></p>
+    <p class="qsl-sign">73 de Wayne — <b>AC9HP</b> · Indiana 🐷</p>
+    <button class="btn pink" id="btnCloseQsl" type="button">73! Close</button>
+  </div>
+</div>
+
 <p class="sr" aria-live="polite" id="srStatus"></p>
 
 <script>
@@ -582,7 +618,8 @@ var STATIONS = [
   {call:"WA5PIG",name:"SAM",   qth:"OK", rst:"599", fp:null, pwr:"5"},
   {call:"N6QRP", name:"ANN",   qth:"CA", rst:"559", fp:null, pwr:"3"},
   {call:"K3HAM", name:"PAUL",  qth:"MD", rst:"599", fp:null, pwr:"5"},
-  {call:"W2OINK",name:"RICK",  qth:"NJ", rst:"579", fp:"842"}
+  {call:"W2OINK",name:"RICK",  qth:"NJ", rst:"579", fp:"842"},
+  {call:"AC9HP", name:"WAYNE", qth:"IN", rst:"599", fp:null, pwr:"5", leader:true}
 ];
 var MORSE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
   "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
@@ -625,7 +662,7 @@ function updateCallDisplay(){
 
 /* ================= state ================= */
 var S = {
-  started:false, score:0, qsoNum:0, streak:0, bestStreak:0,
+  started:false, score:0, qsoNum:0, streak:0, bestStreak:0, leaderSlot:5,
   phase:"idle", /* idle | cq | answered | exchange | done */
   current:null, usedIdx:[], replayCost:0, perfectThisQso:true,
   playing:false, playToken:0, startTime:null, timerId:null, logged:[]
@@ -641,16 +678,117 @@ function ensureAudio(){
   masterGain = AC.createGain(); masterGain.gain.value = 0.9; masterGain.connect(AC.destination);
   startNoise();
 }
-function startNoise(){
-  if (!AC || noiseNode) return;
-  var len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate);
+/* ================= HF band sound =================
+   Real 40 m doesn't sound like plain white noise: a shaped noise floor,
+   random static crashes (spherics), a faint heterodyne whistle from a
+   nearby carrier, and other stations working CW down in the mud. All of it
+   runs quietly under the station you're copying, through one master bus
+   (noiseNode) that the "HF band sound" checkbox controls. */
+var bandTimers = [];
+function bandNoiseBuffer(seconds){
+  var len = Math.floor(AC.sampleRate * seconds), buf = AC.createBuffer(1, len, AC.sampleRate);
   var d = buf.getChannelData(0);
   for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * 0.5;
+  return buf;
+}
+function bandCrash(buf){
+  /* one static crash: a short burst of noise, random pitch and strength, fast decay */
+  if (!AC || !noiseNode) return;
+  var dur = 0.03 + Math.random()*0.09;
   var src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
-  var filt = AC.createBiquadFilter(); filt.type = "bandpass"; filt.frequency.value = 700; filt.Q.value = 0.6;
-  var g = AC.createGain(); g.gain.value = document.getElementById("optNoise").checked ? 0.012 : 0;
-  src.connect(filt); filt.connect(g); g.connect(AC.destination); src.start();
-  noiseNode = g;
+  src.playbackRate.value = 0.7 + Math.random()*0.9;
+  var filt = AC.createBiquadFilter(); filt.type = "bandpass";
+  filt.frequency.value = 600 + Math.random()*1600; filt.Q.value = 1.2;
+  var g = AC.createGain();
+  var t = AC.currentTime + 0.01, peak = 0.012 + Math.random()*0.05;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(filt); filt.connect(g); g.connect(noiseNode);
+  src.start(t); src.stop(t + dur + 0.05);
+}
+function bandDistantCw(){
+  /* a far-away station working someone: quiet CW at its own pitch and speed,
+     panned off to one side, fading in and out like real QSB */
+  if (!AC || !noiseNode) return;
+  var calls = ["CQ CQ DE W1AW", "CQ FP DE K3TEA", "CQ TEST DE N5Q", "CQ DE DL1ABC",
+               "CQ CQ DE JA1ZLO", "CQ FP DE VE3FP", "CQ DE G4XYZ", "CQ CQ DE K0HAM"];
+  var text = calls[Math.floor(Math.random()*calls.length)];
+  var wpm = 12 + Math.random()*13, unit = 1200 / wpm;
+  var freq = 460 + Math.random()*420; /* off the 700 Hz you're listening to */
+  var vol = 0.012 + Math.random()*0.02;
+  var seq = [], words = text.split(" ");
+  words.forEach(function(word, wi){
+    for (var ci=0; ci<word.length; ci++){
+      var code = MORSE[word[ci]];
+      if (!code) continue;
+      for (var ei=0; ei<code.length; ei++){
+        seq.push({on:true, units: code[ei] === "." ? 1 : 3});
+        if (ei < code.length-1) seq.push({on:false, units:1});
+      }
+      if (ci < word.length-1) seq.push({on:false, units:3});
+    }
+    if (wi < words.length-1) seq.push({on:false, units:7});
+  });
+  var pan = (AC.createStereoPanner) ? AC.createStereoPanner() : null;
+  if (pan) pan.pan.value = (Math.random()*1.2 - 0.6);
+  var g = AC.createGain();
+  var t0 = AC.currentTime + 0.05, t = t0;
+  seq.forEach(function(el){
+    var durS = el.units * unit / 1000;
+    if (el.on){
+      var o = AC.createOscillator(), og = AC.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      og.gain.setValueAtTime(0.0001, t);
+      og.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+      og.gain.setValueAtTime(vol, t + Math.max(0.006, durS - 0.005));
+      og.gain.exponentialRampToValueAtTime(0.0001, t + durS);
+      o.connect(og); og.connect(g);
+      o.start(t); o.stop(t + durS + 0.02);
+    }
+    t += durS;
+  });
+  var total = t - t0;
+  /* slow QSB swell across the whole transmission */
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(1, t0 + Math.min(1.2, total*0.25));
+  g.gain.setValueAtTime(1, t0 + Math.max(0, total - 1.2));
+  g.gain.linearRampToValueAtTime(0.0001, t0 + total);
+  if (pan){ g.connect(pan); pan.connect(noiseNode); }
+  else g.connect(noiseNode);
+  bandTimers.push(setTimeout(bandDistantCw, (total + 4 + Math.random()*10) * 1000));
+}
+function startNoise(){
+  if (!AC || noiseNode) return;
+  var bus = AC.createGain();
+  bus.gain.value = document.getElementById("optNoise").checked ? 1 : 0;
+  bus.connect(AC.destination);
+  noiseNode = bus;
+  var buf = bandNoiseBuffer(2);
+  /* band hiss: the receiver's own noise, bandpassed around the passband */
+  var hiss = AC.createBufferSource(); hiss.buffer = buf; hiss.loop = true;
+  var hf = AC.createBiquadFilter(); hf.type = "bandpass"; hf.frequency.value = 800; hf.Q.value = 0.5;
+  var hg = AC.createGain(); hg.gain.value = 0.011;
+  hiss.connect(hf); hf.connect(hg); hg.connect(bus); hiss.start();
+  /* low rumble: the bottom end of the band, barely there */
+  var rum = AC.createBufferSource(); rum.buffer = buf; rum.loop = true; rum.playbackRate.value = 0.5;
+  var lf = AC.createBiquadFilter(); lf.type = "lowpass"; lf.frequency.value = 220;
+  var lg = AC.createGain(); lg.gain.value = 0.006;
+  rum.connect(lf); lf.connect(lg); lg.connect(bus); rum.start();
+  /* heterodyne: a faint carrier whistle drifting slowly, like a station a touch off frequency */
+  var het = AC.createOscillator(); het.type = "sine"; het.frequency.value = 1180;
+  var lfo = AC.createOscillator(); lfo.type = "sine"; lfo.frequency.value = 0.07;
+  var lfoG = AC.createGain(); lfoG.gain.value = 55;
+  lfo.connect(lfoG); lfoG.connect(het.frequency);
+  var hetG = AC.createGain(); hetG.gain.value = 0.0035;
+  het.connect(hetG); hetG.connect(bus);
+  het.start(); lfo.start();
+  /* static crashes, every so often */
+  bandTimers.push(setInterval(function(){
+    if (Math.random() < 0.22) bandCrash(buf);
+  }, 250));
+  /* a distant station drifts in every few seconds */
+  bandTimers.push(setTimeout(bandDistantCw, 2500 + Math.random()*3000));
 }
 function tone(freq, t, dur, vol){
   var o = AC.createOscillator(), g = AC.createGain();
@@ -924,7 +1062,18 @@ function dismissSplash(){
 
 /* ================= game flow ================= */
 function pickStation(){
-  var avail = STATIONS.map(function(_,i){return i;}).filter(function(i){ return S.usedIdx.indexOf(i) === -1; });
+  /* club leadership (AC9HP) is guaranteed once per sprint, at a random QSO */
+  var leaderIdx = -1;
+  for (var i=0;i<STATIONS.length;i++){ if (STATIONS[i].leader){ leaderIdx = i; break; } }
+  if (leaderIdx !== -1 && S.usedIdx.indexOf(leaderIdx) === -1 && (S.qsoNum + 1) >= S.leaderSlot){
+    S.usedIdx.push(leaderIdx);
+    return STATIONS[leaderIdx];
+  }
+  var avail = STATIONS.map(function(_,i){return i;}).filter(function(i){
+    if (S.usedIdx.indexOf(i) !== -1) return false;
+    if (STATIONS[i].leader && (S.qsoNum + 1) < S.leaderSlot) return false; /* leader waits for his slot */
+    return true;
+  });
   if (!avail.length){ S.usedIdx = []; avail = STATIONS.map(function(_,i){return i;}); }
   var idx = avail[Math.floor(Math.random()*avail.length)];
   S.usedIdx.push(idx);
@@ -933,7 +1082,8 @@ function pickStation(){
 function cqText(st){ return "CQ FP CQ FP DE " + st.call + " " + st.call + " FP K"; }
 function exchangeText(st){
   var tail = st.fp ? ("FP NR " + st.fp + " " + st.fp) : ("PWR " + st.pwr + " W");
-  return MY_CALL + " DE " + st.call + " = UR RST " + st.rst + " " + st.rst +
+  var lid = st.leader ? " = THANKS FOR PLAYING LID" : "";
+  return MY_CALL + " DE " + st.call + lid + " = UR RST " + st.rst + " " + st.rst +
          " = NAME HR IS " + st.name + " " + st.name + " = QTH " + st.qth + " = " + tail + " = HW CPI? BK";
 }
 function replyText(st){ return st.call + " DE " + MY_CALL + " " + MY_CALL + " K"; }
@@ -1046,6 +1196,8 @@ function logQso(ev){
     if (S.streak >= 2) bonus = 10;
   } else { S.streak = 0; }
   pts += bonus;
+  var leaderBonus = 0;
+  if (st.leader){ leaderBonus = 25; pts += leaderBonus; }
   S.score += pts;
   S.qsoNum++;
   S.logged.push({st:st, pts:pts, fpCorrect:fpCorrect});
@@ -1068,6 +1220,7 @@ function logQso(ev){
   });
   if (S.replayCost) html += "<div class='fb-row bad'><span class='fname'>Replays</span><span>Used the rewind</span><span class='fpts'>−" + S.replayCost + " pts</span></div>";
   if (bonus) html += "<div class='fb-row'><span class='fname'>Streak</span><span>Clean-copy streak ×" + S.streak + "</span><span class='fpts'>+" + bonus + " pts</span></div>";
+  if (leaderBonus) html += "<div class='fb-row'><span class='fname'>Leadership</span><span>Worked club leadership — AC9HP!</span><span class='fpts'>+" + leaderBonus + " pts</span></div>";
   html += "</div>";
   html += "<div class='transcript'>What he actually sent: <code>" + escapeHtml(exchangeText(st)) + "</code></div>";
   html += "<div style='margin-top:12px'><button class='btn pink' id='btnNext' type='button'>" +
@@ -1075,6 +1228,18 @@ function logQso(ev){
   fb.innerHTML = html;
   fb.className = "feedback show";
   $("btnNext").addEventListener("click", nextStep);
+
+  /* leadership: a QSL card for working AC9HP */
+  if (st.leader){
+    var now = new Date();
+    $("qslCall").textContent = MY_CALL;
+    $("qslRst").textContent = st.rst;
+    $("qslDate").textContent = now.toISOString().slice(0,10);
+    $("qslTime").textContent = now.toISOString().slice(11,16) + " UTC";
+    $("qslPts").textContent = "+" + leaderBonus + " leadership bonus — worked club leadership AC9HP!";
+    $("qslOverlay").classList.remove("hidden");
+    $("btnCloseQsl").focus();
+  }
 
   /* pig flies on perfect copy */
   if (perfect){
@@ -1156,7 +1321,7 @@ function endGame(){
 }
 function resetGame(){
   stopPlayback();
-  S.score = 0; S.qsoNum = 0; S.streak = 0; S.bestStreak = 0; S.usedIdx = []; S.logged = [];
+  S.score = 0; S.qsoNum = 0; S.streak = 0; S.bestStreak = 0; S.usedIdx = []; S.logged = []; S.leaderSlot = 1 + Math.floor(Math.random()*TOTAL_QSOS);
   $("logBody").innerHTML = "";
   $("logTable").style.display = "none";
   $("logEmpty").style.display = "";
@@ -1180,6 +1345,8 @@ $("btnSplashCredits").addEventListener("click", openCredits);
 $("btnStartCredits").addEventListener("click", openCredits);
 $("btnMainCredits").addEventListener("click", openCredits);
 $("btnCloseCredits").addEventListener("click", closeCredits);
+$("btnCloseQsl").addEventListener("click", function(){ $("qslOverlay").classList.add("hidden"); });
+$("qslOverlay").addEventListener("click", function(e){ if (e.target === this) $("qslOverlay").classList.add("hidden"); });
 $("creditsOverlay").addEventListener("click", function(e){ if (e.target === this) closeCredits(); });
 document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeCredits(); });
 
@@ -1206,7 +1373,7 @@ $("btnReplayEx").addEventListener("click", replayExchange);
 $("logForm").addEventListener("submit", logQso);
 $("btnAgain").addEventListener("click", resetGame);
 $("optNoise").addEventListener("change", function(){
-  if (noiseNode) noiseNode.gain.value = $("optNoise").checked ? 0.012 : 0;
+  if (noiseNode) noiseNode.gain.value = $("optNoise").checked ? 1 : 0;
 });
 /* live-uppercase the callsign field as the operator types */
 $("myCallInput").addEventListener("input", function(){

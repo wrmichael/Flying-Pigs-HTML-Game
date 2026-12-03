@@ -13,3 +13,6 @@ Play it at https://wrmichael.github.io/Flying-Pigs-HTML-Game/ (GitHub Pages, onc
 Built with Muse, 2026-11-30. 73, and oink.
 
 Shack artwork: Tess — K3TEA, FP-5173.
+
+- HF band sound: shaped noise floor, random static crashes, a faint drifting heterodyne, and distant stations working CW in the background — like a real 40 m band. Uncheck "HF band sound" for just the sidetone.
+- Club leadership: AC9HP (Wayne, Indiana, 5 W) calls CQ once per sprint. He sends "THANKS FOR PLAYING LID" in Morse before his signal report. Working him earns +25 points and a QSL card popup.
