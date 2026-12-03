@@ -486,6 +486,7 @@
         <li><b>Walk for the Bacon</b> (5–13 WPM) and <b>Run for the Bacon</b> (15+ WPM) are contest sprints — just the QSO info, no chat.</li>
         <li><b>Worked All Pigs:</b> ragchew mode — stations chat about their rig, antenna, weather and dinner. Copy what they say in the <b>notes box</b> for <b>+5 pts per bit</b> you catch, on top of the QSO points.</li>
         <li><b>Silent Keys:</b> calls ending in <b>/SK</b> are Silent Key members — working one earns <b>+25 pts</b> and a memorial QSL card.</li>
+        <li><b>Club leaders:</b> N8IE, KB9BVN and W0EB are club leaders — working one earns <b>+25 pts</b> and a QSL card.</li>
         <li><b>Certificate:</b> finish the sprint and you can print or download a certificate with your score, rank and stats.</li>
         <li>Work all <b>10 QSOs</b> to finish the sprint and earn your pig rank.</li>
       </ul>
@@ -752,9 +753,9 @@ var STATIONS = [
   {call:"AB1GF/SK", name:"TOM", qth:"MA", rst:"599", fp:"4728", sk:true},
   /* --- real FP members, from the club roster (sample) --- */
   {call:"W8DRK", name:"DAVID", qth:"OH", rst:"599", fp:"3"},
-  {call:"N8IE", name:"DAN", qth:"OH", rst:"599", fp:"6"},
+  {call:"N8IE", name:"DAN", qth:"OH", rst:"599", fp:"6", clubLeader:true, role:"Trustee"},
   {call:"WT6P", name:"MARK", qth:"AZ", rst:"599", fp:"46"},
-  {call:"KB9BVN", name:"BRIAN", qth:"IN", rst:"599", fp:"57"},
+  {call:"KB9BVN", name:"BRIAN", qth:"IN", rst:"599", fp:"57", clubLeader:true, role:"Contest Admin"},
   {call:"WJ3E", name:"EMIL", qth:"DE", rst:"599", fp:"99"},
   {call:"KB9NDF", name:"RICK", qth:"IN", rst:"599", fp:"145"},
   {call:"K7IN", name:"PAUL", qth:"NV", rst:"599", fp:"193"},
@@ -767,7 +768,7 @@ var STATIONS = [
   {call:"K4KO", name:"GREG", qth:"TN", rst:"599", fp:"517"},
   {call:"WB1EVP", name:"DAVID", qth:"MA", rst:"599", fp:"559"},
   {call:"KD7UQX", name:"KEITH", qth:"AZ", rst:"599", fp:"603"},
-  {call:"W0EB", name:"JIM", qth:"KS", rst:"599", fp:"616"},
+  {call:"W0EB", name:"JIM", qth:"KS", rst:"599", fp:"616", clubLeader:true, role:"Editor"},
   {call:"K2MRK", name:"MARK", qth:"NY", rst:"599", fp:"647"},
   {call:"KD5ZKU", name:"RON", qth:"TX", rst:"599", fp:"693"},
   {call:"AB6UI", name:"BRIAN", qth:"CA", rst:"599", fp:"739"},
@@ -1503,6 +1504,8 @@ function logQso(ev){
   if (st.leader){ leaderBonus = 25; pts += leaderBonus; }
   var skBonus = 0;
   if (st.sk){ skBonus = 25; pts += skBonus; }
+  var clubLeaderBonus = 0;
+  if (st.clubLeader){ clubLeaderBonus = 25; pts += clubLeaderBonus; }
   var ragchewPts = 0, ragchewRows = [];
   if (st.ragchew && st.ragchew.length){
     var notesNorm = norm($("scratch").value);
@@ -1537,6 +1540,7 @@ function logQso(ev){
   if (bonus) html += "<div class='fb-row'><span class='fname'>Streak</span><span>Clean-copy streak ×" + S.streak + "</span><span class='fpts'>+" + bonus + " pts</span></div>";
   if (leaderBonus) html += "<div class='fb-row'><span class='fname'>Creator</span><span>Worked the creator — AC9HP!</span><span class='fpts'>+" + leaderBonus + " pts</span></div>";
   if (skBonus) html += "<div class='fb-row'><span class='fname'>Silent Key</span><span>Worked a Silent Key — " + escapeHtml(st.call) + "!</span><span class='fpts'>+" + skBonus + " pts</span></div>";
+  if (clubLeaderBonus) html += "<div class='fb-row'><span class='fname'>Club Leader</span><span>Worked a club leader — " + escapeHtml(st.call) + (st.role ? " (" + escapeHtml(st.role) + ")" : "") + "!</span><span class='fpts'>+" + clubLeaderBonus + " pts</span></div>";
   if (ragchewRows.length) html += "<div class='fb-row'><span class='fname'>Ragchew</span><span>" + ragchewRows.map(function(b){ return (b.caught ? "✓ " : "✗ ") + escapeHtml(b.text); }).join("<br>") + "</span><span class='fpts'>+" + ragchewPts + " pts</span></div>";
   html += "</div>";
   html += "<div class='transcript'>What he actually sent: <code>" + escapeHtml(exchangeText(st)) + "</code></div>";
@@ -1546,8 +1550,8 @@ function logQso(ev){
   fb.className = "feedback show";
   $("btnNext").addEventListener("click", nextStep);
 
-  /* bonus QSL card: creator AC9HP, or a Silent Key in memory */
-  if (st.leader || st.sk){
+  /* bonus QSL card: creator AC9HP, a Silent Key in memory, or a club leader */
+  if (st.leader || st.sk || st.clubLeader){
     var now = new Date();
     $("qslCall").textContent = MY_CALL;
     $("qslRst").textContent = st.rst;
@@ -1559,11 +1563,16 @@ function logQso(ev){
       $("qslNote").textContent = "\"Thanks for playing, LID!\" — and thanks for working the sprint.";
       $("qslSign").innerHTML = "73 de Wayne — <b>AC9HP</b> · Indiana 🐷";
       $("qslPts").textContent = "+" + leaderBonus + " creator bonus — worked AC9HP, who made this game!";
-    } else {
+    } else if (st.sk){
       $("qslConfirm").innerHTML = "<b>" + escapeHtml(st.call) + "</b> (in memory of " + escapeHtml(st.name) + ") confirms a two-way CW QSO with";
       $("qslNote").textContent = "Gone but not forgotten — thanks for working " + st.call + " in the sprint.";
       $("qslSign").innerHTML = "73 · Flying Pigs International QRP Club";
       $("qslPts").textContent = "+" + skBonus + " silent key bonus — worked " + st.call + " (SK)!";
+    } else {
+      $("qslConfirm").innerHTML = "<b>" + escapeHtml(st.call) + "</b> confirms a two-way CW QSO with";
+      $("qslNote").textContent = "Club " + (st.role ? st.role.toLowerCase() : "leader") + " — thanks for working " + st.call + " in the sprint.";
+      $("qslSign").innerHTML = "73 · Flying Pigs International QRP Club";
+      $("qslPts").textContent = "+" + clubLeaderBonus + " club leader bonus — worked " + st.call + "!";
     }
     $("qslOverlay").classList.remove("hidden");
     $("btnCloseQsl").focus();
