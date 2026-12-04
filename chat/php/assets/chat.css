@@ -1,0 +1,97 @@
+/* Flying Pigs Chat - themes: light / dark / vice */
+:root, [data-theme="dark"] {
+  --bg: #17181c; --panel: #22242b; --ink: #e8e6df; --muted: #9a97a3;
+  --accent: #e8b33c; --accent-ink: #1a1a1a; --line: #3a3d47;
+  --msg-bg: #2b2e38; --star: #e8b33c; --err: #ff7a6b;
+}
+[data-theme="light"] {
+  --bg: #f4efe4; --panel: #fffdf6; --ink: #2b2620; --muted: #7a7264;
+  --accent: #b57f16; --accent-ink: #ffffff; --line: #ddd3bd;
+  --msg-bg: #f7f1de; --star: #b57f16; --err: #b02a1e;
+}
+[data-theme="vice"] {
+  --bg: #160a2e; --panel: #241145; --ink: #ffe9f6; --muted: #c39bd8;
+  --accent: #ff71ce; --accent-ink: #2a0a3a; --line: #5b2a86;
+  --msg-bg: #2f1660; --star: #01cdfe; --err: #ff9f6b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 1020px; padding: 16px;
+  background: var(--bg); color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.banner {
+  display: flex; gap: 16px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 16px; margin-bottom: 14px;
+}
+.banner img { width: 220px; max-width: 40vw; border-radius: 8px; }
+.banner h1 { margin: 0 0 4px; color: var(--accent); letter-spacing: .04em; }
+.banner .tagline { margin: 0; color: var(--muted); }
+.banner .credit { margin: 6px 0 0; font-size: .82em; color: var(--muted); font-style: italic; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 16px; margin-bottom: 14px;
+}
+button {
+  background: var(--accent); color: var(--accent-ink); border: 0;
+  border-radius: 6px; padding: 8px 16px; font: inherit; cursor: pointer;
+}
+input, select {
+  background: var(--msg-bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 8px; font: inherit;
+}
+label { display: block; margin: 10px 0; }
+.error { color: var(--err); }
+.fineprint { font-size: .85em; color: var(--muted); }
+.center { text-align: center; }
+
+/* chat layout */
+.chat-layout { display: flex; gap: 14px; align-items: stretch; }
+.chat-main { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.online { flex: 0 0 210px; }
+.chat-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.chat-head #you-label { font-weight: bold; color: var(--accent); }
+.chat-head button { margin-left: auto; }
+.idle-warning { color: var(--err); font-size: .9em; }
+#messages {
+  flex: 1 1 auto; min-height: 320px; max-height: 55vh; overflow-y: auto;
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px; background: var(--bg);
+}
+.msg { margin: 0 0 10px; padding: 8px 10px; background: var(--msg-bg); border-radius: 8px; }
+.msg .meta { font-size: .8em; color: var(--muted); margin-bottom: 2px; }
+.msg .meta .call { color: var(--accent); font-weight: bold; }
+.msg .body { cursor: pointer; word-break: break-word; }
+.msg .body.stars { color: var(--star); letter-spacing: .15em; }
+.msg .hint { font-size: .75em; color: var(--muted); }
+.msg.own { outline: 1px solid var(--accent); }
+.msg.playing { outline: 2px solid var(--accent); }
+.queue-status { font-style: italic; color: var(--muted); margin-bottom: 8px; }
+#readout-wrap {
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; margin-bottom: 10px; background: var(--bg);
+}
+.readout-label { font-size: .8em; color: var(--muted); margin-bottom: 2px; }
+.readout-label span { color: var(--accent); font-weight: bold; }
+#readout {
+  font-family: 'Courier New', monospace; font-size: 1.25em;
+  letter-spacing: .12em; color: var(--accent);
+  white-space: nowrap; overflow-x: auto; min-height: 1.4em;
+}
+#send-form { display: flex; gap: 8px; margin-top: 10px; }
+#send-form input { flex: 1 1 auto; }
+#online-list { list-style: none; margin: 0; padding: 0; }
+#online-list li { padding: 4px 0; border-bottom: 1px dotted var(--line); }
+#online-list li .sub { display: block; font-size: .78em; color: var(--muted); }
+#online-list li.idle { opacity: .55; }
+#online-list li .badge { color: var(--accent); font-size: .78em; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: end; }
+.controls label { margin: 0; }
+.controls .check { display: flex; gap: 6px; align-items: center; }
+@media (max-width: 720px) {
+  .chat-layout { flex-direction: column; }
+  .online { flex-basis: auto; }
+  .banner { flex-direction: column; text-align: center; }
+}

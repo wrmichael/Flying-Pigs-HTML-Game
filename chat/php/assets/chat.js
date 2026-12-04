@@ -1,0 +1,463 @@
+// Flying Pigs Chat - frontend
+// Polls api.php; plays new messages as Morse (WebAudio);
+// message text stays behind stars until clicked.
+'use strict';
+
+// ---------------- Morse ----------------
+var MORSE = {
+  A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',
+  I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',
+  Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',
+  W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+  '1':'.----','2':'..---','3':'...--','4':'....-','5':'.....',
+  '6':'-....','7':'--...','8':'---..','9':'----.','0':'-----',
+  '.':'.-.-.-',',':'--..--','?':'..--..',"'":'.----.','!':'-.-.--',
+  '/':'-..-.','(':'-.--.',')':'-.--.-','&':'.-...',':':'---...',
+  ';':'-.-.-.','=':'-...-','+':'.-.-.','-':'-....-','_':'..--.-',
+  '"':'.-..-.','$':'...-..-','@':'.--.-.'
+};
+var audioCtx = null;
+// Playback queue: exactly ONE message plays at a time. Messages
+// that arrive while one is playing stay hidden in this queue
+// (not rendered at all) until their turn comes up.
+var playQueue = [];   // items: {m: message} or {raw: 'text'}
+var playing = false;
+
+// Live dot/dash readout: session-only and OFF on every page
+// load. It is deliberately NOT read from localStorage - an
+// older version saved it, so a member who had ever turned it
+// on got Morse instead of stars on every later visit. The
+// checkbox turns it on for this visit only; reloading the
+// page turns it off again.
+var readoutOn = false;
+try { localStorage.removeItem('fpchat_readout'); } catch (e) {}
+
+function settings() {
+  return {
+    wpm:   parseInt(localStorage.getItem('fpchat_wpm') || '18', 10),
+    pitch: parseInt(localStorage.getItem('fpchat_pitch') || '600', 10),
+    theme: localStorage.getItem('fpchat_theme') || 'dark',
+    sound: localStorage.getItem('fpchat_sound') !== '0',
+    readout: readoutOn
+  };
+}
+function ensureAudio() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+// ---- Keyer ----
+// ONE oscillator + ONE gain node for a whole transmission.
+// Every element is scheduled on the audio clock up front and
+// the gain is driven fully to zero at the exact end of each
+// element, so the gaps are true silence:
+//   dit = 1 unit, dah = 3 units, 1 unit between elements in
+//   a letter, 3 units between letters, 7 units between words
+//   ("PARIS " measures exactly 50 units).
+// The old per-element oscillators stopped after their gain
+// envelope ended and used long ramps that ate into the gaps,
+// so the tone bled across the silences and dahs ran together
+// and sounded too long.
+var keyer = null; // {osc, gain, timer, generation, done}
+var keyerGeneration = 0;
+
+function gainRamp(param, value, when) {
+  if (typeof param.linearRampToValueAtTime === 'function') {
+    param.linearRampToValueAtTime(value, when);
+  } else {
+    param.setValueAtTime(value, when);
+  }
+}
+// Silence the current transmission at once. If finish is
+// true, its completion callback runs (once) so the playback
+// queue advances and the message loses its "playing" mark.
+function stopMorse(finish) {
+  var k = keyer;
+  keyer = null;
+  keyerGeneration++;
+  if (!k) return;
+  if (k.timer) clearTimeout(k.timer);
+  try {
+    var now = audioCtx ? audioCtx.currentTime : 0;
+    if (typeof k.gain.gain.cancelScheduledValues === 'function') {
+      k.gain.gain.cancelScheduledValues(now);
+    }
+    k.gain.gain.setValueAtTime(0, now);
+    k.osc.stop(now + 0.01);
+  } catch (e) { /* already stopped */ }
+  if (finish && k.done) { var d = k.done; k.done = null; d(); }
+}
+// Append one symbol to the live dot/dash readout after delayMs.
+// Checked at fire time, so toggling the readout mid-message
+// starts/stops it cleanly. No-op while the readout is off.
+function readoutPush(text, delayMs) {
+  setTimeout(function () {
+    if (!settings().readout) return;
+    var el = document.getElementById('readout');
+    if (!el) return;
+    el.textContent += text;
+    // Keep the strip bounded: show the tail of a long message.
+    if (el.textContent.length > 220) {
+      el.textContent = el.textContent.slice(-220);
+    }
+    el.scrollLeft = el.scrollWidth;
+  }, Math.max(0, delayMs));
+}
+function readoutReset(label) {
+  var wrap = document.getElementById('readout-wrap');
+  var el = document.getElementById('readout');
+  var call = document.getElementById('readout-call');
+  if (el) el.textContent = '';
+  if (call) call.textContent = label || '';
+  if (wrap) wrap.hidden = !settings().readout;
+}
+
+// Play one string as Morse; calls done() when finished.
+// If the readout is enabled, dots/dashes appear in time with
+// the tones (space between letters, ' / ' between words).
+function playMorse(text, done) {
+  if (!settings().sound || !text) { if (done) done(); return; }
+  ensureAudio();
+  if (!audioCtx) { if (done) done(); return; }
+  var unit = (1200 / settings().wpm) / 1000; // seconds per dit
+  // Short attack/release, always completed INSIDE the element
+  // so a ramp can never spill into the following gap.
+  var rise = Math.min(0.004, unit / 4);
+  var startT = audioCtx.currentTime + 0.06;
+  var t = startT;
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = settings().pitch;
+  gain.gain.setValueAtTime(0, startT);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  var upper = text.toUpperCase();
+  for (var i = 0; i < upper.length; i++) {
+    var ch = upper[i];
+    if (ch === ' ') { // word gap: a full 7 units of silence
+      readoutPush(' / ', (t - startT) * 1000);
+      t += unit * 7;
+      continue;
+    }
+    var code = MORSE[ch];
+    if (!code) continue;
+    for (var j = 0; j < code.length; j++) {
+      var dur = (code[j] === '.') ? unit : unit * 3;
+      readoutPush(code[j], (t - startT) * 1000);
+      // Element on at t, fully off again at t + dur.
+      gain.gain.setValueAtTime(0, t);
+      gainRamp(gain.gain, 0.25, t + rise);
+      if (dur > rise * 2) gain.gain.setValueAtTime(0.25, t + dur - rise);
+      gainRamp(gain.gain, 0, t + dur);
+      t += dur;
+      if (j < code.length - 1) t += unit; // 1 unit between elements
+    }
+    var next = upper[i + 1];
+    if (next && next !== ' ') {
+      readoutPush(' ', (t - startT) * 1000);
+      t += unit * 3; // 3 units between letters
+    } else if (next === ' ') {
+      readoutPush(' ', (t - startT) * 1000);
+      // The space itself adds the 7-unit word gap.
+    }
+  }
+  gain.gain.setValueAtTime(0, t);
+  var gen = ++keyerGeneration;
+  var timer = setTimeout(function () {
+    if (gen !== keyerGeneration) return; // superseded / stopped
+    keyer = null;
+    if (done) done();
+  }, Math.max(0, (t - startT) * 1000) + 30);
+  keyer = { osc: osc, gain: gain, timer: timer, generation: gen, done: done };
+  osc.start(startT);
+  osc.stop(t + 0.05);
+}
+
+// ---------------- Playback queue ----------------
+// One message at a time. A queued message is rendered (as
+// stars) only when its turn starts; until then it stays
+// completely hidden and a "waiting" counter shows instead.
+function updateQueueStatus() {
+  var el = document.getElementById('queue-status');
+  if (!el) return;
+  var n = playQueue.length;
+  el.hidden = n === 0;
+  el.textContent = n === 0 ? '' :
+    n + (n === 1 ? ' message' : ' messages') +
+    ' waiting in the buffer to be copied...';
+}
+function playNext() {
+  var item = playQueue.shift();
+  updateQueueStatus();
+  if (!item) { playing = false; return; }
+  playing = true;
+  if (item.raw) { // test tone etc: sound only, nothing to render
+    readoutReset('W8PIG');
+    playMorse(item.raw, playNext);
+    return;
+  }
+  var m = item.m;
+  var el = addMessage(m); // appears now, as stars, at its turn
+  el.classList.add('playing');
+  if (el._hint) el._hint.textContent = 'copying now - click to peek at the text';
+  readoutReset(m.callsign);
+  playMorse(m.callsign + ' de ' + m.body, function () {
+    el.classList.remove('playing');
+    if (el._hint && !el._revealed()) {
+      el._hint.textContent = 'click to copy the text';
+    }
+    playNext();
+  });
+}
+function enqueueMessage(m) {
+  // Own messages and sound-off arrivals are shown at once;
+  // everything else waits its turn in the buffer.
+  if ((me && m.callsign === me.call) || !settings().sound) {
+    addMessage(m);
+    return;
+  }
+  playQueue.push({ m: m });
+  updateQueueStatus();
+  if (!playing) playNext();
+}
+function flushQueue() {
+  // Sound turned off mid-stream: stop buffering and show
+  // everything that was waiting, in order.
+  var waiting = playQueue;
+  playQueue = [];
+  updateQueueStatus();
+  waiting.forEach(function (item) { if (item.m) addMessage(item.m); });
+}
+
+// ---------------- API ----------------
+function api(action, params) {
+  var body = new URLSearchParams();
+  body.set('action', action);
+  Object.keys(params || {}).forEach(function (k) { body.set(k, params[k]); });
+  return fetch('api.php', { method: 'POST', body: body })
+    .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'bad_response' }; }); });
+}
+
+// ---------------- State ----------------
+var me = null;          // {call, fp, name, state, admin}
+var lastId = 0;
+var pollTimer = null;
+var heartbeatTimer = null;
+var userActive = false; // set by any interaction, consumed by heartbeat
+['keydown', 'mousedown', 'touchstart', 'click'].forEach(function (ev) {
+  document.addEventListener(ev, function () { userActive = true; }, { passive: true });
+});
+
+var $ = function (id) { return document.getElementById(id); };
+
+// ---------------- Messages ----------------
+function starsFor(text) {
+  // One star per character, spaces kept so word shape shows.
+  return text.replace(/./g, function (c) { return c === ' ' ? '  ' : '*'; });
+}
+function fmtTime(ts) {
+  var d = new Date(ts * 1000);
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+function addMessage(m) {
+  var box = $('messages');
+  var div = document.createElement('div');
+  div.className = 'msg' + (me && m.callsign === me.call ? ' own' : '');
+  var meta = document.createElement('div');
+  meta.className = 'meta';
+  var call = document.createElement('span');
+  call.className = 'call';
+  call.textContent = m.callsign;
+  meta.appendChild(call);
+  meta.appendChild(document.createTextNode(
+    ' · FP-' + m.fpn + ' · ' + fmtTime(m.created_at)));
+  var body = document.createElement('div');
+  body.className = 'body stars';
+  body.textContent = starsFor(m.body);
+  body.title = 'Click to reveal';
+  var hint = document.createElement('div');
+  hint.className = 'hint';
+  hint.textContent = 'click to copy the text';
+  var revealed = false;
+  body.addEventListener('click', function () {
+    revealed = !revealed;
+    body.textContent = revealed ? m.body : starsFor(m.body);
+    body.classList.toggle('stars', !revealed);
+    hint.textContent = revealed ? 'click to hide again' : 'click to copy the text';
+    userActive = true;
+  });
+  div.appendChild(meta); div.appendChild(body); div.appendChild(hint);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  div._hint = hint;
+  div._revealed = function () { return revealed; };
+  return div;
+}
+
+// ---------------- Online list ----------------
+function renderOnline(list) {
+  var ul = $('online-list');
+  ul.innerHTML = '';
+  $('online-count').textContent = list.length;
+  list.forEach(function (p) {
+    var li = document.createElement('li');
+    if (p.idle) li.className = 'idle';
+    var top = document.createElement('span');
+    top.textContent = (p.idle ? '\u{1F4A4} ' : '') + p.call +
+      (p.admin ? ' ' : '');
+    if (p.admin) {
+      var b = document.createElement('span');
+      b.className = 'badge'; b.textContent = 'club leader';
+      top.appendChild(b);
+    }
+    var sub = document.createElement('span');
+    sub.className = 'sub';
+    sub.textContent = p.name + ' · ' + p.state + ' · FP-' + p.fp +
+      (p.idle ? ' · idle' : '');
+    li.appendChild(top); li.appendChild(sub);
+    ul.appendChild(li);
+  });
+}
+
+// ---------------- Session flow ----------------
+function showChat() {
+  $('login-view').hidden = true;
+  $('chat-view').hidden = false;
+  $('you-label').textContent =
+    me.call + ' · ' + me.name + ' · ' + me.state + ' · FP-' + me.fp;
+  $('send-input').focus();
+}
+function showLogin(msg) {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+  playQueue = []; // drop anything still buffered
+  stopMorse(false); // and silence anything mid-transmission
+  playing = false;
+  updateQueueStatus();
+  me = null;
+  $('chat-view').hidden = true;
+  $('login-view').hidden = false;
+  var err = $('login-error');
+  if (msg) { err.textContent = msg; err.hidden = false; }
+}
+function bootedOut() {
+  showLogin('You were idle too long and have been booted from the sty. Log in again to rejoin.');
+}
+
+function startLoops() {
+  // Poll for new messages every 3 seconds.
+  pollTimer = setInterval(function () {
+    api('poll', { after: lastId }).then(function (res) {
+      if (!res.ok) { if (res.booted) bootedOut(); return; }
+      res.messages.forEach(function (m) { enqueueMessage(m); });
+      lastId = res.last_id;
+      renderOnline(res.online);
+      var warn = $('idle-warning');
+      if (res.you_idle) {
+        warn.hidden = false;
+        warn.textContent = 'You are marked idle - move or type within ' +
+          Math.max(0, Math.round(res.idle_in / 60)) + ' min or you will be booted.';
+      } else {
+        warn.hidden = true;
+      }
+    }).catch(function () { /* network blip; next poll retries */ });
+  }, 3000);
+  // Heartbeat every 20 seconds; reports real activity only.
+  heartbeatTimer = setInterval(function () {
+    var wasActive = userActive;
+    userActive = false;
+    api('heartbeat', { active: wasActive ? '1' : '0' }).then(function (res) {
+      if (!res.ok) { if (res.booted) bootedOut(); return; }
+      renderOnline(res.online);
+    }).catch(function () { /* ignore */ });
+  }, 20000);
+}
+
+$('login-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  ensureAudio(); // unlock audio on the login click
+  var err = $('login-error');
+  err.hidden = true;
+  api('login', {
+    callsign: $('login-call').value,
+    fp: $('login-fp').value
+  }).then(function (res) {
+    if (!res.ok) {
+      err.textContent = res.error || 'Login failed.';
+      err.hidden = false;
+      return;
+    }
+    me = res.you;
+    lastId = res.last_id;
+    $('messages').innerHTML = '';
+    res.history.forEach(function (m) { addMessage(m); });
+    renderOnline(res.online);
+    showChat();
+    startLoops();
+  });
+});
+
+$('send-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var input = $('send-input');
+  var text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  userActive = true;
+  api('send', { body: text }).then(function (res) {
+    if (!res.ok && res.booted) bootedOut();
+    // The message itself arrives on the next poll.
+  });
+});
+
+$('logout-btn').addEventListener('click', function () {
+  api('logout', {}).then(function () { showLogin(); });
+});
+
+// ---------------- Controls ----------------
+function applyControls() {
+  var s = settings();
+  document.documentElement.setAttribute('data-theme', s.theme);
+  $('ctl-wpm').value = s.wpm;
+  $('ctl-wpm-val').textContent = s.wpm + ' WPM';
+  $('ctl-pitch').value = s.pitch;
+  $('ctl-pitch-val').textContent = s.pitch + ' Hz';
+  $('ctl-theme').value = s.theme;
+  $('ctl-sound').checked = s.sound;
+  $('ctl-readout').checked = s.readout;
+  var wrap = $('readout-wrap');
+  if (wrap) wrap.hidden = !s.readout;
+}
+$('ctl-wpm').addEventListener('input', function () {
+  localStorage.setItem('fpchat_wpm', $('ctl-wpm').value); applyControls();
+});
+$('ctl-pitch').addEventListener('input', function () {
+  localStorage.setItem('fpchat_pitch', $('ctl-pitch').value); applyControls();
+});
+$('ctl-theme').addEventListener('change', function () {
+  localStorage.setItem('fpchat_theme', $('ctl-theme').value); applyControls();
+});
+$('ctl-sound').addEventListener('change', function () {
+  localStorage.setItem('fpchat_sound', $('ctl-sound').checked ? '1' : '0');
+  if (!$('ctl-sound').checked) {
+    flushQueue();      // show everything waiting first...
+    stopMorse(true);   // ...then silence the current message
+  }
+});
+$('ctl-readout').addEventListener('change', function () {
+  // Session only: never saved, so the next page load starts
+  // with the readout off and messages masked as stars again.
+  readoutOn = !!$('ctl-readout').checked;
+  try { localStorage.removeItem('fpchat_readout'); } catch (e) {}
+  applyControls();
+});
+$('ctl-test').addEventListener('click', function () {
+  ensureAudio();
+  // Joins the same one-at-a-time queue as chat messages.
+  playQueue.push({ raw: 'CQ CQ DE W8PIG K' });
+  updateQueueStatus();
+  if (!playing) playNext();
+});
+applyControls();

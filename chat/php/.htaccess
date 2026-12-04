@@ -1,0 +1,15 @@
+# Flying Pigs Chat - Apache protections for the chat folder
+# The roster CSV is the login key list; never serve it.
+<Files "members.csv">
+    Require all denied
+</Files>
+<Files "install.php">
+    # After install you should DELETE install.php.
+    # Until then, at least keep it off the open web if you can:
+    # uncomment and set your own IP.
+    # Require ip 127.0.0.1
+</Files>
+# Never serve SQLite files from anywhere under this folder.
+<FilesMatch "\.(sqlite|sqlite-wal|sqlite-shm|db)$">
+    Require all denied
+</FilesMatch>
