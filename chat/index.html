@@ -210,7 +210,7 @@
       <form id="gateForm" autocomplete="off">
         <div class="field">
           <label for="callInput">Your callsign</label>
-          <input id="callInput" type="text" placeholder="AC9HP" maxlength="10" autocapitalize="characters" />
+          <input id="callInput" type="text" placeholder="W8PIG" maxlength="10" autocapitalize="characters" />
           <div class="hint">On the club roster, your FP number has to match your call.</div>
         </div>
         <div class="field">
@@ -753,7 +753,7 @@ document.getElementById("gateForm").addEventListener("submit", function(e){
   var fp=document.getElementById("fpInput").value.trim();
   var err=document.getElementById("gateError");
   function fail(msg){ err.textContent=msg; err.classList.add("show"); }
-  if (!/^[A-Z0-9]{3,10}$/.test(call) || !/[A-Z]/.test(call) || !/[0-9]/.test(call)) { fail("That callsign doesn't look right — check it and try again (letters and numbers, like AC9HP)."); return; }
+  if (!/^[A-Z0-9]{3,10}$/.test(call) || !/[A-Z]/.test(call) || !/[0-9]/.test(call)) { fail("That callsign doesn't look right — check it and try again (letters and numbers, like W8PIG)."); return; }
   if (!/^\d{1,6}$/.test(fp)) { fail("Enter your FP number (digits only) — it's on your Flying Pigs membership. Guests can use any number."); return; }
   var r=rosterFind(call);
   if (r){
