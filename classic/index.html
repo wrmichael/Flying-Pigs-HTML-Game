@@ -338,7 +338,7 @@
     <div class="grow"></div>
     <div class="wpmbox">
       <label for="wpm">Speed</label>
-      <input type="range" id="wpm" min="10" max="30" step="1" value="18" />
+      <input type="range" id="wpm" min="10" max="60" step="1" value="18" />
       <output id="wpmOut" for="wpm">18 WPM</output>
     </div>
   </div>
@@ -451,7 +451,7 @@
         <li><b>Power:</b> every station runs a different power each QSO — members 0.01–5 W (QRP), everyone else 1–1500 W. In the sprints, members send just their FP number — power is only sent by non-members, per the real sprint rules. In Worked All Pigs, everyone sends their power too — log it in the <b>Power</b> box (members) or the <b>FP # / Power</b> box (non-members).</li>
         <li><b>Creator:</b> work <b>AC9HP</b> — Wayne, who made this game — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
         <li>Members send <b>FP NR</b> followed by their Flying Pig number. In Worked All Pigs they also send their power. Non-members send just their power — log it like <b>5W</b>.</li>
-        <li><b>Walk for the Bacon</b> (5–13 WPM) and <b>Run for the Bacon</b> (15+ WPM) are contest sprints — just the QSO info, no chat.</li>
+        <li><b>Walk for the Bacon</b> (5–60 WPM) and <b>Run for the Bacon</b> (15+ WPM) are contest sprints — just the QSO info, no chat.</li>
         <li><b>Worked All Pigs:</b> ragchew mode — stations chat about their rig, antenna, weather and dinner. Copy what they say in the <b>notes box</b> for <b>+5 pts per bit</b> you catch, on top of the QSO points.</li>
         <li><b>Silent Keys:</b> calls ending in <b>/SK</b> are Silent Key members — working one earns <b>+25 pts</b> and a memorial QSL card.</li>
         <li><b>Club leaders:</b> N8IE, KB9BVN and W0EB are club leaders — working one earns <b>+25 pts</b> and a QSL card.</li>
@@ -497,9 +497,9 @@
     </div>
     <p style="font-size:.92rem">🔊 Sound on — the CW is real audio. Pick your sprint:</p>
     <div class="diffs">
-      <button class="diff" data-mode="walk" data-wpm="10"><span><b>🚶 Walk for the Bacon</b><span>Slow code, friendly pace — stations send good days and 73s at a relaxed trot.</span></span><span class="wpm">5–13 WPM</span></button>
-      <button class="diff" data-mode="run" data-wpm="20"><span><b>🏃 Run for the Bacon</b><span>Contest pace, 15+ WPM — just the QSO info, like the real sprints.</span></span><span class="wpm">15–30 WPM</span></button>
-      <button class="diff" data-mode="wap" data-wpm="12"><span><b>🐷 Worked All Pigs</b><span>Ragchew with the pigs — copy the chat in the notes box for bonus points. Relaxed pace.</span></span><span class="wpm">8–18 WPM</span></button>
+      <button class="diff" data-mode="walk" data-wpm="10"><span><b>🚶 Walk for the Bacon</b><span>Slow code, friendly pace — stations send good days and 73s at a relaxed trot.</span></span><span class="wpm">5–60 WPM</span></button>
+      <button class="diff" data-mode="run" data-wpm="20"><span><b>🏃 Run for the Bacon</b><span>Contest pace, 15+ WPM — just the QSO info, like the real sprints.</span></span><span class="wpm">15–60 WPM</span></button>
+      <button class="diff" data-mode="wap" data-wpm="12"><span><b>🐷 Worked All Pigs</b><span>Ragchew with the pigs — copy the chat in the notes box for bonus points. Relaxed pace.</span></span><span class="wpm">8–60 WPM</span></button>
     </div>
     <p style="font-size:.85rem;color:var(--ink-soft)">You can change speed any time with the slider up top (within your sprint's range). Ten QSOs per sprint.</p>
   </div>
@@ -1652,9 +1652,9 @@ document.querySelectorAll(".diff").forEach(function(btn){
     var mode = btn.getAttribute("data-mode") || "run";
     S.mode = mode;
     var wpmEl = $("wpm");
-    if (mode === "walk"){ wpmEl.min = 5; wpmEl.max = 13; }
-    else if (mode === "wap"){ wpmEl.min = 8; wpmEl.max = 18; }
-    else { wpmEl.min = 15; wpmEl.max = 30; }
+    if (mode === "walk"){ wpmEl.min = 5; wpmEl.max = 60; }
+    else if (mode === "wap"){ wpmEl.min = 8; wpmEl.max = 60; }
+    else { wpmEl.min = 15; wpmEl.max = 60; }
     wpmEl.value = btn.getAttribute("data-wpm");
     $("wpmOut").textContent = btn.getAttribute("data-wpm") + " WPM";
     $("stMode").textContent = mode === "walk" ? "Walk" : (mode === "wap" ? "WAP" : "Run");
