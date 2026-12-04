@@ -235,6 +235,12 @@
     text-transform:uppercase;
   }
   .splash-enter:hover,.splash-enter:focus-visible{background:linear-gradient(180deg,#ffd700,#ff9500);color:#1a0f00;outline:none}
+  .splash-skip{
+    display:block;margin:12px auto 0;background:none;border:1.5px solid rgba(255,255,255,.35);
+    color:rgba(255,255,255,.8);font-family:"Bebas Neue",sans-serif;letter-spacing:.16em;font-size:.95rem;
+    padding:7px 18px 5px;border-radius:999px;text-transform:uppercase;cursor:pointer;
+  }
+  .splash-skip:hover,.splash-skip:focus-visible{border-color:#ffd700;color:#ffe066;outline:none}
   .splash-sound{
     margin-top:22px;margin-right:10px;vertical-align:top;border:2px solid #00e5ff;background:rgba(10,5,20,.85);
     color:#7df9ff;font-family:"Bebas Neue",sans-serif;letter-spacing:.16em;font-size:1.05rem;
@@ -476,11 +482,12 @@
     <div class="splash-rule" aria-hidden="true"></div>
     <p class="splash-morse" aria-hidden="true">-.-. --.- &nbsp; -.-. --.- &nbsp; ..-. .--. &nbsp; .-- ---.. .--. .. --. &nbsp; -.-</p>
     <p>
-      <span class="splash-sid"><span class="splash-sid-dot" id="splashSidDot" aria-hidden="true"></span><span>CQ CQ FP W8PIG K · 40 WPM</span><span class="splash-sid-state" id="splashSidState">Tap the sound button to hear it</span></span>
+      <span class="splash-sid"><span class="splash-sid-dot" id="splashSidDot" aria-hidden="true"></span><span>CQ CQ FP W8PIG K</span><span class="splash-sid-state" id="splashSidState">Tap the sound button to hear it</span></span>
     </p>
-    <p class="splash-tag">An adventure in Morse — club station <b>W8PIG</b> is already on the air, calling at a full-gallop 40 WPM. Listen to the loop, then step into the shack, pick your own callsign, and work the sprint.</p>
+    <p class="splash-tag">An adventure in Morse — club station <b>W8PIG</b> is already on the air, calling CQ. Listen to the loop, then step into the shack, pick your own callsign, and work the sprint at your own pace — 5 to 60 WPM.</p>
     <button class="splash-sound" id="btnSplashSound" type="button">🔊 Tap here for sound</button>
     <button class="splash-enter" id="btnEnterSplash" type="button">Enter the Shack →</button>
+    <button class="splash-skip" id="btnSkipSplash" type="button">Skip intro →</button>
     <p class="splash-hint">On iPhone, tap sound first — audio can only start after a tap · Loop runs until you enter</p>
   </div>
 </div>
@@ -981,6 +988,16 @@ function getWpm(){ return parseInt($("wpm").value, 10); }
 /* ================= splash loop — "CQ CQ FP W8PIG K" at 40 WPM, looping ================= */
 var SPLASH_SID_TEXT = "CQ CQ FP W8PIG K";
 var splashActive = true;
+/* returning players skip the splash: once you have entered (or skipped),
+   we remember it and go straight to the shack on the next visit */
+var SPLASH_SEEN_KEY = "fp_splash_seen";
+var splashSeen = false;
+try { splashSeen = !!localStorage.getItem(SPLASH_SEEN_KEY); } catch(e){}
+if (splashSeen){
+  splashActive = false;
+  var sp0 = $("splash");
+  if (sp0) sp0.classList.add("hidden");
+}
 var splashSidToken = 0;
 var splashSidPlaying = false;
 var splashSidStarting = false;
@@ -1063,7 +1080,7 @@ function updateSplashSoundBtn(playing){
   var b = $("btnSplashSound");
   if (!b) return;
   if (playing){
-    b.textContent = "♪ Keying CQ CQ FP W8PIG K — 40 WPM";
+    b.textContent = "♪ Keying CQ CQ FP W8PIG K";
     b.classList.add("playing");
   } else {
     b.textContent = "🔊 Tap here for sound";
@@ -1141,6 +1158,7 @@ function stopSplashSid(){
 function dismissSplash(){
   if (!splashActive) return;
   splashActive = false;
+  try { localStorage.setItem(SPLASH_SEEN_KEY, "1"); } catch(e){}
   stopSplashSid();
   var sp = $("splash");
   if (sp) sp.classList.add("hidden");
@@ -1684,6 +1702,7 @@ document.querySelectorAll(".diff").forEach(function(btn){
 })();
 /* splash: Enter dismisses + stops the loop; any other first interaction starts it if autoplay was blocked */
 $("btnEnterSplash").addEventListener("click", dismissSplash);
+$("btnSkipSplash").addEventListener("click", dismissSplash);
 $("btnSplashSound").addEventListener("click", function(){ startSplashSidLoop(); });
 function splashFirstGesture(e){
   if (!splashActive) return;
