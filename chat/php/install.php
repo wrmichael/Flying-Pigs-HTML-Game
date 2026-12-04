@@ -1,9 +1,10 @@
 <?php
 // ============================================================
 // Flying Pigs Chat - one-time installer
-// Creates the SQLite database and seeds the members table
-// from members.csv. DELETE THIS FILE (or rename it) after
-// running it once, so nobody can re-seed the roster.
+// Creates the chat tables in the database and, in standalone
+// mode only, seeds the members table from members.csv.
+// DELETE THIS FILE (or rename it) after running it once, so
+// nobody can re-seed the roster.
 // ============================================================
 require_once __DIR__ . '/db.php';
 
@@ -14,11 +15,41 @@ try {
 } catch (Exception $e) {
     http_response_code(500);
     echo "Database error: " . $e->getMessage() . "\n";
-    echo "Check that FPCHAT_DB_PATH in config.php points to a\n";
-    echo "directory the web server can write to.\n";
+    echo "Check that the database path in config.php points to\n";
+    echo "a directory the web server can write to.\n";
     exit;
 }
 
+echo "Flying Pigs Chat - install complete\n";
+echo "-----------------------------------\n";
+echo "Database:        " . fpchat_db_path() . "\n";
+echo "Journal mode:    " . $pdo->query("PRAGMA journal_mode")->fetchColumn() . "\n";
+echo "Mode:            " . (fpchat_is_shared() ? 'shared (awards database)' : 'standalone (own database)') . "\n";
+
+if (fpchat_is_shared()) {
+    // Shared mode: the roster is the awards database's
+    // members table, and FP member accounts are the awards
+    // page's users table. Nothing is seeded here - the
+    // awards install owns both. The chat tables (messages,
+    // presence, bot_rooms, chat_users) were created by
+    // fpchat_db() above.
+    $total = $pdo->query("SELECT COUNT(*) FROM members")->fetchColumn();
+    $sk    = $pdo->query("SELECT COUNT(*) FROM members WHERE is_sk = 1")->fetchColumn();
+    $accts = $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn();
+    echo "Members in DB:   $total (of which Silent Keys: $sk)\n";
+    echo "Awards accounts: $accts (FP members log in with\n";
+    echo "                 their awards-page password)\n";
+    echo "Javelina table:  chat_users is ready - non-FP\n";
+    echo "                 members register in the chat itself.\n";
+    echo "\nShared mode: the roster and FP accounts come from\n";
+    echo "the awards database, so this installer did NOT seed\n";
+    echo "or touch the members table.\n";
+    echo "\nIMPORTANT: delete or rename install.php now.\n";
+    exit;
+}
+
+// Standalone mode: seed the chat's own members table from
+// members.csv, as before.
 if (!is_readable(FPCHAT_MEMBERS_CSV)) {
     http_response_code(500);
     echo "Cannot read members CSV at: " . FPCHAT_MEMBERS_CSV . "\n";
@@ -56,10 +87,11 @@ fclose($fh);
 $total = $pdo->query("SELECT COUNT(*) FROM members")->fetchColumn();
 $sk    = $pdo->query("SELECT COUNT(*) FROM members WHERE is_sk = 1")->fetchColumn();
 
-echo "Flying Pigs Chat - install complete\n";
-echo "-----------------------------------\n";
-echo "Database:        " . FPCHAT_DB_PATH . "\n";
-echo "Journal mode:    " . $pdo->query("PRAGMA journal_mode")->fetchColumn() . "\n";
 echo "Rows read:       $count\n";
 echo "Members in DB:   $total (of which Silent Keys: $sk)\n";
+echo "Standalone mode: FP members log in with callsign + FP\n";
+echo "number (the old check). Javelina register in the chat.\n";
+echo "To share the awards database instead, set\n";
+echo "FPCHAT_WAS_DB_PATH in config.php to the awards\n";
+echo "database file and run install.php again.\n";
 echo "\nIMPORTANT: delete or rename install.php now.\n";

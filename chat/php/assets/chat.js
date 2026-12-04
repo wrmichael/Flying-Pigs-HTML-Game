@@ -22,6 +22,7 @@ var audioCtx = null;
 // (not rendered at all) until their turn comes up.
 var playQueue = [];   // items: {m: message} or {raw: 'text'}
 var playing = false;
+var playingEl = null; // element of the message keying now (if any)
 
 // Live dot/dash readout: session-only and OFF on every page
 // load. It is deliberately NOT read from localStorage - an
@@ -38,7 +39,13 @@ function settings() {
     pitch: parseInt(localStorage.getItem('fpchat_pitch') || '600', 10),
     theme: localStorage.getItem('fpchat_theme') || 'dark',
     sound: localStorage.getItem('fpchat_sound') !== '0',
-    readout: readoutOn
+    readout: readoutOn,
+    // Morse mode: per-user, ON by default, persisted in
+    // localStorage so it survives page reloads (unlike the
+    // readout, which resets every visit). OFF = plain-text
+    // chat: messages appear at once as readable text, with
+    // no Morse audio, no queue and no stars.
+    morse: localStorage.getItem('fpchat_morse') !== '0'
   };
 }
 function ensureAudio() {
@@ -91,10 +98,11 @@ function stopMorse(finish) {
 }
 // Append one symbol to the live dot/dash readout after delayMs.
 // Checked at fire time, so toggling the readout mid-message
-// starts/stops it cleanly. No-op while the readout is off.
+// starts/stops it cleanly. No-op while the readout is off,
+// and no-op in plain-text mode (no Morse is playing).
 function readoutPush(text, delayMs) {
   setTimeout(function () {
-    if (!settings().readout) return;
+    if (!settings().morse || !settings().readout) return;
     var el = document.getElementById('readout');
     if (!el) return;
     el.textContent += text;
@@ -111,7 +119,7 @@ function readoutReset(label) {
   var call = document.getElementById('readout-call');
   if (el) el.textContent = '';
   if (call) call.textContent = label || '';
-  if (wrap) wrap.hidden = !settings().readout;
+  if (wrap) wrap.hidden = !(settings().readout && settings().morse);
 }
 
 // Play one string as Morse; calls done() when finished.
@@ -191,7 +199,7 @@ function updateQueueStatus() {
 function playNext() {
   var item = playQueue.shift();
   updateQueueStatus();
-  if (!item) { playing = false; return; }
+  if (!item) { playing = false; playingEl = null; return; }
   playing = true;
   if (item.raw) { // test tone etc: sound only, nothing to render
     readoutReset('W8PIG');
@@ -200,10 +208,12 @@ function playNext() {
   }
   var m = item.m;
   var el = addMessage(m); // appears now, as stars, at its turn
+  playingEl = el;
   el.classList.add('playing');
   if (el._hint) el._hint.textContent = 'copying now - click to peek at the text';
   readoutReset(m.callsign);
   playMorse(m.callsign + ' de ' + m.body, function () {
+    playingEl = null;
     el.classList.remove('playing');
     if (el._hint && !el._revealed()) {
       el._hint.textContent = 'click to copy the text';
@@ -212,9 +222,9 @@ function playNext() {
   });
 }
 function enqueueMessage(m) {
-  // Own messages and sound-off arrivals are shown at once;
-  // everything else waits its turn in the buffer.
-  if ((me && m.callsign === me.call) || !settings().sound) {
+  // Plain-text mode, own messages and sound-off arrivals are
+  // shown at once; everything else waits its turn in the buffer.
+  if (!settings().morse || (me && m.callsign === me.call) || !settings().sound) {
     addMessage(m);
     return;
   }
@@ -272,16 +282,21 @@ function addMessage(m) {
   call.textContent = m.callsign;
   meta.appendChild(call);
   meta.appendChild(document.createTextNode(
-    ' · FP-' + m.fpn + ' · ' + fmtTime(m.created_at)));
+    (m.fpn === 0 ? ' · Javelina · ' : ' · FP-' + m.fpn + ' · ') + fmtTime(m.created_at)));
   var body = document.createElement('div');
-  body.className = 'body stars';
-  body.textContent = starsFor(m.body);
-  body.title = 'Click to reveal';
+  // Plain-text mode: the message is readable text from the
+  // start - no stars, no click-to-hide. Morse mode: stars
+  // until clicked, as before.
+  var plain = !settings().morse;
+  body.className = 'body' + (plain ? '' : ' stars');
+  body.textContent = plain ? m.body : starsFor(m.body);
+  body.title = plain ? '' : 'Click to reveal';
   var hint = document.createElement('div');
   hint.className = 'hint';
-  hint.textContent = 'click to copy the text';
-  var revealed = false;
+  hint.textContent = plain ? '' : 'click to copy the text';
+  var revealed = plain;
   body.addEventListener('click', function () {
+    if (!settings().morse) return; // plain mode: text stays text
     revealed = !revealed;
     body.textContent = revealed ? m.body : starsFor(m.body);
     body.classList.toggle('stars', !revealed);
@@ -293,6 +308,17 @@ function addMessage(m) {
   box.scrollTop = box.scrollHeight;
   div._hint = hint;
   div._revealed = function () { return revealed; };
+  // Reveal a starred message at once, e.g. Morse mode
+  // switched off mid-transmission. No-op when the text is
+  // already shown (plain mode, or already clicked open).
+  div._revealNow = function () {
+    if (revealed) return;
+    revealed = true;
+    body.textContent = m.body;
+    body.classList.remove('stars');
+    body.title = '';
+    hint.textContent = '';
+  };
   return div;
 }
 
@@ -319,9 +345,15 @@ function renderOnline(list) {
     }
     var sub = document.createElement('span');
     sub.className = 'sub';
-    sub.textContent = p.name + ' · ' + p.state + ' · FP-' + p.fp +
+    sub.textContent = p.javelina ? 'Javelina'
+      : p.name + ' · ' + p.state + ' · FP-' + p.fp +
       (p.bot ? ' · simulated piggy' : '') +
       (p.idle ? ' · idle' : '');
+    if (p.javelina) {
+      var jb = document.createElement('span');
+      jb.className = 'badge javelina'; jb.textContent = 'Javelina';
+      top.appendChild(jb);
+    }
     li.appendChild(top); li.appendChild(sub);
     ul.appendChild(li);
   });
@@ -400,11 +432,24 @@ $('bots-toggle').addEventListener('click', function () {
 });
 
 // ---------------- Session flow ----------------
+// Enter the room from a login/session payload (the same
+// shape the login and session API actions return).
+function enterRoom(res) {
+  me = res.you;
+  lastId = res.last_id;
+  $('messages').innerHTML = '';
+  res.history.forEach(function (m) { addMessage(m); });
+  renderOnline(res.online);
+  renderBots(res.bots);
+  showChat();
+  startLoops();
+}
 function showChat() {
   $('login-view').hidden = true;
   $('chat-view').hidden = false;
-  $('you-label').textContent =
-    me.call + ' · ' + me.name + ' · ' + me.state + ' · FP-' + me.fp;
+  $('you-label').textContent = me.javelina
+    ? me.call + ' · Javelina'
+    : me.call + ' · ' + me.name + ' · ' + me.state + ' · FP-' + me.fp;
   $('send-input').focus();
 }
 function showLogin(msg) {
@@ -413,6 +458,7 @@ function showLogin(msg) {
   playQueue = []; // drop anything still buffered
   stopMorse(false); // and silence anything mid-transmission
   playing = false;
+  playingEl = null;
   updateQueueStatus();
   botsState = null;
   botsWereOn = false;
@@ -464,25 +510,81 @@ $('login-form').addEventListener('submit', function (e) {
   ensureAudio(); // unlock audio on the login click
   var err = $('login-error');
   err.hidden = true;
+  // Shared mode: callsign + password. Standalone mode:
+  // callsign + FP number. The form renders the right field
+  // for the mode; send whichever is present.
+  var params = { callsign: $('login-call').value };
+  var pw = $('login-password');
+  var fp = $('login-fp');
+  if (pw) params.password = pw.value;
+  if (fp) params.fp = fp.value;
+  api('login', params).then(function (res) {
+    if (!res.ok) {
+      err.textContent = res.error || 'Login failed.';
+      err.hidden = false;
+      return;
+    }
+    enterRoom(res);
+  });
+});
+
+// Javelina sign-in (callsign + password, either mode).
+$('javelina-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  ensureAudio();
+  var err = $('jav-error');
+  err.hidden = true;
   api('login', {
-    callsign: $('login-call').value,
-    fp: $('login-fp').value
+    callsign: $('jav-call').value,
+    password: $('jav-password').value
   }).then(function (res) {
     if (!res.ok) {
       err.textContent = res.error || 'Login failed.';
       err.hidden = false;
       return;
     }
-    me = res.you;
-    lastId = res.last_id;
-    $('messages').innerHTML = '';
-    res.history.forEach(function (m) { addMessage(m); });
-    renderOnline(res.online);
-    renderBots(res.bots);
-    showChat();
-    startLoops();
+    enterRoom(res);
   });
 });
+
+// Javelina registration (callsign + email + password).
+$('jav-register-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  ensureAudio();
+  var err = $('jav-reg-error');
+  err.hidden = true;
+  api('register_javelina', {
+    callsign: $('jav-reg-call').value,
+    email: $('jav-reg-email').value,
+    password: $('jav-reg-password').value,
+    password2: $('jav-reg-password2').value
+  }).then(function (res) {
+    if (!res.ok) {
+      err.textContent = res.error || 'Registration failed.';
+      err.hidden = false;
+      return;
+    }
+    enterRoom(res);
+  });
+});
+
+// Login-panel toggles (FP member / Javelina sign-in / register).
+function showLoginPanel(which) {
+  $('fp-login').hidden = which !== 'fp';
+  $('javelina-login').hidden = which !== 'jav';
+  $('javelina-register').hidden = which !== 'reg';
+}
+$('show-javelina').addEventListener('click', function () { showLoginPanel('jav'); });
+$('show-jav-register').addEventListener('click', function () { showLoginPanel('reg'); });
+$('show-fp-login').addEventListener('click', function () { showLoginPanel('fp'); });
+$('show-jav-login').addEventListener('click', function () { showLoginPanel('jav'); });
+
+// On load: if a session already exists (own login, or a
+// login made on the awards page and adopted by single
+// sign-on), go straight into the room.
+api('session', {}).then(function (res) {
+  if (res.ok) enterRoom(res);
+}).catch(function () { /* not logged in; the form stays */ });
 
 $('send-form').addEventListener('submit', function (e) {
   e.preventDefault();
@@ -511,9 +613,28 @@ function applyControls() {
   $('ctl-pitch-val').textContent = s.pitch + ' Hz';
   $('ctl-theme').value = s.theme;
   $('ctl-sound').checked = s.sound;
-  $('ctl-readout').checked = s.readout;
+  $('ctl-morse').checked = s.morse;
+  // The readout and the test tone only apply in Morse mode;
+  // in plain-text mode they are disabled and the readout
+  // strip stays hidden.
+  var ro = $('ctl-readout');
+  ro.checked = s.readout;
+  ro.disabled = !s.morse;
+  var rol = $('ctl-readout-label');
+  if (rol) rol.classList.toggle('disabled', !s.morse);
+  var test = $('ctl-test');
+  test.disabled = !s.morse;
+  test.title = s.morse ? '' : 'Turn Morse code mode on to test a tone';
   var wrap = $('readout-wrap');
-  if (wrap) wrap.hidden = !s.readout;
+  if (wrap) wrap.hidden = !(s.readout && s.morse);
+  var tag = $('banner-tagline');
+  if (tag) tag.textContent = s.morse
+    ? 'Club station W8PIG · copy the Morse, click the stars to peek'
+    : 'Club station W8PIG · plain-text chat, no Morse';
+  var input = $('send-input');
+  if (input) input.placeholder = s.morse
+    ? 'Type a message - the sty hears it in Morse...'
+    : 'Type a message to chat...';
 }
 $('ctl-wpm').addEventListener('input', function () {
   localStorage.setItem('fpchat_wpm', $('ctl-wpm').value); applyControls();
@@ -538,7 +659,23 @@ $('ctl-readout').addEventListener('change', function () {
   try { localStorage.removeItem('fpchat_readout'); } catch (e) {}
   applyControls();
 });
+$('ctl-morse').addEventListener('change', function () {
+  // Per-user, persisted: survives page reloads.
+  var on = !!$('ctl-morse').checked;
+  try { localStorage.setItem('fpchat_morse', on ? '1' : '0'); } catch (e) {}
+  if (!on) {
+    // Morse switched off mid-stream: show the message being
+    // keyed as text at once, flush the buffer as text, then
+    // silence the keyer. Messages already shown as text are
+    // left alone - nothing is re-keyed when Morse comes back.
+    if (playingEl && playingEl._revealNow) playingEl._revealNow();
+    flushQueue();
+    stopMorse(true);
+  }
+  applyControls();
+});
 $('ctl-test').addEventListener('click', function () {
+  if (!settings().morse) return; // no Morse audio in plain-text mode
   ensureAudio();
   // Joins the same one-at-a-time queue as chat messages.
   playQueue.push({ raw: 'CQ CQ DE W8PIG K' });

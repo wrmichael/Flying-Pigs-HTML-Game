@@ -91,6 +91,16 @@ label { display: block; margin: 10px 0; }
   border: 1px solid var(--line); border-radius: 4px; padding: 0 4px;
   margin-left: 4px; text-transform: uppercase; letter-spacing: .06em;
 }
+#online-list li .badge.javelina {
+  border: 1px dashed var(--muted); border-radius: 4px; padding: 0 4px;
+  margin-left: 4px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted);
+}
+button.linklike {
+  background: none; color: var(--accent); border: 0;
+  padding: 0; font: inherit; cursor: pointer;
+  text-decoration: underline;
+}
 .msg.sys {
   background: transparent; border: 1px dashed var(--line);
   color: var(--muted); font-style: italic; font-size: .9em;
@@ -107,6 +117,8 @@ label { display: block; margin: 10px 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: end; }
 .controls label { margin: 0; }
 .controls .check { display: flex; gap: 6px; align-items: center; }
+.controls label.disabled { opacity: .45; }
+.controls button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 720px) {
   .chat-layout { flex-direction: column; }
   .online { flex-basis: auto; }

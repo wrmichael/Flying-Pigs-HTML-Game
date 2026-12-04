@@ -14,6 +14,32 @@
 //   define('FPCHAT_DB_PATH', '/home/youruser/fpchat-data/chat.sqlite');
 define('FPCHAT_DB_PATH', dirname(__DIR__) . '/fpchat-data/chat.sqlite');
 
+// --- Shared awards database (single sign-on) -------------
+// Path to the Flying Pigs WAS Award database (was.sqlite).
+// When this is set and the file is readable, the chat uses
+// that database for EVERYTHING - the roster, the FP member
+// accounts (callsign + password, the same account as the
+// awards page), and the chat's own tables - so there is only
+// ONE database to back up, and a member who logs in on the
+// awards page is already logged in here (and vice versa).
+// Default below is where the awards page puts its database
+// when both apps live side by side under public_html:
+//   chat in public_html/chat/, awards in public_html/was/
+//   database in public_html/fpwas-data/was.sqlite
+// If your awards database is somewhere else, point this at
+// it. When this is '' or the file is not readable, the chat
+// falls back to its own database (FPCHAT_DB_PATH above) -
+// the standalone mode, with the old callsign + FP# login.
+// The shared database lives outside the web folder per the
+// awards README (and the awards code writes a deny-all
+// .htaccess into its folder), so it is not downloadable.
+define('FPCHAT_WAS_DB_PATH', dirname(__DIR__) . '/fpwas-data/was.sqlite');
+
+// Where the awards page lives, for the "request a password"
+// link shown to FP members who have no account yet. Change
+// it if your awards install is at a different address.
+define('FPCHAT_AWARDS_URL', '/was/index.php');
+
 // CSV roster used by install.php to seed the members table.
 // Columns: fpn,callsign,firstname,state,is_sk,is_admin
 define('FPCHAT_MEMBERS_CSV', __DIR__ . '/members.csv');

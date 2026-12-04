@@ -4,12 +4,17 @@ Club station W8PIG - a Morse chat room for Flying Pigs members
 
 WHAT IT IS
 ----------
-Members log in with their callsign and FP number, checked
-against the real club roster. Messages are stored server-side
-and delivered by polling (no websockets). Every new message
-plays as Morse in the receiver's browser (WebAudio); the text
-stays hidden behind stars until the reader clicks it - copy
-by ear first, peek only if you must.
+Members log in with their callsign and password - the same
+account and password as the Flying Pigs WAS Award page, when
+the chat shares that page's database (the usual install).
+Non-FP members can join too, as Javelina: they register in
+the chat itself and show up marked Javelina, with no FP
+number. Log in on either the awards page or the chat and
+you are logged in on both (single sign-on). Messages are
+stored server-side and delivered by polling (no websockets).
+Every new message plays as Morse in the receiver's browser
+(WebAudio); the text stays hidden behind stars until the
+reader clicks it - copy by ear first, peek only if you must.
 
 Members online are listed at the side. Idle members are
 marked, and idle long enough means booted.
@@ -40,10 +45,23 @@ INSTALL
    e.g. as public_html/chat/ so it appears at
    fpqrp.org/chat/.
 
-2. Decide where the database file lives. BEST: outside the
-   public web folder entirely, so it can never be downloaded.
-   Edit FPCHAT_DB_PATH in config.php. The default puts it one
-   level above the chat folder:
+2. Decide where the database file lives. BEST: share the
+   awards page database (was.sqlite), so there is only ONE
+   database for both apps and a member's login works in
+   both. Set FPCHAT_WAS_DB_PATH in config.php to the awards
+   database file. The default is where the awards page puts
+   it when both apps live side by side under public_html:
+       public_html/fpwas-data/was.sqlite
+   (chat in public_html/chat/, awards in public_html/was/).
+   The chat then uses that file for the roster, the FP
+   member accounts, and its own tables (messages, presence,
+   bot_rooms, chat_users). The awards database lives
+   outside the web folder per the awards README, so it is
+   not downloadable.
+   If there is no awards page, or the chat should stand
+   alone, leave FPCHAT_WAS_DB_PATH empty and the chat uses
+   its own database: edit FPCHAT_DB_PATH in config.php.
+   The default puts it one level above the chat folder:
        public_html/fpchat-data/chat.sqlite
    That folder is still inside public_html; better is a path
    above public_html, e.g. /home/<user>/fpchat-data/chat.sqlite.
@@ -55,22 +73,57 @@ INSTALL
    data/.htaccess file denies web access to it under Apache,
    but outside-the-webroot is the safer choice.
 
-3. Visit https://fpqrp.org/chat/install.php once. It creates
-   the database and seeds the members table from members.csv
-   (4,481 roster rows). It prints a summary - check the member
-   count matches.
+3. Visit https://fpqrp.org/chat/install.php once. In shared
+   mode it creates the chat tables in the awards database
+   and leaves the roster and FP accounts alone (the awards
+   install owns those). In standalone mode it creates the
+   database and seeds the members table from members.csv
+   (4,481 roster rows). It prints a summary - check the
+   member count matches.
 
 4. DELETE install.php (or rename it to install.php.done).
-   Anyone who can reach it can re-seed the roster.
+   Anyone who can reach it can re-seed the roster (in
+   standalone mode).
 
-5. Visit https://fpqrp.org/chat/ and log in with your
-   callsign and FP number. Oink.
+5. Visit https://fpqrp.org/chat/ and log in. In shared
+   mode, FP members sign in with callsign and the same
+   password as the awards page (request one there if you
+   have none yet); non-FP members register as a Javelina
+   in the chat itself. In standalone mode, FP members
+   sign in with callsign and FP number. Oink.
 HOW IT WORKS / NOTES
 --------------------
-- Login: callsigns are matched case-insensitively; a trailing
-  /SK in the roster is stripped for matching. Silent Key
-  callsigns cannot log in - the room answers with a memorial
-  refusal instead.
+- Login (shared mode): FP members sign in with callsign
+  and password, verified against the awards page accounts
+  (the users table in the shared database) with
+  password_verify - the same account and password as the
+  awards page. A member with no awards account yet is told
+  to request a password on the awards page. The roster is
+  still checked (callsign + FP number must match, and a
+  Silent Key is refused). Login (standalone mode): the
+  original callsign + FP number check against the chat's
+  own seeded roster.
+- Javelina (non-FP members): they register in the chat
+  itself - callsign, email and password (at least 8
+  characters), no FP number - and their account lives in
+  the chat_users table, never in the awards users table.
+  A callsign that is on the club roster cannot register
+  as a Javelina (FP members use their awards password).
+  In the room a Javelina shows a Javelina badge and no FP
+  number, in the online list and on their messages. A
+  Javelina cannot claim an FP number, and bots are never
+  Javelina (bots are roster members only, never a Silent
+  Key, never you).
+- Single sign-on: the chat and the awards page share the
+  session name FPSESSION with a cookie path of '/', and a
+  shared session key $_SESSION['fp_user'] (callsign, FP
+  number, name, email, is_javelina). Log in on either one
+  and you are logged in on both; log out of either one and
+  you are logged out of both. A Javelina is recognised by
+  the chat only - the awards page treats them as not logged
+  in and never creates an awards account for them. The
+  shared session only works while both apps run on the same
+  host (the cookie is for the whole site).
 - Roster quirks, handled: the club roster assigns FP-2421
   and FP-3908 to two members each, and some callsigns were
   reissued (K1TXU is both a Silent Key, FP-1603, and a living
@@ -99,8 +152,19 @@ HOW IT WORKS / NOTES
   (default 7) are pruned automatically during polls.
   Set it to 0 in config.php to keep everything.
 - Controls (per browser, saved locally): Morse speed
-  5-40 WPM, tone pitch 300-1000 Hz, sound on/off, and the
+  5-60 WPM, tone pitch 300-1000 Hz, sound on/off, and the
   Light / Dark / Vice Sty themes.
+- Morse code mode: a "Morse code mode" checkbox in the
+  controls, ON by default. Turn it off to chat in plain
+  text: messages appear at once as readable text, with no
+  Morse audio, no queue and no stars. The choice is per
+  user (it only changes how messages play for you) and is
+  saved, so it survives page reloads. Turning it off
+  mid-message stops the keying and shows that message's
+  text at once; turning it back on plays Morse again for
+  NEW messages only - messages already shown as text are
+  never re-keyed. While Morse mode is off, the readout
+  checkbox and the test tone are disabled.
 - Morse sending: messages play as "<call> DE <message>" so
   you know who is talking before the text starts.
 
@@ -149,10 +213,14 @@ HOW IT WORKS / NOTES
 
 SECURITY NOTES
 --------------
-- The callsign + FP number check is a club-door check, not
-  strong authentication: FP numbers are semi-public inside
-  the club. Do not reuse this login scheme for anything
-  sensitive.
+- In shared mode, FP member login is a real password check
+  (password_verify against the awards accounts). Passwords
+  are never stored or logged in plain text. The chat never
+  reads the main roster database's passwd column.
+- In standalone mode the callsign + FP number check is a
+  club-door check, not strong authentication: FP numbers
+  are semi-public inside the club. Do not reuse that login
+  scheme for anything sensitive.
 - members.csv is the key list. The included .htaccess denies
   web access to it under Apache; keep that file in place.
 - All message and login input goes through prepared
