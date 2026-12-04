@@ -24,8 +24,10 @@ WHAT YOU NEED
 FILES
 -----
   index.php      the chat page (login + room + controls)
-  api.php        JSON API: login, logout, heartbeat, send, poll
-  config.php     settings: DB path and the idle timeouts
+  api.php        JSON API: login, logout, heartbeat, send,
+                 poll, bots
+  bots.php       solo bots: personas, chatter and scheduling
+  config.php     settings: DB path, idle timeouts, bot timing
   db.php         PDO/SQLite setup (WAL mode) and schema
   install.php    one-time installer - DELETE after running
   members.csv    the club roster used to seed logins
@@ -126,6 +128,24 @@ HOW IT WORKS / NOTES
   letters, 7 units between words ("PARIS" = 50 units).
   An earlier keyer let the tone's release bleed into the
   gaps, so dahs ran together and sounded too long.
+- Solo bots: if you are the ONLY real member in the sty, an
+  "Alone in the sty?" panel appears under the online list.
+  Pick 1-5 bots and click "Add bots to listen to": simulated
+  piggies (real roster members, flagged BOT in the list)
+  join and chat away - their messages are stored like any
+  member's, so they key out in Morse one at a time behind
+  stars. The first bot speaks about 10 seconds after being
+  added, then one speaks every 25-60 seconds; send a message
+  yourself and a bot answers within about 6-14 seconds.
+  Bots leave on their own when a second real member checks
+  in, when you click "Remove bots", or when you leave. No
+  cron job is needed: bot messages are generated during your
+  normal poll/heartbeat requests, so they only flow while
+  your browser is in the room. Bot counts and timing are the
+  FPCHAT_BOTS_* constants in config.php; the personas and
+  their lines live in bots.php. Upgrading from the earlier
+  version needs no reinstall step - the new presence column
+  and bot table are added automatically on first use.
 
 SECURITY NOTES
 --------------

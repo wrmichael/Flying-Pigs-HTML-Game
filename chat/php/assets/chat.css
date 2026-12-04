@@ -87,6 +87,23 @@ label { display: block; margin: 10px 0; }
 #online-list li .sub { display: block; font-size: .78em; color: var(--muted); }
 #online-list li.idle { opacity: .55; }
 #online-list li .badge { color: var(--accent); font-size: .78em; }
+#online-list li .badge.bot {
+  border: 1px solid var(--line); border-radius: 4px; padding: 0 4px;
+  margin-left: 4px; text-transform: uppercase; letter-spacing: .06em;
+}
+.msg.sys {
+  background: transparent; border: 1px dashed var(--line);
+  color: var(--muted); font-style: italic; font-size: .9em;
+  text-align: center;
+}
+#bots-panel {
+  margin-top: 14px; padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+#bots-panel h4 { margin: 0 0 4px; color: var(--accent); }
+#bots-panel label { margin: 6px 0; }
+#bots-panel button { margin-top: 4px; }
+#bots-status { margin-bottom: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: end; }
 .controls label { margin: 0; }
 .controls .check { display: flex; gap: 6px; align-items: center; }

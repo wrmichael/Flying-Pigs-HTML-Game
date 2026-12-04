@@ -62,7 +62,31 @@ function fpchat_create_schema(PDO $pdo) {
         session_id  TEXT NOT NULL,
         joined_at   INTEGER NOT NULL,
         last_seen   INTEGER NOT NULL,
-        last_active INTEGER NOT NULL
+        last_active INTEGER NOT NULL,
+        is_bot      INTEGER NOT NULL DEFAULT 0
+    )");
+    // Migration for databases created before solo bots existed:
+    // add is_bot to an existing presence table that lacks it.
+    $cols = $pdo->query("PRAGMA table_info(presence)")->fetchAll();
+    $hasBot = false;
+    foreach ($cols as $c) {
+        if ($c['name'] === 'is_bot') { $hasBot = true; break; }
+    }
+    if (!$hasBot) {
+        $pdo->exec("ALTER TABLE presence ADD COLUMN is_bot INTEGER NOT NULL DEFAULT 0");
+    }
+    // Solo-bot state, one row per member who has bots switched
+    // on. bot_calls is a comma-separated list of bot callsigns;
+    // next_msg_at is when the next bot message is due (posted
+    // opportunistically by poll/heartbeat - no cron needed);
+    // next_is_reply makes that message a reply to the owner.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS bot_rooms (
+        owner_callsign TEXT PRIMARY KEY,
+        bot_calls      TEXT NOT NULL DEFAULT '',
+        next_msg_at    INTEGER NOT NULL DEFAULT 0,
+        next_is_reply  INTEGER NOT NULL DEFAULT 0,
+        last_line      INTEGER NOT NULL DEFAULT -1,
+        created_at     INTEGER NOT NULL DEFAULT 0
     )");
 }
 

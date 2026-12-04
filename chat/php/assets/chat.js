@@ -312,14 +312,92 @@ function renderOnline(list) {
       b.className = 'badge'; b.textContent = 'club leader';
       top.appendChild(b);
     }
+    if (p.bot) {
+      var bb = document.createElement('span');
+      bb.className = 'badge bot'; bb.textContent = 'bot';
+      top.appendChild(bb);
+    }
     var sub = document.createElement('span');
     sub.className = 'sub';
     sub.textContent = p.name + ' · ' + p.state + ' · FP-' + p.fp +
+      (p.bot ? ' · simulated piggy' : '') +
       (p.idle ? ' · idle' : '');
     li.appendChild(top); li.appendChild(sub);
     ul.appendChild(li);
   });
 }
+
+// ---------------- Solo bots ----------------
+// Offered by the server only while you are the ONLY real
+// member in the room. Bots join the online list flagged as
+// bots and their messages arrive through the normal poll, so
+// they key out in Morse one at a time behind stars, exactly
+// like a real member's. The server removes them on its own
+// if another real member checks in.
+var botsState = null;
+var botsWereOn = false;
+function addSysMessage(text) {
+  var box = $('messages');
+  if (!box) return;
+  var div = document.createElement('div');
+  div.className = 'msg sys';
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function renderBots(st) {
+  if (!st) return;
+  var wasOn = botsWereOn;
+  botsState = st;
+  botsWereOn = !!st.enabled;
+  var panel = $('bots-panel');
+  if (!panel) return;
+  panel.hidden = !st.alone; // the offer exists only when alone
+  var btn = $('bots-toggle');
+  var status = $('bots-status');
+  var sel = $('bots-count');
+  if (st.enabled) {
+    btn.textContent = 'Remove bots';
+    sel.disabled = true;
+    sel.value = String(st.bots.length || sel.value);
+    status.hidden = false;
+    status.textContent = 'Bots in the sty: ' + st.bots.join(', ') +
+      ' - listen for them in Morse. Send a message and one will answer.';
+    if (!wasOn && me) {
+      addSysMessage(st.bots.join(', ') +
+        ' checked into the sty (bots - simulated piggies to listen to).');
+    }
+  } else {
+    btn.textContent = 'Add bots to listen to';
+    sel.disabled = false;
+    status.hidden = true;
+    status.textContent = '';
+    if (wasOn && me) addSysMessage('The bots have left the sty.');
+  }
+}
+$('bots-toggle').addEventListener('click', function () {
+  if (!me) return;
+  ensureAudio();
+  userActive = true;
+  var turningOn = !(botsState && botsState.enabled);
+  var params = turningOn
+    ? { enabled: '1', count: $('bots-count').value }
+    : { enabled: '0' };
+  api('bots', params).then(function (res) {
+    if (!res.ok) {
+      if (res.booted) { bootedOut(); return; }
+      var status = $('bots-status');
+      if (status && res.error) {
+        status.hidden = false;
+        status.textContent = res.error;
+      }
+      if (res.bots) renderBots(res.bots);
+      return;
+    }
+    renderOnline(res.online);
+    renderBots(res.bots);
+  }).catch(function () { /* next poll resyncs the panel */ });
+});
 
 // ---------------- Session flow ----------------
 function showChat() {
@@ -336,6 +414,10 @@ function showLogin(msg) {
   stopMorse(false); // and silence anything mid-transmission
   playing = false;
   updateQueueStatus();
+  botsState = null;
+  botsWereOn = false;
+  var bp = $('bots-panel');
+  if (bp) bp.hidden = true;
   me = null;
   $('chat-view').hidden = true;
   $('login-view').hidden = false;
@@ -354,6 +436,7 @@ function startLoops() {
       res.messages.forEach(function (m) { enqueueMessage(m); });
       lastId = res.last_id;
       renderOnline(res.online);
+      renderBots(res.bots);
       var warn = $('idle-warning');
       if (res.you_idle) {
         warn.hidden = false;
@@ -371,6 +454,7 @@ function startLoops() {
     api('heartbeat', { active: wasActive ? '1' : '0' }).then(function (res) {
       if (!res.ok) { if (res.booted) bootedOut(); return; }
       renderOnline(res.online);
+      renderBots(res.bots);
     }).catch(function () { /* ignore */ });
   }, 20000);
 }
@@ -394,6 +478,7 @@ $('login-form').addEventListener('submit', function (e) {
     $('messages').innerHTML = '';
     res.history.forEach(function (m) { addMessage(m); });
     renderOnline(res.online);
+    renderBots(res.bots);
     showChat();
     startLoops();
   });

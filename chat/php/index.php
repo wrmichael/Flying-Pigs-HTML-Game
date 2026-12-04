@@ -62,6 +62,24 @@
       <p class="fineprint">Members idle over 5 minutes are marked
         &#x1F4A4; idle. Idle over 15 minutes and you are booted
         back to the gate.</p>
+      <div id="bots-panel" hidden>
+        <h4>Alone in the sty?</h4>
+        <p class="fineprint">You are the only member here. Add bots
+          to listen to &mdash; simulated piggies who join the list
+          and chat away in Morse, just like real members. They
+          leave on their own if another member checks in.</p>
+        <label>How many bots
+          <select id="bots-count">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <button id="bots-toggle" type="button">Add bots to listen to</button>
+        <p id="bots-status" class="fineprint" hidden></p>
+      </div>
     </aside>
   </div>
 </section>

@@ -43,3 +43,26 @@ define('FPCHAT_MAX_MESSAGE_CHARS', 500);
 // Delete messages older than this many days (0 = keep forever).
 // Pruning happens opportunistically on each poll request.
 define('FPCHAT_MESSAGE_RETENTION_DAYS', 7);
+
+// --- Solo bots ------------------------------------------------
+// If you are the ONLY real member in the sty, you can ask for
+// bots to listen to: simulated piggies (real roster members,
+// played by the server - see bots.php) join the online list
+// and chat away, so their messages key out in Morse like any
+// member's. Bots are only offered while exactly one real
+// member is present; they leave on their own if a second real
+// member joins, when you turn them off, or when you leave.
+define('FPCHAT_BOTS_DEFAULT_COUNT', 3);  // bots added unless changed
+define('FPCHAT_BOTS_MAX_COUNT', 5);      // most bots at once
+// Seconds before the first bot speaks after being added, and
+// the random gap between bot messages after that. Bot traffic
+// is generated during normal poll/heartbeat requests (no cron
+// job or extra server process is needed on shared hosting).
+define('FPCHAT_BOTS_FIRST_DELAY_SECONDS', 10);
+define('FPCHAT_BOTS_GAP_MIN_SECONDS', 25);
+define('FPCHAT_BOTS_GAP_MAX_SECONDS', 60);
+// After you send a message, a bot replies after roughly this
+// many seconds (the reply is scheduled, then posted by the
+// next poll - so allow a few extra seconds for the poll cycle).
+define('FPCHAT_BOTS_REPLY_MIN_SECONDS', 6);
+define('FPCHAT_BOTS_REPLY_MAX_SECONDS', 14);
