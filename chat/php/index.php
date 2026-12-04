@@ -46,7 +46,7 @@ var CHAT_AWARDS_URL = <?php echo json_encode($chatAwardsUrl); ?>;
   <form id="login-form">
     <label>Callsign
       <input id="login-call" type="text" autocomplete="off" autocapitalize="characters"
-             placeholder="AC9HP" required>
+             placeholder="W8PIG" required>
     </label>
     <?php if ($chatShared): ?>
     <label>Password
@@ -56,7 +56,7 @@ var CHAT_AWARDS_URL = <?php echo json_encode($chatAwardsUrl); ?>;
     <?php else: ?>
     <label>FP number
       <input id="login-fp" type="text" inputmode="numeric" autocomplete="off"
-             placeholder="4286" required>
+             placeholder="2000" required>
     </label>
     <?php endif; ?>
     <button type="submit">Enter the shack</button>
