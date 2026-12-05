@@ -164,7 +164,10 @@ HOW IT WORKS / NOTES
   text at once; turning it back on plays Morse again for
   NEW messages only - messages already shown as text are
   never re-keyed. While Morse mode is off, the readout
-  checkbox and the test tone are disabled.
+  checkbox and the test tone are disabled. The test tone is
+  also disabled while any message is being keyed, so it can
+  never play on top of incoming Morse; it comes back as soon
+  as the queue drains.
 - Morse sending: messages play as "<call> DE <message>" so
   you know who is talking before the text starts.
 
@@ -176,6 +179,18 @@ HOW IT WORKS / NOTES
   sound is off, are shown immediately. Turning sound off
   flushes the buffer: everything waiting is displayed at
   once, in order.
+- Replay: every message has a small Replay button in its
+  header line. Click it to hear that message keyed again
+  in Morse: the text hides behind stars again while it
+  plays, and is shown again when the replay finishes. The
+  replay joins the same one-at-a-time queue as new
+  messages, so it never plays on top of a message being
+  keyed. A message's replay button is disabled while that
+  message itself is being keyed, and while a replay of it
+  is already queued. In plain-text mode (Morse code mode
+  off) the replay buttons are disabled, like the test tone.
+  Replay works for other members' messages, bot messages
+  and your own.
 - Morse readout: a live dot/dash readout strip is available
   but OFF by default - and off again on every page load.
   Tick "Show Morse readout" in the controls to watch the

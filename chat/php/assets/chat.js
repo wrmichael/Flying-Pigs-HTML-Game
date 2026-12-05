@@ -196,14 +196,86 @@ function updateQueueStatus() {
     n + (n === 1 ? ' message' : ' messages') +
     ' waiting in the buffer to be copied...';
 }
+// The Test tone button must not play on top of a message being
+// keyed: it is disabled while any Morse transmission is playing
+// (a chat message, or a test tone itself) and in plain-text
+// mode, where there is no Morse at all. Re-enabled as soon as
+// the queue drains.
+function updateTestButton() {
+  var test = document.getElementById('ctl-test');
+  if (!test) return;
+  test.disabled = !settings().morse || playing;
+  test.title = !settings().morse
+    ? 'Turn Morse code mode on to test a tone'
+    : (playing ? 'Copying a message — wait for the keying to finish' : '');
+}
+// Replay buttons: one per message. A button is disabled in
+// plain-text mode (there is no Morse to replay), while its
+// own message is the one being keyed, or while a replay of
+// it is already queued or playing. It stays enabled while
+// OTHER messages key: a replay joins the same one-at-a-time
+// queue instead of playing on top.
+function updateReplayButtons() {
+  var box = document.getElementById('messages');
+  if (!box) return;
+  var kids = box.children;
+  for (var i = 0; i < kids.length; i++) {
+    var div = kids[i];
+    var btn = div._replayBtn;
+    if (!btn) continue;
+    btn.disabled = !settings().morse || playingEl === div || !!div._replayPending;
+    btn.title = !settings().morse
+      ? 'Turn Morse code mode on to replay'
+      : (playingEl === div ? 'Copying now — wait for the keying to finish'
+      : (div._replayPending ? 'Replay queued — wait for it to play'
+      : 'Replay this message in Morse'));
+  }
+}
+// Drop the "replay queued/playing" mark from every message,
+// e.g. on logout (the buffer is dropped with it) or when
+// Morse mode is switched off (the buffer is flushed as text).
+function clearReplayPending() {
+  var box = document.getElementById('messages');
+  if (!box) return;
+  var kids = box.children;
+  for (var i = 0; i < kids.length; i++) {
+    kids[i]._replayPending = false;
+  }
+  updateReplayButtons();
+}
 function playNext() {
   var item = playQueue.shift();
   updateQueueStatus();
-  if (!item) { playing = false; playingEl = null; return; }
+  if (!item) { playing = false; playingEl = null; updateTestButton(); updateReplayButtons(); return; }
   playing = true;
+  updateTestButton();
   if (item.raw) { // test tone etc: sound only, nothing to render
     readoutReset('W8PIG');
     playMorse(item.raw, playNext);
+    return;
+  }
+  if (item.replay) { // replay of a message already on screen
+    var rm = item.m;
+    var rel = item.replay;
+    playingEl = rel;
+    rel.classList.add('playing');
+    // The keying plays behind stars again, exactly like the
+    // first play - hide the text even if the reader peeked
+    // while the replay was waiting in the buffer.
+    if (rel._hideForReplay) rel._hideForReplay();
+    if (rel._hint) rel._hint.textContent = 'replaying now - click to peek at the text';
+    readoutReset(rm.callsign);
+    playMorse(rm.callsign + ' de ' + rm.body, function () {
+      playingEl = null;
+      rel.classList.remove('playing');
+      rel._replayPending = false;
+      // The replay is over: show the text again (unless the
+      // reader already peeked during the keying).
+      if (rel._revealAfterReplay) rel._revealAfterReplay();
+      updateReplayButtons();
+      playNext();
+    });
+    updateReplayButtons();
     return;
   }
   var m = item.m;
@@ -218,8 +290,10 @@ function playNext() {
     if (el._hint && !el._revealed()) {
       el._hint.textContent = 'click to copy the text';
     }
+    updateReplayButtons();
     playNext();
   });
+  updateReplayButtons();
 }
 function enqueueMessage(m) {
   // Plain-text mode, own messages and sound-off arrivals are
@@ -238,7 +312,35 @@ function flushQueue() {
   var waiting = playQueue;
   playQueue = [];
   updateQueueStatus();
-  waiting.forEach(function (item) { if (item.m) addMessage(item.m); });
+  waiting.forEach(function (item) {
+    if (item.replay) {
+      // A replay that never got to play: drop it, show the
+      // message's text again and free its replay button.
+      item.replay._replayPending = false;
+      if (item.replay._revealNow) item.replay._revealNow();
+      return;
+    }
+    if (item.m) addMessage(item.m);
+  });
+  updateReplayButtons();
+}
+// Replay a message already on screen: hide its text behind
+// stars again and key it a second time. The replay joins the
+// same one-at-a-time queue as new messages, so it never plays
+// on top of a message being keyed. The button is disabled
+// while its own message is keying or a replay of it is
+// already queued, so a message can never have two replays
+// waiting at once.
+function requestReplay(div, m) {
+  if (!settings().morse) return;
+  if (playingEl === div || div._replayPending) return;
+  if (div._hideForReplay) div._hideForReplay();
+  div._replayPending = true;
+  if (div._hint) div._hint.textContent = 'replay queued - click to peek at the text';
+  updateReplayButtons();
+  playQueue.push({ replay: div, m: m });
+  updateQueueStatus();
+  if (!playing) playNext();
 }
 
 // ---------------- API ----------------
@@ -283,6 +385,20 @@ function addMessage(m) {
   meta.appendChild(call);
   meta.appendChild(document.createTextNode(
     (m.fpn === 0 ? ' · Javelina · ' : ' · FP-' + m.fpn + ' · ') + fmtTime(m.created_at)));
+  // Replay: re-keys this message in Morse (see requestReplay).
+  // Disabled in plain-text mode and while this message is
+  // keying or a replay of it is already queued - see
+  // updateReplayButtons.
+  var replay = document.createElement('button');
+  replay.type = 'button';
+  replay.className = 'replay';
+  replay.textContent = '↻ Replay';
+  replay.title = 'Replay this message in Morse';
+  replay.addEventListener('click', function () {
+    requestReplay(div, m);
+    userActive = true;
+  });
+  meta.appendChild(replay);
   var body = document.createElement('div');
   // Plain-text mode: the message is readable text from the
   // start - no stars, no click-to-hide. Morse mode: stars
@@ -319,6 +435,29 @@ function addMessage(m) {
     body.title = '';
     hint.textContent = '';
   };
+  // Hide the text behind stars again for a replay, and show
+  // it again when the replay has finished. _hideForReplay is
+  // also used when the replay's turn starts, so the keying
+  // always plays behind stars even if the reader peeked
+  // while the replay was waiting in the buffer.
+  div._hideForReplay = function () {
+    if (revealed) {
+      revealed = false;
+      body.textContent = starsFor(m.body);
+      body.classList.add('stars');
+      body.title = 'Click to reveal';
+    }
+  };
+  div._revealAfterReplay = function () {
+    if (revealed) return;
+    revealed = true;
+    body.textContent = m.body;
+    body.classList.remove('stars');
+    body.title = '';
+    hint.textContent = 'click to hide again';
+  };
+  div._replayBtn = replay;
+  updateReplayButtons();
   return div;
 }
 
@@ -460,6 +599,8 @@ function showLogin(msg) {
   playing = false;
   playingEl = null;
   updateQueueStatus();
+  updateTestButton();
+  clearReplayPending();
   botsState = null;
   botsWereOn = false;
   var bp = $('bots-panel');
@@ -616,15 +757,15 @@ function applyControls() {
   $('ctl-morse').checked = s.morse;
   // The readout and the test tone only apply in Morse mode;
   // in plain-text mode they are disabled and the readout
-  // strip stays hidden.
+  // strip stays hidden. The test tone is also disabled while
+  // a message is being keyed (see updateTestButton).
   var ro = $('ctl-readout');
   ro.checked = s.readout;
   ro.disabled = !s.morse;
   var rol = $('ctl-readout-label');
   if (rol) rol.classList.toggle('disabled', !s.morse);
-  var test = $('ctl-test');
-  test.disabled = !s.morse;
-  test.title = s.morse ? '' : 'Turn Morse code mode on to test a tone';
+  updateTestButton();
+  updateReplayButtons();
   var wrap = $('readout-wrap');
   if (wrap) wrap.hidden = !(s.readout && s.morse);
   var tag = $('banner-tagline');
@@ -675,7 +816,8 @@ $('ctl-morse').addEventListener('change', function () {
   applyControls();
 });
 $('ctl-test').addEventListener('click', function () {
-  if (!settings().morse) return; // no Morse audio in plain-text mode
+  if (!settings().morse || playing) return; // no Morse audio in
+  // plain-text mode, and never on top of a message being keyed
   ensureAudio();
   // Joins the same one-at-a-time queue as chat messages.
   playQueue.push({ raw: 'CQ CQ DE W8PIG K' });

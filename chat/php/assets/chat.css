@@ -66,6 +66,13 @@ label { display: block; margin: 10px 0; }
 .msg .body { cursor: pointer; word-break: break-word; }
 .msg .body.stars { color: var(--star); letter-spacing: .15em; }
 .msg .hint { font-size: .75em; color: var(--muted); }
+.msg .meta .replay {
+  float: right; background: none; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 4px;
+  padding: 1px 7px; font-size: .78em; cursor: pointer;
+}
+.msg .meta .replay:hover { color: var(--accent); border-color: var(--accent); }
+.msg .meta .replay:disabled { opacity: .4; cursor: default; }
 .msg.own { outline: 1px solid var(--accent); }
 .msg.playing { outline: 2px solid var(--accent); }
 .queue-status { font-style: italic; color: var(--muted); margin-bottom: 8px; }

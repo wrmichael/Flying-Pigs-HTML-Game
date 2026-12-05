@@ -27,7 +27,7 @@ var CHAT_AWARDS_URL = <?php echo json_encode($chatAwardsUrl); ?>;
   <div class="banner-text">
     <h1>Flying Pigs Chat</h1>
     <p class="tagline" id="banner-tagline">Club station W8PIG &middot; copy the Morse, click the stars to peek</p>
-    <p class="credit">Artwork by Tess &mdash; K3TEA, FP-5173</p>
+    <p class="credit">Graphics by Tess &mdash; K3TEA, FP-5173</p>
   </div>
 </header>
 
