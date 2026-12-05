@@ -182,7 +182,10 @@ HOW IT WORKS / NOTES
 - Replay: every message has a small Replay button in its
   header line. Click it to hear that message keyed again
   in Morse: the text hides behind stars again while it
-  plays, and is shown again when the replay finishes. The
+  plays, and stays hidden until clicked once the replay
+  finishes (like the first play). Tick "Show text after
+  replay" in the controls to have the text shown again
+  automatically when a replay finishes instead. The
   replay joins the same one-at-a-time queue as new
   messages, so it never plays on top of a message being
   keyed. A message's replay button is disabled while that

@@ -187,6 +187,9 @@ var CHAT_AWARDS_URL = <?php echo json_encode($chatAwardsUrl); ?>;
   <label class="check" id="ctl-readout-label">
     <input id="ctl-readout" type="checkbox"> Show Morse readout (dots &amp; dashes) &mdash; off by default
   </label>
+  <label class="check" id="ctl-show-replay-label">
+    <input id="ctl-show-replay" type="checkbox"> Show text after replay &mdash; off by default
+  </label>
   <button id="ctl-test" type="button">Test tone (CQ)</button>
 </section>
 

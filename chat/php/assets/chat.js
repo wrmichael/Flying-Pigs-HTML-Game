@@ -45,7 +45,13 @@ function settings() {
     // readout, which resets every visit). OFF = plain-text
     // chat: messages appear at once as readable text, with
     // no Morse audio, no queue and no stars.
-    morse: localStorage.getItem('fpchat_morse') !== '0'
+    morse: localStorage.getItem('fpchat_morse') !== '0',
+    // Show the text automatically after a replay finishes:
+    // per-user, OFF by default, persisted in localStorage.
+    // OFF = after a replay the text stays behind stars until
+    // clicked (like the first play). ON = the text is shown
+    // as soon as the replay's keying ends.
+    showAfterReplay: localStorage.getItem('fpchat_show_replay') === '1'
   };
 }
 function ensureAudio() {
@@ -269,9 +275,15 @@ function playNext() {
       playingEl = null;
       rel.classList.remove('playing');
       rel._replayPending = false;
-      // The replay is over: show the text again (unless the
-      // reader already peeked during the keying).
-      if (rel._revealAfterReplay) rel._revealAfterReplay();
+      // The replay is over. By default the text stays behind
+      // stars until clicked (like the first play); only when
+      // the "show after replay" option is on is it shown at
+      // once (unless the reader already peeked mid-replay).
+      if (settings().showAfterReplay) {
+        if (rel._revealAfterReplay) rel._revealAfterReplay();
+      } else if (rel._hint && !rel._revealed()) {
+        rel._hint.textContent = 'click to copy the text';
+      }
       updateReplayButtons();
       playNext();
     });
@@ -755,15 +767,23 @@ function applyControls() {
   $('ctl-theme').value = s.theme;
   $('ctl-sound').checked = s.sound;
   $('ctl-morse').checked = s.morse;
-  // The readout and the test tone only apply in Morse mode;
-  // in plain-text mode they are disabled and the readout
-  // strip stays hidden. The test tone is also disabled while
-  // a message is being keyed (see updateTestButton).
+  // The readout, the show-after-replay option and the test
+  // tone only apply in Morse mode; in plain-text mode they
+  // are disabled and the readout strip stays hidden. The
+  // test tone is also disabled while a message is being
+  // keyed (see updateTestButton).
   var ro = $('ctl-readout');
   ro.checked = s.readout;
   ro.disabled = !s.morse;
   var rol = $('ctl-readout-label');
   if (rol) rol.classList.toggle('disabled', !s.morse);
+  var sr = $('ctl-show-replay');
+  if (sr) {
+    sr.checked = s.showAfterReplay;
+    sr.disabled = !s.morse;
+  }
+  var srl = $('ctl-show-replay-label');
+  if (srl) srl.classList.toggle('disabled', !s.morse);
   updateTestButton();
   updateReplayButtons();
   var wrap = $('readout-wrap');
@@ -798,6 +818,11 @@ $('ctl-readout').addEventListener('change', function () {
   // with the readout off and messages masked as stars again.
   readoutOn = !!$('ctl-readout').checked;
   try { localStorage.removeItem('fpchat_readout'); } catch (e) {}
+  applyControls();
+});
+$('ctl-show-replay').addEventListener('change', function () {
+  // Per-user, persisted: survives page reloads. OFF by default.
+  try { localStorage.setItem('fpchat_show_replay', $('ctl-show-replay').checked ? '1' : '0'); } catch (e) {}
   applyControls();
 });
 $('ctl-morse').addEventListener('change', function () {
