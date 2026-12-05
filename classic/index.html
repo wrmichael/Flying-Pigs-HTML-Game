@@ -403,7 +403,8 @@
           <select id="fRst">
             <option value="">— pick —</option>
             <option>599</option><option>589</option><option>579</option><option>569</option>
-            <option>559</option><option>549</option><option>449</option><option>339</option>
+            <option>559</option><option>549</option><option>539</option><option>529</option>
+            <option>449</option><option>339</option>
           </select>
         </div>
         <div class="field">
@@ -555,7 +556,7 @@
       <div><span>Band</span><b>40 m</b></div>
       <div><span>Mode</span><b>CW</b></div>
       <div><span>RST sent</span><b id="qslRst">599</b></div>
-      <div><span>Power</span><b id="qslPwr">5 W</b></div>
+      <div><span id="qslPwrLabel">Power</span><b id="qslPwr">5 W</b></div>
     </div>
     <p class="qsl-note" id="qslNote">"Thanks for playing, LID!" — and thanks for working the sprint.</p>
     <p class="qsl-bonus" id="qslPts"></p>
@@ -1257,6 +1258,24 @@ function randomPower(st){
   }
   return 1 + Math.floor(Math.random()*1500);
 }
+function randomRst(){
+  /* Fresh RST every QSO, weighted toward good reports but with
+     real variety — a whole sprint is no longer all 599s. R stays
+     5 and T stays 9; only the S digit varies. Every value here
+     is offered in the RST log dropdown. */
+  var table = [
+    ["599", 40], ["589", 12], ["579", 12], ["569", 10],
+    ["559", 10], ["549", 6], ["539", 4], ["529", 4], ["449", 2]
+  ];
+  var total = 0, i;
+  for (i = 0; i < table.length; i++) total += table[i][1];
+  var r = Math.random() * total;
+  for (i = 0; i < table.length; i++){
+    r -= table[i][1];
+    if (r < 0) return table[i][0];
+  }
+  return "599";
+}
 var RAGCHEW = [
   {text:"GD DAY DE {name}", key:"GDDAY"},
   {text:"NICE TO MEET U DE {name}", key:"NICETOMEETU"},
@@ -1316,13 +1335,14 @@ function exchangeText(st){
   var lid = st.leader ? " = THANKS FOR PLAYING LID" : "";
   var chew = (st.ragchew && st.ragchew.length) ? (" = " + st.ragchew.map(function(b){ return b.text; }).join(" = ")) : "";
   return MY_CALL + " DE " + st.call + lid + " = UR RST " + st.rst + " " + st.rst +
-         " = NAME HR IS " + st.name + " " + st.name + " = QTH " + st.qth + " = " + tail + chew + " = HW CPI? BK";
+         " = NAME HR IS " + st.name + " " + st.name + " = QTH HR IS " + st.qth + " " + st.qth + " = " + tail + chew + " = HW CPI? BK";
 }
 function replyText(st){ return st.call + " DE " + MY_CALL + " " + MY_CALL + " K"; }
 
 function newQso(){
   S.current = pickStation();
   S.current.pwr = randomPower(S.current);
+  S.current.rst = randomRst();
   S.current.ragchew = (S.mode === "wap") ? pickRagchew(S.current) : [];
   $("scratchLabel").textContent = S.mode === "wap" ? "Ragchew notes — copy what he says here, +5 pts per bit you catch" : "Scratch pad — jot your copy here, it's not scored";
   $("pwrRow").style.display = (S.current.fp && S.mode !== "wap") ? "none" : "";
@@ -1492,7 +1512,12 @@ function logQso(ev){
     var now = new Date();
     $("qslCall").textContent = MY_CALL;
     $("qslRst").textContent = st.rst;
-    $("qslPwr").textContent = st.pwr + " W";
+    /* The card shows what the station actually sent: members
+       send their FP number in the sprints (not power), so the
+       box shows the FP number for them and power only for
+       stations that sent power. */
+    if (st.fp){ $("qslPwrLabel").textContent = "FP #"; $("qslPwr").textContent = st.fp; }
+    else { $("qslPwrLabel").textContent = "Power"; $("qslPwr").textContent = st.pwr + " W"; }
     $("qslDate").textContent = now.toISOString().slice(0,10);
     $("qslTime").textContent = now.toISOString().slice(11,16) + " UTC";
     if (st.leader){
