@@ -271,7 +271,7 @@ function playNext() {
     if (rel._hideForReplay) rel._hideForReplay();
     if (rel._hint) rel._hint.textContent = 'replaying now - click to peek at the text';
     readoutReset(rm.callsign);
-    playMorse(rm.callsign + ' de ' + rm.body, function () {
+    playMorse('DE ' + rm.callsign + ' ' + rm.body, function () {
       playingEl = null;
       rel.classList.remove('playing');
       rel._replayPending = false;
@@ -296,7 +296,7 @@ function playNext() {
   el.classList.add('playing');
   if (el._hint) el._hint.textContent = 'copying now - click to peek at the text';
   readoutReset(m.callsign);
-  playMorse(m.callsign + ' de ' + m.body, function () {
+  playMorse('DE ' + m.callsign + ' ' + m.body, function () {
     playingEl = null;
     el.classList.remove('playing');
     if (el._hint && !el._revealed()) {
