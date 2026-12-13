@@ -381,6 +381,13 @@ function starsFor(text) {
   // One star per character, spaces kept so word shape shows.
   return text.replace(/./g, function (c) { return c === ' ' ? '  ' : '*'; });
 }
+// FP numbers display negative (FP#-4286); 0 is a Javelina.
+// Math.abs first so an already-negative value from the
+// server is never double-negated.
+function fmtFp(fp) {
+  var n = Math.abs(parseInt(fp, 10) || 0);
+  return n === 0 ? '' : '-' + n;
+}
 function fmtTime(ts) {
   var d = new Date(ts * 1000);
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -396,7 +403,7 @@ function addMessage(m) {
   call.textContent = m.callsign;
   meta.appendChild(call);
   meta.appendChild(document.createTextNode(
-    (m.fpn === 0 ? ' · Javelina · ' : ' · FP-' + m.fpn + ' · ') + fmtTime(m.created_at)));
+    (fmtFp(m.fpn) === '' ? ' · Javelina · ' : ' · FP#' + fmtFp(m.fpn) + ' · ') + fmtTime(m.created_at)));
   // Replay: re-keys this message in Morse (see requestReplay).
   // Disabled in plain-text mode and while this message is
   // keying or a replay of it is already queued - see
@@ -497,7 +504,7 @@ function renderOnline(list) {
     var sub = document.createElement('span');
     sub.className = 'sub';
     sub.textContent = p.javelina ? 'Javelina'
-      : p.name + ' · ' + p.state + ' · FP-' + p.fp +
+      : p.name + ' · ' + p.state + ' · FP#' + fmtFp(p.fp) +
       (p.bot ? ' · simulated piggy' : '') +
       (p.idle ? ' · idle' : '');
     if (p.javelina) {
@@ -600,7 +607,7 @@ function showChat() {
   $('chat-view').hidden = false;
   $('you-label').textContent = me.javelina
     ? me.call + ' · Javelina'
-    : me.call + ' · ' + me.name + ' · ' + me.state + ' · FP-' + me.fp;
+    : me.call + ' · ' + me.name + ' · ' + me.state + ' · FP#' + fmtFp(me.fp);
   $('send-input').focus();
 }
 function showLogin(msg) {

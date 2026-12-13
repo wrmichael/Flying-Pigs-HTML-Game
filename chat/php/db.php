@@ -42,6 +42,16 @@ function fpchat_db_path() {
     return fpchat_is_shared() ? FPCHAT_WAS_DB_PATH : FPCHAT_DB_PATH;
 }
 
+// FP numbers are stored and displayed NEGATIVE (Wayne:
+// FP#-4286); a Javelina is 0 and stays 0. Roster sources
+// may hold either sign (live roster negative, members.csv
+// positive), so normalise with -abs() - never a bare minus,
+// which would double-negate an already-negative value.
+function fpchat_neg_fp($fp) {
+    $n = abs((int)$fp);
+    return $n === 0 ? 0 : -$n;
+}
+
 function fpchat_db() {
     static $pdo = null;
     if ($pdo !== null) {
@@ -76,7 +86,7 @@ function fpchat_create_schema(PDO $pdo) {
         // awards database's members table - it already
         // exists there, and the chat never seeds it.
         // NOTE: neither fpn nor callsign can be a unique key.
-        // The roster itself assigns FP-2421 and FP-3908 to
+        // The roster itself assigns FP#-2421 and FP#-3908 to
         // two members each, and reissued calls (e.g. K1TXU)
         // are held by two members with different FP numbers.
         // Login matches callsign AND fpn together, so
@@ -156,6 +166,17 @@ function fpchat_create_schema(PDO $pdo) {
         updated_at    INTEGER NOT NULL
     )");
     $pdo->exec("CREATE INDEX IF NOT EXISTS idx_chat_users_callsign ON chat_users(callsign)");
+    // FP numbers stored negative: flip any legacy positive
+    // rows (idempotent - only positive values match; a
+    // Javelina 0 is untouched). Members is the roster copy
+    // (shared mode: the awards database's table); lookups
+    // and joins match either sign, so flipping is safe
+    // whichever app runs first.
+    try {
+        $pdo->exec("UPDATE members SET fpn = -ABS(fpn) WHERE fpn > 0");
+    } catch (Exception $e) { /* no members table yet */ }
+    $pdo->exec("UPDATE presence SET fpn = -ABS(fpn) WHERE fpn > 0");
+    $pdo->exec("UPDATE messages SET fpn = -ABS(fpn) WHERE fpn > 0");
 }
 
 // Normalise a callsign for lookup: uppercase, trimmed, and a
@@ -217,13 +238,18 @@ function fpchat_callsign_on_roster(PDO $pdo, $call) {
 }
 
 // Roster row for one callsign + FP number pair, or false.
-// The roster holds POSITIVE FP numbers; the input is
-// compared by absolute value (an awards account stores its
-// FP number negative).
+// Roster sources hold either sign (live roster negative,
+// members.csv positive), so match BOTH signs; the returned
+// row's fpn is normalised negative.
 function fpchat_lookup_member(PDO $pdo, $call, $fp) {
-    $stmt = $pdo->prepare("SELECT * FROM members WHERE callsign = :c AND fpn = :f");
-    $stmt->execute(array(':c' => $call, ':f' => abs((int)$fp)));
-    return $stmt->fetch();
+    $fp = abs((int)$fp);
+    $stmt = $pdo->prepare("SELECT * FROM members WHERE callsign = :c AND (fpn = :f OR fpn = :nf)");
+    $stmt->execute(array(':c' => $call, ':f' => $fp, ':nf' => -$fp));
+    $row = $stmt->fetch();
+    if ($row) {
+        $row['fpn'] = fpchat_neg_fp($row['fpn']);
+    }
+    return $row;
 }
 
 // --- Shared login session (single sign-on) ------------------
@@ -239,11 +265,13 @@ function fpchat_lookup_member(PDO $pdo, $call, $fp) {
 function fpchat_set_session($call, $fpn, $isJavelina, $name, $email) {
     session_regenerate_id(true);
     $_SESSION['fpchat_call']      = $call;
-    $_SESSION['fpchat_fpn']       = (int)$fpn;
+    // Internal chat key stays the positive roster number;
+    // abs() so a negative roster row cannot leak in.
+    $_SESSION['fpchat_fpn']       = $isJavelina ? 0 : abs((int)$fpn);
     $_SESSION['fpchat_javelina']  = $isJavelina ? 1 : 0;
     $_SESSION['fp_user'] = array(
         'call'        => $call,
-        'fpn'         => $isJavelina ? 0 : -abs((int)$fpn),
+        'fpn'         => $isJavelina ? 0 : fpchat_neg_fp($fpn),
         'name'        => (string)$name,
         'email'       => (string)$email,
         'is_javelina' => $isJavelina ? 1 : 0,
@@ -301,7 +329,7 @@ function fpchat_sso_adopt(PDO $pdo) {
     );
     $stmt->execute(array(
         ':c' => $call,
-        ':f' => $fpn,
+        ':f' => fpchat_neg_fp($fpn), // stored negative; 0 stays 0
         ':s' => session_id(),
         ':t' => $now,
         ':j' => $isJav ? 1 : 0,

@@ -91,6 +91,8 @@ INSTALL
    have none yet); non-FP members register as a Javelina
    in the chat itself. In standalone mode, FP members
    sign in with callsign and FP number. Oink.
+   FP numbers display and store negative (e.g. FP#-4286);
+   a positive number entered is converted to negative.
 HOW IT WORKS / NOTES
 --------------------
 - Login (shared mode): FP members sign in with callsign

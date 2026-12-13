@@ -72,7 +72,7 @@ while (($row = fgetcsv($fh)) !== false) {
         continue;
     }
     $insert->execute(array(
-        ':fpn'   => (int)$row[0],
+        ':fpn'   => -abs((int)$row[0]), // CSV is positive; stored negative
         ':call'  => fpchat_normalise_callsign($row[1]),
         ':name'  => strtoupper(trim($row[2])),
         ':state' => strtoupper(trim($row[3])),

@@ -144,7 +144,7 @@ function fpchat_bots_enable(PDO $pdo, $ownerCall, $count) {
     foreach ($picked as $member) {
         $ins->execute(array(
             ':c' => $member['callsign'],
-            ':f' => (int)$member['fpn'],
+            ':f' => fpchat_neg_fp($member['fpn']),
             ':s' => 'bot:' . $ownerCall,
             ':t' => $now,
         ));
@@ -194,7 +194,7 @@ function fpchat_bots_maybe_post(PDO $pdo, $ownerCall) {
         "INSERT INTO messages (fpn, callsign, body, created_at)
          VALUES (:f, :c, :b, :t)");
     $ins->execute(array(
-        ':f' => (int)$member['fpn'],
+        ':f' => fpchat_neg_fp($member['fpn']),
         ':c' => $call,
         ':b' => $lines[$idx],
         ':t' => $now,

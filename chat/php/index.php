@@ -27,7 +27,7 @@ var CHAT_AWARDS_URL = <?php echo json_encode($chatAwardsUrl); ?>;
   <div class="banner-text">
     <h1>Flying Pigs Chat</h1>
     <p class="tagline" id="banner-tagline">Club station W8PIG &middot; copy the Morse, click the stars to peek</p>
-    <p class="credit">Graphics by Tess &mdash; K3TEA, FP-5173</p>
+    <p class="credit">Graphics by Tess &mdash; K3TEA, FP#-5173</p>
   </div>
 </header>
 
@@ -41,7 +41,9 @@ var CHAT_AWARDS_URL = <?php echo json_encode($chatAwardsUrl); ?>;
      <a id="awards-link" href="<?php echo htmlspecialchars($chatAwardsUrl, ENT_QUOTES, 'UTF-8'); ?>">Request a password on the awards page</a>.</p>
   <?php else: ?>
   <p>Club members only. Enter your callsign and your Flying Pigs
-     membership number (FP#) as they appear on the club roster.</p>
+     membership number (FP#) as they appear on the club roster.
+     FP numbers are negative, e.g. -4286 (the minus sign is
+     optional when typing it).</p>
   <?php endif; ?>
   <form id="login-form">
     <label>Callsign
@@ -56,7 +58,7 @@ var CHAT_AWARDS_URL = <?php echo json_encode($chatAwardsUrl); ?>;
     <?php else: ?>
     <label>FP number
       <input id="login-fp" type="text" inputmode="numeric" autocomplete="off"
-             placeholder="2000" required>
+             placeholder="-2000" required>
     </label>
     <?php endif; ?>
     <button type="submit">Enter the shack</button>

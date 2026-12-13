@@ -53,13 +53,13 @@ function fpchat_online_list(PDO $pdo) {
     $now = fpchat_now();
     // LEFT JOIN: a Javelina has no roster row (fpn 0), so an
     // inner join would drop them from the list. Join on
-    // callsign AND fpn so a duplicated FP number (FP-2421,
-    // FP-3908) still shows the right member for each seat.
+    // callsign AND fpn so a duplicated FP number (FP#-2421,
+    // FP#-3908) still shows the right member for each seat.
     $rows = $pdo->query(
         "SELECT p.callsign, p.fpn, p.last_active, p.is_bot, p.is_javelina,
                 m.firstname, m.state, m.is_admin
          FROM presence p LEFT JOIN members m
-           ON m.callsign = p.callsign AND m.fpn = p.fpn
+           ON m.callsign = p.callsign AND (m.fpn = p.fpn OR m.fpn = -p.fpn)
          ORDER BY m.is_admin DESC, p.callsign ASC"
     )->fetchAll();
     $online = array();
@@ -68,7 +68,7 @@ function fpchat_online_list(PDO $pdo) {
         $isJav = (int)$r['is_javelina'] === 1;
         $online[] = array(
             'call'     => $r['callsign'],
-            'fp'       => (int)$r['fpn'],
+            'fp'       => fpchat_neg_fp($r['fpn']),
             'name'     => $r['firstname'] === null ? '' : $r['firstname'],
             'state'    => $r['state'] === null ? '' : $r['state'],
             'admin'    => (int)$r['is_admin'] === 1,
@@ -103,7 +103,7 @@ function fpchat_enter_room(PDO $pdo, $call, $fpn, $isJavelina) {
     );
     $stmt->execute(array(
         ':c' => $call,
-        ':f' => (int)$fpn,
+        ':f' => fpchat_neg_fp($fpn), // stored negative; 0 stays 0
         ':s' => session_id(),
         ':t' => $now,
         ':j' => $isJavelina ? 1 : 0,
@@ -121,11 +121,14 @@ function fpchat_login_payload(PDO $pdo, $call, $fpn, $isJavelina, $name, $state,
     $stmt->bindValue(':n', FPCHAT_HISTORY_COUNT, PDO::PARAM_INT);
     $stmt->execute();
     $history = array_reverse($stmt->fetchAll());
+    foreach ($history as $i => $h) {
+        $history[$i]['fpn'] = fpchat_neg_fp($h['fpn']);
+    }
     return array(
         'ok'       => true,
         'you'      => array(
             'call'     => $call,
-            'fp'       => (int)$fpn,
+            'fp'       => fpchat_neg_fp($fpn),
             'name'     => $name,
             'state'    => $state,
             'admin'    => (bool)$isAdmin,
@@ -252,8 +255,11 @@ if ($action === 'login') {
 
     // Standalone mode: the original callsign + FP# check.
     if ($fp !== '') {
-        $stmt = $pdo->prepare("SELECT * FROM members WHERE callsign = :c AND fpn = :f");
-        $stmt->execute(array(':c' => $call, ':f' => (int)$fp));
+        // Input may be typed positive or negative (the
+        // digits are extracted above); roster may hold
+        // either sign - match both.
+        $stmt = $pdo->prepare("SELECT * FROM members WHERE callsign = :c AND (fpn = :f OR fpn = :nf)");
+        $stmt->execute(array(':c' => $call, ':f' => (int)$fp, ':nf' => -(int)$fp));
         $member = $stmt->fetch();
         if (!$member) {
             fpchat_out(array('ok' => false, 'error' => 'That callsign and FP number do not match the club roster. Check your FP number and try again.'), 403);
@@ -267,7 +273,7 @@ if ($action === 'login') {
         // account to trust).
         session_regenerate_id(true);
         $_SESSION['fpchat_call'] = $member['callsign'];
-        $_SESSION['fpchat_fpn']  = (int)$member['fpn'];
+        $_SESSION['fpchat_fpn']  = abs((int)$member['fpn']); // internal key positive
         $_SESSION['fpchat_javelina'] = 0;
         fpchat_enter_room($pdo, $member['callsign'], (int)$member['fpn'], false);
         fpchat_out(fpchat_login_payload($pdo, $member['callsign'], (int)$member['fpn'], false,
@@ -407,7 +413,7 @@ if ($action === 'send') {
         "INSERT INTO messages (fpn, callsign, body, created_at) VALUES (:f, :c, :b, :t)"
     );
     $stmt->execute(array(
-        ':f' => (int)$_SESSION['fpchat_fpn'],
+        ':f' => fpchat_neg_fp($_SESSION['fpchat_fpn']),
         ':c' => $call,
         ':b' => $body,
         ':t' => $now,
@@ -442,6 +448,9 @@ if ($action === 'poll') {
     );
     $stmt->execute(array(':a' => $after));
     $msgs = $stmt->fetchAll();
+    foreach ($msgs as $i => $m) {
+        $msgs[$i]['fpn'] = fpchat_neg_fp($m['fpn']);
+    }
     $lastId = $after;
     foreach ($msgs as $m) { $lastId = max($lastId, (int)$m['id']); }
 
