@@ -454,9 +454,9 @@
         <li><b>Replays cost 5 points</b> off that QSO — real contest ears don't get a rewind, but this is training, so it's cheap.</li>
         <li><b>Clean-copy streaks pay:</b> every perfect QSO after the first in a streak adds a +10 bonus.</li>
         <li><b>Band sound:</b> static crashes, distant CW and a faint heterodyne — like a real 40 m band. Check <b>HF band sound</b> to turn it on; it's off by default.</li>
-        <li><b>Club station:</b> <b>W8PIG</b> ("Sty", Kettering, Ohio) is in the pool now.</li>
+        <li><b>Station pool:</b> the full Flying Pigs membership roster — 4,481 members, Silent Keys included — plus club station <b>W8PIG</b> ("Sty", Kettering, Ohio). Every sprint draws 10 at random.</li>
         <li><b>Power:</b> every station runs a different power each QSO — members 0.01–5 W (QRP), everyone else 1–1500 W. In the sprints, members send just their FP number — power is only sent by non-members, per the real sprint rules. In Worked All Pigs, everyone sends their power too — log it in the <b>Power</b> box (members) or the <b>FP # / Power</b> box (non-members).</li>
-        <li><b>Creator:</b> work <b>AC9HP</b> — Wayne, who made this game — for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
+        <li><b>Creator:</b> <b>AC9HP</b> — Wayne, who made this game — is in the roster pool like everyone else, so he may or may not show up in your sprint. Work him for <b>+25 pts</b> and a QSL card. He will call you a LID first.</li>
         <li>Members send <b>FP NR</b> followed by their Flying Pig number. In Worked All Pigs they also send their power. Non-members send just their power — log it like <b>5W</b>.</li>
         <li><b>Walk for the Bacon</b> (5–60 WPM) and <b>Run for the Bacon</b> (15+ WPM) are contest sprints — just the QSO info, no chat.</li>
         <li><b>Worked All Pigs:</b> ragchew mode — stations chat about their rig, antenna, weather and dinner. Copy what they say in the <b>notes box</b> for <b>+5 pts per bit</b> you catch, on top of the QSO points.</li>
@@ -573,241 +573,873 @@
 var MY_CALL = "";
 var MY_CALL_WAS_RANDOM = false;
 var TOTAL_QSOS = 10;
-var STATIONS = [
-{call:"K8FP",  name:"WALT",  qth:"OH", rst:"599", fp:"12"},
-{call:"N3PIG", name:"SUE",   qth:"PA", rst:"579", fp:"104"},
-{call:"W9SCH", name:"JIM",   qth:"IL", rst:"599", fp:"221"},
-{call:"KA8W",  name:"TOM",   qth:"MI", rst:"559", fp:"87"},
-{call:"WB8QPG",name:"MARY",  qth:"OH", rst:"599", fp:"340"},
-{call:"K2FP",  name:"BOB",   qth:"NY", rst:"579", fp:"45"},
-{call:"N8QRP", name:"DAVE",  qth:"WV", rst:"599", fp:"512"},
-{call:"W4PIG", name:"CAROL", qth:"NC", rst:"569", fp:"198"},
-{call:"KD8HOG",name:"STEVE", qth:"OH", rst:"599", fp:"77"},
-{call:"N0FP",  name:"LARRY", qth:"MO", rst:"549", fp:"633"},
-{call:"W7SWN", name:"PEG",   qth:"OR", rst:"579", fp:"289"},
-{call:"K5OIK", name:"HANK",  qth:"TX", rst:"599", fp:"156"},
-{call:"VE3FP", name:"GORD",  qth:"ON", rst:"599", fp:"410"},
-{call:"N9AW",  name:"JOE",   qth:"WI", rst:"559", fp:"93"},
-{call:"W1AW",  name:"HIRAM", qth:"CT", rst:"599", fp:"1"},
-{call:"KB3SOW",name:"LISA",  qth:"PA", rst:"579", fp:"724"},
-{call:"K7PIG", name:"RUSS",  qth:"AZ", rst:"599", fp:"260"},
-{call:"N4STY", name:"BETTY", qth:"AL", rst:"449", fp:"318"},
-{call:"W8CWO", name:"FRED",  qth:"MI", rst:"599", fp:"59"},
-{call:"K9TROT",name:"ED",    qth:"IN", rst:"579", fp:"481"},
-{call:"WA5PIG",name:"SAM",   qth:"OK", rst:"599", fp:null, pwr:"5"},
-{call:"N6QRP", name:"ANN",   qth:"CA", rst:"559", fp:null, pwr:"3"},
-{call:"K3HAM", name:"PAUL",  qth:"MD", rst:"599", fp:null, pwr:"5"},
-{call:"W2OINK",name:"RICK",  qth:"NJ", rst:"579", fp:"842"},
-{call:"AC9HP", name:"WAYNE", qth:"IN", rst:"599", fp:"4286", leader:true, qrp:true},
-{call:"W8PIG", name:"STY",   qth:"OH", rst:"599", fp:null, pwr:"5", qrp:true},
-  /* --- Silent Key members, from the club roster (+25 bonus, memorial QSL) --- */
-  {call:"W8DIZ/SK", name:"DIZ", qth:"FL", rst:"599", fp:"1", sk:true},
-  {call:"WB6JBM/SK", name:"RICK", qth:"OH", rst:"599", fp:"2", sk:true},
-  {call:"W4QO/SK", name:"JIM", qth:"GA", rst:"599", fp:"21", sk:true},
-  {call:"W0CH/SK", name:"DAVID", qth:"MO", rst:"599", fp:"32", sk:true},
-  {call:"NA6E/SK", name:"MARY", qth:"CA", rst:"599", fp:"35", sk:true},
-  {call:"W8ERV/SK", name:"ERV", qth:"MI", rst:"599", fp:"50", sk:true},
-  {call:"WB8ABE/SK", name:"PHIL", qth:"OH", rst:"599", fp:"61", sk:true},
-  {call:"K8YS/SK", name:"BOB", qth:"OH", rst:"599", fp:"78", sk:true},
-  {call:"AA8VS/SK", name:"CHUCK", qth:"MI", rst:"599", fp:"113", sk:true},
-  {call:"KH6B/SK", name:"DEAN", qth:"HI", rst:"599", fp:"127", sk:true},
-  {call:"W5TB/SK", name:"DOC", qth:"TX", rst:"599", fp:"128", sk:true},
-  {call:"NV4V/SK", name:"PETE", qth:"KY", rst:"599", fp:"150", sk:true},
-  {call:"N9KH/SK", name:"KEITH", qth:"IN", rst:"599", fp:"155", sk:true},
-  {call:"K7SZ/SK", name:"RICH", qth:"PA", rst:"599", fp:"169", sk:true},
-  {call:"KE1LA/SK", name:"JOEL", qth:"ME", rst:"599", fp:"190", sk:true},
-  {call:"W9FIF/SK", name:"BOB", qth:"IL", rst:"599", fp:"211", sk:true},
-  {call:"WB9NLZ/SK", name:"TIM", qth:"IN", rst:"599", fp:"243", sk:true},
-  {call:"W2IX/SK", name:"FRANK", qth:"NY", rst:"599", fp:"267", sk:true},
-  {call:"K8DD/SK", name:"HANK", qth:"MI", rst:"599", fp:"281", sk:true},
-  {call:"N8CQA/SK", name:"BUCK", qth:"MI", rst:"599", fp:"285", sk:true},
-  {call:"W3IRZ/SK", name:"MIKE", qth:"GA", rst:"599", fp:"293", sk:true},
-  {call:"W4DU/SK", name:"KEN", qth:"GA", rst:"599", fp:"295", sk:true},
-  {call:"K5HOY/SK", name:"JO", qth:"NM", rst:"599", fp:"325", sk:true},
-  {call:"NM4T/SK", name:"CRAIG", qth:"AL", rst:"599", fp:"331", sk:true},
-  {call:"W5YR/SK", name:"GEORGE", qth:"TX", rst:"599", fp:"404", sk:true},
-  {call:"W5USJ/SK", name:"CHUCK", qth:"TX", rst:"599", fp:"601", sk:true},
-  {call:"N8WE/SK", name:"GLEN", qth:"OH", rst:"599", fp:"604", sk:true},
-  {call:"W6UR/SK", name:"LOU", qth:"CA", rst:"599", fp:"619", sk:true},
-  {call:"K8WMW/SK", name:"BOB", qth:"MI", rst:"599", fp:"637", sk:true},
-  {call:"KA8TQR/SK", name:"DENNIS", qth:"OH", rst:"599", fp:"651", sk:true},
-  {call:"N0JRM/SK", name:"SUZY", qth:"MO", rst:"599", fp:"708", sk:true},
-  {call:"AD0BC/SK", name:"JERRY", qth:"MO", rst:"599", fp:"720", sk:true},
-  {call:"N3PXF/SK", name:"ERNIE", qth:"KS", rst:"599", fp:"741", sk:true},
-  {call:"WA8REI/SK", name:"KEN", qth:"MI", rst:"599", fp:"766", sk:true},
-  {call:"KA0TIE/SK", name:"DANNY", qth:"MO", rst:"599", fp:"805", sk:true},
-  {call:"WB9IPA/SK", name:"PAUL", qth:"PA", rst:"599", fp:"811", sk:true},
-  {call:"W5ACM/SK", name:"ANDY", qth:"TX", rst:"599", fp:"836", sk:true},
-  {call:"AK9N/SK", name:"GENE", qth:"AZ", rst:"599", fp:"878", sk:true},
-  {call:"W0UFO/SK", name:"MERT", qth:"MN", rst:"599", fp:"949", sk:true},
-  {call:"N3ARU/SK", name:"DWIGHT", qth:"KS", rst:"599", fp:"1053", sk:true},
-  {call:"K8WFL/SK", name:"TIM", qth:"OH", rst:"599", fp:"1186", sk:true},
-  {call:"W1OH/SK", name:"GEOFF", qth:"MA", rst:"599", fp:"1224", sk:true},
-  {call:"NV0U/SK", name:"RANDY", qth:"MO", rst:"599", fp:"1292", sk:true},
-  {call:"NU7T/SK", name:"STEVE", qth:"NV", rst:"599", fp:"1294", sk:true},
-  {call:"WD4LYV/SK", name:"WAYNE", qth:"GA", rst:"599", fp:"1506", sk:true},
-  {call:"W0UCE/SK", name:"JACK", qth:"NC", rst:"599", fp:"1573", sk:true},
-  {call:"NT4D/SK", name:"JAY", qth:"NC", rst:"599", fp:"1587", sk:true},
-  {call:"K1TXU/SK", name:"ERNEST", qth:"CO", rst:"599", fp:"1603", sk:true},
-  {call:"N8YOH/SK", name:"GORDON", qth:"OH", rst:"599", fp:"1668", sk:true},
-  {call:"K4DSP/SK", name:"DOUG", qth:"NC", rst:"599", fp:"1685", sk:true},
-  {call:"W6GMT/SK", name:"BROCK", qth:"MN", rst:"599", fp:"1830", sk:true},
-  {call:"KB5JSG/SK", name:"LIONEL", qth:"LA", rst:"599", fp:"1840", sk:true},
-  {call:"NT9K/SK", name:"BILL", qth:"FL", rst:"599", fp:"1937", sk:true},
-  {call:"K2WO/SK", name:"GEORGE", qth:"FL", rst:"599", fp:"2118", sk:true},
-  {call:"W8VVE/SK", name:"SAM", qth:"WV", rst:"599", fp:"2154", sk:true},
-  {call:"K2PW/SK", name:"JIM", qth:"NJ", rst:"599", fp:"2243", sk:true},
-  {call:"N5NVP/SK", name:"JIM", qth:"LA", rst:"599", fp:"2368", sk:true},
-  {call:"KE5UPK/SK", name:"IRMA", qth:"LA", rst:"599", fp:"2369", sk:true},
-  {call:"N3EFN/SK", name:"BERNIE", qth:"PA", rst:"599", fp:"2379", sk:true},
-  {call:"W4CUX/SK", name:"BILL", qth:"GA", rst:"599", fp:"2405", sk:true},
-  {call:"WK4W/SK", name:"JIM", qth:"VA", rst:"599", fp:"2481", sk:true},
-  {call:"AF4K/SK", name:"BRY", qth:"FL", rst:"599", fp:"2586", sk:true},
-  {call:"K2CWM/SK", name:"CURT", qth:"NJ", rst:"599", fp:"2602", sk:true},
-  {call:"AB0XE/SK", name:"STEVE", qth:"MN", rst:"599", fp:"2712", sk:true},
-  {call:"W9CC/SK", name:"LARRY", qth:"IN", rst:"599", fp:"2736", sk:true},
-  {call:"K9TS/SK", name:"PHILIP", qth:"IL", rst:"599", fp:"2784", sk:true},
-  {call:"W5FAR/SK", name:"FRANCIS", qth:"NM", rst:"599", fp:"2957", sk:true},
-  {call:"WB0PYF/SK", name:"RAY", qth:"MO", rst:"599", fp:"3002", sk:true},
-  {call:"N5DRG/SK", name:"DANNY", qth:"TX", rst:"599", fp:"3078", sk:true},
-  {call:"WB4OMM/SK", name:"STEVE", qth:"FL", rst:"599", fp:"3091", sk:true},
-  {call:"WA5TYJ/SK", name:"DENIS", qth:"NM", rst:"599", fp:"3258", sk:true},
-  {call:"WB0CFF/SK", name:"CARL", qth:"MN", rst:"599", fp:"3360", sk:true},
-  {call:"WB2LQF/SK", name:"STAN", qth:"NY", rst:"599", fp:"3476", sk:true},
-  {call:"W3TTT/SK", name:"JOE", qth:"MD", rst:"599", fp:"3538", sk:true},
-  {call:"KF7VQO/SK", name:"GARY", qth:"MT", rst:"599", fp:"3552", sk:true},
-  {call:"N8XX/SK", name:"HANK", qth:"MI", rst:"599", fp:"3600", sk:true},
-  {call:"K5JYD/SK", name:"WAYNE", qth:"TX", rst:"599", fp:"3755", sk:true},
-  {call:"KC6CNN/SK", name:"GERALD", qth:"TX", rst:"599", fp:"3953", sk:true},
-  {call:"W8BUD/SK", name:"BUDDY", qth:"MI", rst:"599", fp:"4046", sk:true},
-  {call:"WA4DOU/SK", name:"ROY", qth:"NC", rst:"599", fp:"4141", sk:true},
-  {call:"W4FKM/SK", name:"CLAUDE", qth:"TN", rst:"599", fp:"4335", sk:true},
-  {call:"K5MUG/SK", name:"CRAY", qth:"TX", rst:"599", fp:"4350", sk:true},
-  {call:"AG4CC/SK", name:"KAREN", qth:"TN", rst:"599", fp:"4366", sk:true},
-  {call:"W3WTD/SK", name:"BILL", qth:"MD", rst:"599", fp:"4577", sk:true},
-  {call:"AB1GF/SK", name:"TOM", qth:"MA", rst:"599", fp:"4728", sk:true},
-  /* --- real FP members, from the club roster (sample) --- */
-  {call:"W8DRK", name:"DAVID", qth:"OH", rst:"599", fp:"3"},
-  {call:"N8IE", name:"DAN", qth:"OH", rst:"599", fp:"6", clubLeader:true, role:"Trustee"},
-  {call:"WT6P", name:"MARK", qth:"AZ", rst:"599", fp:"46"},
-  {call:"KB9BVN", name:"BRIAN", qth:"IN", rst:"599", fp:"57", clubLeader:true, role:"Contest Admin"},
-  {call:"WJ3E", name:"EMIL", qth:"DE", rst:"599", fp:"99"},
-  {call:"KB9NDF", name:"RICK", qth:"IN", rst:"599", fp:"145"},
-  {call:"K7IN", name:"PAUL", qth:"NV", rst:"599", fp:"193"},
-  {call:"WB2WPL", name:"EMIL", qth:"NY", rst:"599", fp:"234"},
-  {call:"KB8TXZ", name:"JIM", qth:"MI", rst:"599", fp:"282"},
-  {call:"KB5ELV", name:"BUDDY", qth:"TX", rst:"599", fp:"329"},
-  {call:"KH6RD", name:"ROB", qth:"AL", rst:"599", fp:"374"},
-  {call:"AG4NT", name:"STEPHEN", qth:"SC", rst:"599", fp:"420"},
-  {call:"W8RIK", name:"JOE", qth:"OH", rst:"599", fp:"466"},
-  {call:"K4KO", name:"GREG", qth:"TN", rst:"599", fp:"517"},
-  {call:"WB1EVP", name:"DAVID", qth:"MA", rst:"599", fp:"559"},
-  {call:"KD7UQX", name:"KEITH", qth:"AZ", rst:"599", fp:"603"},
-  {call:"W0EB", name:"JIM", qth:"KS", rst:"599", fp:"616", clubLeader:true, role:"Editor"},
-  {call:"K2MRK", name:"MARK", qth:"NY", rst:"599", fp:"647"},
-  {call:"KD5ZKU", name:"RON", qth:"TX", rst:"599", fp:"693"},
-  {call:"AB6UI", name:"BRIAN", qth:"CA", rst:"599", fp:"739"},
-  {call:"N9NE", name:"TODD", qth:"WI", rst:"599", fp:"783"},
-  {call:"KB9YIG", name:"TONY", qth:"IN", rst:"599", fp:"827"},
-  {call:"KD4BTH", name:"STAN", qth:"NC", rst:"599", fp:"871"},
-  {call:"W5ESE", name:"SCOTT", qth:"TX", rst:"599", fp:"924"},
-  {call:"N2SOU", name:"DAWN", qth:"NJ", rst:"599", fp:"968"},
-  {call:"NE1OB", name:"GREG", qth:"MA", rst:"599", fp:"1009"},
-  {call:"AL0A", name:"GREG", qth:"ME", rst:"599", fp:"1050"},
-  {call:"W1CG", name:"CHAS", qth:"RI", rst:"599", fp:"1095"},
-  {call:"KC0SOY", name:"KEVAN", qth:"CO", rst:"599", fp:"1140"},
-  {call:"N8ZEE", name:"WILLIAM", qth:"TN", rst:"599", fp:"1184"},
-  {call:"KB8BMY", name:"MIKE", qth:"OH", rst:"599", fp:"1237"},
-  {call:"AF4LD", name:"GARY", qth:"FL", rst:"599", fp:"1278"},
-  {call:"WA1GCT", name:"ROGER", qth:"RI", rst:"599", fp:"1325"},
-  {call:"KA5ALO", name:"RICK", qth:"OK", rst:"599", fp:"1369"},
-  {call:"KI4JKU", name:"CLYDE", qth:"GA", rst:"599", fp:"1416"},
-  {call:"K8QV", name:"CHRIS", qth:"FL", rst:"599", fp:"1462"},
-  {call:"KB8UUZ", name:"TOM", qth:"OH", rst:"599", fp:"1508"},
-  {call:"WB2WGX", name:"RICH", qth:"NY", rst:"599", fp:"1550"},
-  {call:"KD0ACY", name:"MIKE", qth:"IA", rst:"599", fp:"1596"},
-  {call:"KE5TC", name:"ROYCE", qth:"OK", rst:"599", fp:"1644"},
-  {call:"WB4FEN", name:"JOHN", qth:"TN", rst:"599", fp:"1690"},
-  {call:"KA2WNS", name:"WILLIAM", qth:"NY", rst:"599", fp:"1734"},
-  {call:"KS4DU", name:"JIM", qth:"ID", rst:"599", fp:"1775"},
-  {call:"WA4DDA", name:"PRESTON", qth:"MS", rst:"599", fp:"1823"},
-  {call:"AB6TY", name:"RICHARD", qth:"CA", rst:"599", fp:"1877"},
-  {call:"KC9CS", name:"BILL", qth:"FL", rst:"599", fp:"1923"},
-  {call:"N8LA", name:"LOU", qth:"MO", rst:"599", fp:"1974"},
-  {call:"K6CKT", name:"CHUCK", qth:"CA", rst:"599", fp:"2022"},
-  {call:"K4PQC", name:"PHIL", qth:"GA", rst:"599", fp:"2071"},
-  {call:"NA9L", name:"VERNON", qth:"IN", rst:"599", fp:"2128"},
-  {call:"KI6PZC", name:"RICK", qth:"CA", rst:"599", fp:"2174"},
-  {call:"W8AQ", name:"JACK", qth:"TX", rst:"599", fp:"2223"},
-  {call:"WC7S", name:"DALE", qth:"WY", rst:"599", fp:"2271"},
-  {call:"KA8SYV", name:"FRANK", qth:"WV", rst:"599", fp:"2325"},
-  {call:"W9BOK", name:"WILLIAM", qth:"WI", rst:"599", fp:"2375"},
-  {call:"WB3T", name:"BOB", qth:"PA", rst:"599", fp:"2422"},
-  {call:"KK9D", name:"DALE", qth:"WI", rst:"599", fp:"2473"},
-  {call:"WA2OQJ", name:"JAMES", qth:"NY", rst:"599", fp:"2524"},
-  {call:"AI4SV", name:"JACK", qth:"VA", rst:"599", fp:"2571"},
-  {call:"W6ZKH", name:"JOHN", qth:"CA", rst:"599", fp:"2614"},
-  {call:"NN9S", name:"BEN", qth:"IL", rst:"599", fp:"2663"},
-  {call:"KA0CSW", name:"JIM", qth:"MN", rst:"599", fp:"2715"},
-  {call:"KG6IIP", name:"RANDEL", qth:"OR", rst:"599", fp:"2759"},
-  {call:"KB0MAI", name:"GEORGE", qth:"MO", rst:"599", fp:"2803"},
-  {call:"W4DAX", name:"TOM", qth:"SC", rst:"599", fp:"2853"},
-  {call:"K9KFR", name:"BOB", qth:"IN", rst:"599", fp:"2903"},
-  {call:"KD8QOW", name:"BRUCE", qth:"OH", rst:"599", fp:"2949"},
-  {call:"AB4KJ", name:"MIKE", qth:"IL", rst:"599", fp:"3004"},
-  {call:"KD8IXP", name:"FRED", qth:"MI", rst:"599", fp:"3054"},
-  {call:"WF0GMN", name:"GARY", qth:"MO", rst:"599", fp:"3103"},
-  {call:"AA5CO", name:"BRUCE", qth:"OK", rst:"599", fp:"3150"},
-  {call:"W2DSX", name:"JAMES", qth:"NY", rst:"599", fp:"3200"},
-  {call:"KF7WNS", name:"GARY", qth:"OR", rst:"599", fp:"3242"},
-  {call:"KD2ABK", name:"HOWARD", qth:"NY", rst:"599", fp:"3297"},
-  {call:"NB7B", name:"GARY", qth:"UT", rst:"599", fp:"3351"},
-  {call:"N7IGK", name:"DONALD", qth:"WA", rst:"599", fp:"3401"},
-  {call:"N6OZI", name:"ORVAL", qth:"CA", rst:"599", fp:"3446"},
-  {call:"N0FN", name:"NEIL", qth:"IA", rst:"599", fp:"3499"},
-  {call:"N4DLT", name:"DAVID", qth:"NC", rst:"599", fp:"3545"},
-  {call:"KF5TWJ", name:"JEFF", qth:"AR", rst:"599", fp:"3593"},
-  {call:"K8TJ", name:"TIM", qth:"MI", rst:"599", fp:"3638"},
-  {call:"W3ATB", name:"TIM", qth:"NH", rst:"599", fp:"3682"},
-  {call:"N4ERO", name:"CARL", qth:"VA", rst:"599", fp:"3725"},
-  {call:"KF6FVD", name:"JOSEPH", qth:"CA", rst:"599", fp:"3771"},
-  {call:"WA4RG", name:"RICK", qth:"GA", rst:"599", fp:"3815"},
-  {call:"KN4BDR", name:"OZ", qth:"GA", rst:"599", fp:"3863"},
-  {call:"N4MJG", name:"JACKIE", qth:"TN", rst:"599", fp:"3905"},
-  {call:"KF4WCE", name:"DAVID", qth:"AL", rst:"599", fp:"3950"},
-  {call:"KN4GEO", name:"TERRY", qth:"TN", rst:"599", fp:"3994"},
-  {call:"W1WSO", name:"TOM", qth:"WY", rst:"599", fp:"4037"},
-  {call:"NK3D", name:"JONATHAN", qth:"MD", rst:"599", fp:"4083"},
-  {call:"WA4AAK", name:"EVAN", qth:"AL", rst:"599", fp:"4134"},
-  {call:"KE7ADD", name:"CHIP", qth:"OR", rst:"599", fp:"4178"},
-  {call:"WB4HXF", name:"DICK", qth:"GA", rst:"599", fp:"4224"},
-  {call:"K3BOC", name:"MIKE", qth:"PA", rst:"599", fp:"4270"},
-  {call:"W2CTX", name:"RON", qth:"MA", rst:"599", fp:"4318"},
-  {call:"WA3TLT", name:"LARRY", qth:"PA", rst:"599", fp:"4365"},
-  {call:"KN4UNO", name:"CHRIS", qth:"VA", rst:"599", fp:"4409"},
-  {call:"K4EQ", name:"DALE", qth:"MO", rst:"599", fp:"4455"},
-  {call:"N9YPN", name:"TONY", qth:"IL", rst:"599", fp:"4499"},
-  {call:"N4FH", name:"MARK", qth:"AL", rst:"599", fp:"4542"},
-  {call:"AA0B", name:"ROY", qth:"MO", rst:"599", fp:"4585"},
-  {call:"KC1OYN", name:"RICK", qth:"CT", rst:"599", fp:"4630"},
-  {call:"KC9REN", name:"DEAN", qth:"WI", rst:"599", fp:"4673"},
-  {call:"KG5KCW", name:"STEVEN", qth:"OK", rst:"599", fp:"4718"},
-  {call:"KK4LBJ", name:"WAYNE", qth:"GA", rst:"599", fp:"4762"},
-  {call:"KJ5WU", name:"KURT", qth:"MN", rst:"599", fp:"4811"},
-  {call:"N5IM", name:"BILL", qth:"TX", rst:"599", fp:"4853"},
-  {call:"WS4JM", name:"JAY", qth:"TN", rst:"599", fp:"4895"},
-  {call:"WQ8P", name:"NATHANIEL", qth:"FL", rst:"599", fp:"4947"},
-  {call:"N1DUC", name:"JUNIE", qth:"MS", rst:"599", fp:"4998"},
-  {call:"W2JPM", name:"JOHN", qth:"NY", rst:"599", fp:"5047"},
-  {call:"WA9MTY", name:"KEVIN", qth:"IN", rst:"599", fp:"5095"},
-  {call:"K3CBK", name:"CHRIS", qth:"MS", rst:"599", fp:"5145"},
-  {call:"K3TEA", name:"TESS", qth:"NM", rst:"599", fp:"5173"},
-  {call:"K6AAO", name:"TIMM", qth:"CA", rst:"599", fp:"5189"},
-  {call:"KF8FCC", name:"ERIC", qth:"MI", rst:"599", fp:"5200"}
-];
+/* Full Flying Pigs membership roster (clean CSV: callsign, first name,
+   state, FP number stored negative; SK calls carry /SK). Compact
+   space-separated quads: CALL NAME ST -FP. AC9HP is in here once,
+   random like everyone else (2026-12-13) - no guaranteed slot. */
+var ROSTER = (
+  "W8DIZ/SK DIZ FL -1 WB6JBM/SK RICK OH -2 W8DRK DAVID OH -3 AA9YH MATTHEW OH -4 N5XM RICHARD AR -5 N8IE DAN OH " +
+  "-6 K8RRG DAVE OH -7 N8MX ANDY OH -8 AD6DI CASEY CA -9 WB8MVR TOM OH -10 W0IIT BART OK -11 W8WGR GARY FL -12 " +
+  "NM6IF MARV CA -13 KA4FMD DENNY KY -14 KM8AM KEN OH -15 WB9LPU RICH IN -16 AC5OC DALE AR -17 N5TKO JIM AR -18 " +
+  "W4WKU DAVID KY -20 W4QO/SK JIM GA -21 K8ZFJ RANDY RI -22 KI6DS DOUG CA -23 KL7H BRUCE AK -24 K4NK LES SC -25 " +
+  "N2VPK MARK NY -26 WB4OFT JOHN NC -27 K5YU HARVEY TX -28 N0YT MIKE CO -29 KM4DT ALAN GA -30 KF9SU MARSHALL WI " +
+  "-31 W0CH/SK DAVID MO -32 KF8RM RICK OH -33 AL7FS JIM AK -34 NA6E/SK MARY CA -35 W7ZOI WES OR -36 KK7GG MIKE OR " +
+  "-37 WA6HHQ ERIC CA -38 WB2VUO KIETH NY -39 KC8MWC GLEN OH -40 K8CZ TOM OH -41 K4VIB BILL AL -42 NV4T BILL FL " +
+  "-43 WB8YYY CURT MD -44 AD8K VIC OH -45 WT6P MARK AZ -46 WB5RUE KEVIN TX -47 KE6TI HAROLD IN -48 K0EVZ DOC NM " +
+  "-49 W8ERV/SK ERV MI -50 AF4PS MAC FL -51 KG4FBQ JOE GA -53 K8FP DARYL OH -54 K4YBB JIM FL -55 K0BZV CARL FL " +
+  "-56 KB9BVN BRIAN IN -57 W8GPF JACK OH -58 WA8KNE JOHN FL -60 WB8ABE/SK PHIL OH -61 N8VAR RON OH -64 KG4HMN " +
+  "CHRIS KY -65 N2PTW JOYCE SC -66 WA3HWY THOMAS PA -67 WB8ICN MIKE MI -68 K8KLP MATTHEW OH -69 KO0KY JOHN KY -70 " +
+  "AC7CF ANDREW UT -71 KM7KEN KENN UT -73 KF6RMK BILL CA -74 KB8UUW MIKE OH -75 K3KQ STEVE VA -77 K8YS/SK BOB OH " +
+  "-78 W1QF TERRY NY -79 KB9VZS KENT IN -80 WB8UOJ BOB OH -82 KB5NAB NICK TX -83 K2JQ RICH NY -84 KE4RVT DWAYNE " +
+  "GA -85 N7YA ADAM NV -86 K4REI CARLOS MD -87 KG4FXG BILL GA -88 AC0LL BRUCE MN -89 KF2P NICK NY -90 AD6JY DAN " +
+  "CA -93 KG8FE ERIC OH -94 K4NAM TOM PA -95 K7FD JOHN OR -96 N7SG ANNETTE OR -97 KC4URI STEVE VA -98 WJ3E EMIL " +
+  "DE -99 KD7JVA JOHN UT -100 K5CEM CLINT TX -102 N0SA LARRY MO -103 WB5TKA DAN TX -104 KB7MPG RICK MT -105 K6YOQ " +
+  "MIKE WA -106 KD7DYW WENDY MT -107 K0ESE JIM MO -108 KA8IFI RALPH OH -110 W5XE RAY TX -111 AD6CW JIM CA -112 " +
+  "AA8VS/SK CHUCK MI -113 K5AAR DON OK -114 AJ4AY JAY AL -115 AA1MY SEAB NY -116 N0RC ROD CO -117 KD7JKI JASON OR " +
+  "-118 KD4ORO JOHN AL -119 W8VOM CHUCK MI -120 NN1F ARON NH -122 N8TW TED OH -123 K4FB PAUL FL -124 W2XN FRED FL " +
+  "-126 KH6B/SK DEAN HI -127 W5TB/SK DOC TX -128 NW7DX BEN WA -129 W4IDW DOUG VA -130 WA6PBY DAN CA -131 KD5DET " +
+  "DAN NM -132 AE6FZ WAYNE CA -133 W3BBO BOB PA -134 KA1ZVU JOHN ME -135 W2IV JOHN NY -136 AE4NY RUSS GA -137 " +
+  "WB8DD DENNIS OH -138 AB5PC DAVE CA -139 WA7URV PHIL OR -140 KK5F MIKE AL -141 KC0BDW HAL NE -142 K5IUO BUD AZ " +
+  "-143 KU7Y RON ID -144 KB9NDF RICK IN -145 KA1DBE JEFF ME -146 KF4WK LEWIS TN -147 N3WT JOHN MD -149 NV4V/SK " +
+  "PETE KY -150 WG0AT STEVE CO -151 W4DST RICK NC -152 K5LN BILL TX -153 WB7NXC BRIAN WA -154 N9KH/SK KEITH IN " +
+  "-155 N9TA FRED IN -156 W4CDF CHARLES FL -157 W8BHK HARCOURT MI -158 N4NMR MICHAEL VA -159 N2SMH DAVID NJ -160 " +
+  "KC5DSP JAMES TX -161 K7RRW ROBERT CA -162 N8GSJ GARY MT -163 KG9HV JOHN IN -164 WI8W THOM MI -165 KB9SJA MARK " +
+  "IL -166 KI8W WARA MI -167 K7SZ/SK RICH PA -169 KB3DVJ GWEN PA -170 KR0I MAC MO -171 N2CQ KEN NJ -173 W4FOA " +
+  "TONY GA -174 N1YUK PERLEY ME -175 K9NX JONESY IN -176 K8QX MIKE OH -177 K7PX STEVE MT -178 WD8AAU DAN OH -179 " +
+  "AK7D FRED OR -180 AE4HW ED AL -181 NW7US TOMAS WA -182 K8PZ STEVE MI -183 N4XCE DAVID AL -184 AB8MR ROB OH " +
+  "-186 WV9N RANDY OH -187 K1OJ OJ TX -188 W9UX TERRY WI -189 KE1LA/SK JOEL ME -190 K4BYF JACK FL -191 KD4YLG " +
+  "CHARLES FL -192 K7IN PAUL NV -193 K7HJ BILL NV -194 WA2MSD FRANK NY -195 N1QO JOHN VT -196 KC8PSA KEITH OH " +
+  "-197 WB8QXL TERRY OH -198 KC8KZH PARTICK OH -199 N4VM BRYN TN -200 W1REX REX ME -201 KC1DI DAVE ME -202 N7MTL " +
+  "PEGGY NV -203 K7GT ALLEN CA -204 N2ICZ LARRY NY -205 N0HJ JOHN CO -206 WW9JD RICK IN -207 W8ZFR KC OH -208 " +
+  "W8FIK TOM MI -209 K8GZ KAYE OH -210 W9FIF/SK BOB IL -211 N7CVB CARL OR -212 KD6RZB BARRY CA -213 KD5KXF MIKE " +
+  "TX -214 N0PV RICH SD -215 WK4RC BOB WI -216 K9DI WAYNE IL -217 W0PWE JERRY IA -218 WB3GCK CRAIG PA -219 K3ESP " +
+  "TOM DE -220 W8TIF KARL TX -221 AL7JK JOHN AK -222 NA1XX MIKE MA -223 KU4YP MICHAEL FL -225 AG4PJ DAVE NC -226 " +
+  "N5JKY MIKE OK -227 N3AAZ JOHN MD -228 N8RKD KENT MI -229 KR5C GEORGE TX -230 K7QF BRIAN WA -231 W7FGD DAVID WA " +
+  "-232 WA5BDU NICK AR -233 WB2WPL EMIL NY -234 W4STX BILL FL -235 N7RVD BRIAN WA -236 W3CDE JERRY GA -237 KC2HTP " +
+  "JOHN NY -238 KQ0I MARK IA -239 NO4D KEN SC -240 WK6I JEFF CA -241 KB1GPJ BILL MA -242 WB9NLZ/SK TIM IN -243 " +
+  "W9WIS MIKE WI -244 KC2H ALEX NY -245 KK5NA JOE TX -246 K1KID CARL MA -247 K4KSR BILL VA -249 KL7OR DEAN OR " +
+  "-250 K2LAZ LAZARO NY -251 KB2NTO ED NY -252 WB5KHC TOM TX -253 K8ZT ANTHONY OH -254 K5ZU JOHN AR -255 W5VAF " +
+  "DENNIS AR -258 W7WIK MARCO UT -259 N8PEE FRANCIS OH -260 K0NEB JOE NE -261 WD8QWR PHIL OH -262 WW4B GLENN FL " +
+  "-263 NU3N CHARLIE MD -264 KE4ISW MIKE VA -265 N5WU SAM TX -266 W2IX/SK FRANK NY -267 W9QS MIKE IL -268 KC8IYS " +
+  "BRUCESK OH -269 AC8W STAN MI -270 KA8AMX TRISH MI -271 WD9F WOODY IL -272 KG4ACF DAVID FL -273 K3PG PAUL MD " +
+  "-274 N8GKQ DAVID OH -275 N9YAI RANDY IN -277 K0AWB DARREL NE -278 N5HF HENRY FL -279 KC8IXC DOUG OH -280 " +
+  "K8DD/SK HANK MI -281 KB8TXZ JIM MI -282 KB8VMZ KATHY MI -283 W3OJ JOHN MD -284 N8CQA/SK BUCK MI -285 K8AAX " +
+  "PAUL MI -286 KC8IDF MARK MI -287 K8NWD TIM MI -288 KC8MKZ DAN OH -289 K0CO JACK CO -291 N9GW GEORGE MI -292 " +
+  "W3IRZ/SK MIKE GA -293 N5TW TOM TX -294 W4DU/SK KEN GA -295 W3JJH JOHN MD -296 KU4FL TRACY AL -297 KO4WX MIKE " +
+  "GA -298 KD4PI KEITH NC -299 KA8ODP LINDA OH -300 KD2JQ PAT NY -302 KB2KIV CHERYL NY -303 K4BYR WILLIAM GA -304 " +
+  "KD3EM DAVID PA -305 NG4W BILL NC -307 N4DL GARY FL -308 AB5NI RANDY LA -309 K9UT JERRY IN -310 K8KVS MICHAEL " +
+  "MI -311 W2AG MIKE NY -312 N1KB JOHN CT -313 N3IPN STEVE MD -314 K4IWL LEN FL -315 W4MMR MARK SC -316 KC8RSO " +
+  "STEVE OH -317 W2EMT JIM ME -318 KB8DIE JAY OH -319 N2RHC JUDITH NY -320 W4JBM JIM GA -321 WB4YEX DARYL VA -322 " +
+  "AA5JJ WAYNE OK -323 K2QAI JOHN CT -324 K5HOY/SK JO NM -325 K3NG GOODY PA -326 W9SLP STEVE IN -327 KB5ELV BUDDY " +
+  "TX -329 W0JRM ROB IA -330 NM4T/SK CRAIG AL -331 KC8LWV BROCK OH -332 KE4MAI FERNIE KY -335 N5WBI STEVE TX -336 " +
+  "WA5PB BILL TX -337 K8CTT RICK OH -338 W9CTB JERRY IN -339 KS4OT JIMMY GA -340 KA8OKH RICH KY -341 NQ0RP WAYNE " +
+  "KS -342 W9FCC DAN MN -343 N2JNZ GEORGE NY -344 KG4CMB LARRY TN -345 WB0WAO DENNIS MI -347 KG4SJV THOMAS GA " +
+  "-348 WD4MSM BARRY IN -349 KA0YNW JACK MO -350 W5PSC PATRICK MS -351 W5IHS DICK TX -352 AF2DX BOB NJ -353 K4CKW " +
+  "SONNY NC -354 KC8PXF JOHN OH -355 KA8MAV BRICE IN -356 NA1Q MATTHEW MA -357 K6JHR CAP CA -358 N0MF MIKE IA " +
+  "-359 W9FNB GARY IN -360 WA9TPZ LOU IN -361 AC4BT JERRY VA -362 KB0ZKE DAVID MO -363 KB9RVB CARL IN -365 AF8X " +
+  "DICK MI -366 AB7VF JIM WA -367 N1TP TOM FL -368 K0CNT GEORGE CO -369 K8DK DOUG MI -370 K9QI GREG IL -372 N7TX " +
+  "STEVE TX -373 KH6RD ROB AL -374 KE4BF JIM AL -375 WB5TLA SCOTTY LA -376 K7FHP ALBERT FL -377 K4AQ MATT AL -378 " +
+  "K4HJH HARRY GA -379 KM4YY LEE WV -380 AD4IH JOE FL -381 W9HL RANDY IL -382 KG4LDY JIM VA -384 N4RT RON FL -386 " +
+  "W3ZVT JIM PA -387 K6ESE TREV CA -388 K9DC DAVE IN -389 K4TJD TOM GA -390 KG4CXY BILL NC -391 N2XE JOHN NY -392 " +
+  "K1EPJ DAVE NH -393 W8IQB LOWELL MI -394 KC9LC RANDY VA -395 NF0Z LARRY MI -396 N8HDJ MIKE MI -397 K7CCC DAVE " +
+  "OR -398 W1RFI ED CT -400 NN5E VERN TX -401 N7DMA KARL AZ -402 W5YR/SK GEORGE TX -404 K4GZZ KARL GA -405 AB2KT " +
+  "FRANK NY -406 WB3HFU GIL PA -407 K8MIA JIM WV -408 KB6OJS STEVE CA -409 W6MRK MARK CA -410 K6JPK JOANNE CA " +
+  "-411 NF0J DAVE MN -414 N4UY JAKE VA -415 KE5MY MARK TX -416 WA9TZE JIM WI -417 N8RQJ HAROLD OH -418 N7MFB BILL " +
+  "WA -419 AG4NT STEPHEN SC -420 W9IUF JAY IN -421 K9CAB CHUCK IL -422 KD1R RALPH VT -423 N9ENM BETSY IL -424 " +
+  "WB7AEI PHIL WA -425 W8OB KEN MI -426 W7DRA MIKE WA -427 NG8S MARIE OH -428 N8TI JOE MI -429 KF4TQJ WOODY AL " +
+  "-430 N7SCQ ABE CA -431 N5VT FRANK LA -432 WD4OAY CHRIS FL -433 KG4RGE MATTHEW FL -434 N9JYO JOHN IN -435 WE9K " +
+  "GLENN WI -436 KD8BJ MARTY OH -437 KC0EH CHARLES OK -440 KR2F VINNY NY -441 K4IA CRAIG VA -442 N8XE JASON OH " +
+  "-443 W5TEH VERNON RI -444 N8OMW ROB OH -445 WE4ASU MARK MN -446 K5WMG MIKE TX -447 N0UR JIM MN -448 KG4FSN " +
+  "JUAN FL -449 N2NZ JOHN NJ -450 K6PM JOHN CA -452 N4DJS DAVE GA -453 AB9BZ DAVID IL -454 N8IK IAN VA -455 AL7LV " +
+  "FRANK AK -457 W9JOP ROBERT VA -459 KG4MVM ROBERT KY -460 AC7UT PAUL WA -461 WB8NUT DUFFY OH -464 KB9VHL TOM IL " +
+  "-465 W8RIK JOE OH -466 KV7G BUD AZ -467 W2EB BILL NY -468 K2UD HOWARD NY -469 W8KOX TOM MI -470 NJ8B NANCY MI " +
+  "-471 N0DSP TOM CO -472 KG4PRK PETER IA -473 WB0BS BOB ME -475 K3ESE LLOYD MD -476 AB0IQ GARY WI -480 WA5PQL " +
+  "PHIL TX -481 WB0E KENNY CO -483 KB3CVO TOM PA -484 N3EJS CHARLES DE -486 KI8KD DAVID OH -487 N9IV RUSS IN -488 " +
+  "WV0Q JACQUES KS -489 K6BBQ REM CA -490 N8BWB LAWRENCE MI -491 WB8LCD THOMAS OH -492 KC4ATU BILL VA -493 K4LJA " +
+  "RANDY LA -494 K6RXL KEVIN AZ -495 WB6NST BRUCE MI -496 KB3FN LYNN PA -497 K7JUB AL AZ -498 W6EU JIM CA -499 " +
+  "KD5AMB MARK OK -500 W2BJ BARRY GA -501 WA8VDC TOM MI -502 KK6M DAVID CA -503 N2PIG ALEX NY -504 K4ADI FRANK SC " +
+  "-507 K0UU JEFF MN -510 KI8JM BOB OH -513 N9AEE JACK IN -514 W8WFD TOM OH -515 KC8UR TONY OH -516 K4KO GREG TN " +
+  "-517 WB5EKU DONALD CA -518 NE4E BRUCE NC -519 KA4ONX LARRY TN -521 KV9R ALEXANDRA CA -522 W7ILW HOWARD AZ -523 " +
+  "AE6HO JOHN CA -525 KD7TAK PETER OR -526 W2TLB JAMES KY -527 K4AAR PHILIP CA -528 N8CZZ BRUCE OH -529 AC5JH TOM " +
+  "OK -530 K7AZZ MIKE AZ -531 KC8USU JON MI -532 WA1FXT ROBERT OH -533 KC8BOM JUDITH OH -534 NW0Y GORDY NE -535 " +
+  "AE4DT JIMMY GA -536 N9PUZ TIM IL -537 KF9XX GUY WI -538 K5AIC HERB MS -539 K6MMC MICHAEL CA -540 K8CV WALT MI " +
+  "-541 N7YY BERNIE MT -542 W7KXB BILL AZ -543 KI5II JIM CO -544 KC8SEC CHUCK WV -545 N0JRN JERRY MO -546 KC4QNW " +
+  "DENNIE AL -547 KQ9L RICH IL -548 WB3FOJ HOWARD PA -549 N5NN MICHAEL TX -550 KD5MDO DEANNE LA -551 N1KC BRIAN " +
+  "VA -552 KE9GG DONALD WI -553 WD5AGO TOMMY OK -554 KC5GXL DAN TX -555 KD5OM JERRY TX -556 K1JAW JIM MA -557 " +
+  "WB1EVP DAVID MA -559 NN5L MAX TX -561 W9MIU JOHN TN -562 KC8MEW BRUCE OH -563 KA4TWK BILL SC -564 N2ZHS HARRY " +
+  "NY -565 WN5T MICHAEL AR -566 N9OGC MICHAEL IL -568 KB8ZPZ JOHN WV -569 W4WYD BARRY TN -570 W2VD MIKE NY -571 " +
+  "AE4FA BOB SC -572 K4IJ MIKE VA -574 N5ZE LEW TX -575 KB8QPT SERGIO OH -576 AE7RW RICHARD WA -577 WS4P AL SC " +
+  "-578 W0AAA ZED MN -579 KE4EWS JOHN KY -580 WA2AFD HOWARD NY -581 WA8THK PERRY MI -582 WO8J JOE MI -583 KG4VDN " +
+  "NOAH NC -584 NR5A JERRY SD -585 WW0WB BILL CO -586 WA8X BUTCH FL -587 WA4OAB BOB FL -588 KB6MTH RAJA NC -589 " +
+  "W0TUP NELS ND -590 KW4JS JOHN TN -592 KG4RAA JOE GA -593 WB3FUP MIKE DE -594 KA8ROL BILL WA -595 W2GUM TONY NY " +
+  "-596 W9JUV JOE IL -597 W0JCP JAY WV -598 W4DUK DAVE VA -599 K8IKE JIM OH -600 W5USJ/SK CHUCK TX -601 K2PQ " +
+  "FRANK NY -602 KD7UQX KEITH AZ -603 N8WE/SK GLEN OH -604 K0NEO RON MO -605 KC8WTM PAUL OH -606 AC7KF JIM WY " +
+  "-607 AA7XA FRANK OR -608 KD7VUJ KIM AZ -609 KF4YYD TOM VA -610 KB9ZPN ROY IL -611 W2LJ LARRY NJ -612 W5JSA " +
+  "JOHN TX -613 W4YJR RICHARD VA -615 W0EB JIM KS -616 KB8VMO JAY WI -617 AA2AF JOHN NJ -618 W6UR/SK LOU CA -619 " +
+  "K6XR REGGIE CA -620 N3AO CARTER PA -621 N2FQ FERNANDO CA -622 N0WX MIKE MN -623 WA8BXN MIKE OH -624 WD3K BILL " +
+  "PA -625 W5KDJ WAYNE TX -626 K4BX BILL TN -627 KX4TT LEE FL -628 W1MT MICHAEL VA -629 W4TGB MARK TN -630 W4GNS " +
+  "GARY VA -631 ND8I BRUCE OH -632 K4AVX JOHN KY -634 N5EBD KEN TX -635 KG0TW DOUG MO -636 K8WMW/SK BOB MI -637 " +
+  "K9ESE JEFF IN -638 K7EK GARY WA -639 W8KEB KEN OH -640 KC0NRK BOB MO -641 KC8RWL JEFF MI -642 W1PID JIM NH " +
+  "-643 W3TW TOM NY -644 W6ZIP JOHN CA -645 KC2CK DON NY -646 K2MRK MARK NY -647 N0DT DAN MO -648 WO7T MARK AZ " +
+  "-649 AA8IB ROB OH -650 KA8TQR/SK DENNIS OH -651 N8WS BILL OH -652 AB1AV BILL NH -653 K5CDL CHUCK TX -654 W1EOF " +
+  "MARK RI -655 K1TES CY ME -657 K7TP GROVER CA -658 KI8DU ROGER WV -661 KC8YFF NEIL MI -662 KB9ZUV GARY IN -663 " +
+  "W0ANM CHRIS MN -664 N0NBD PAUL KS -665 K4ZDH RILEY PA -666 N9SXJ DICK GA -667 N7JST JUSTIN OR -668 NT7V " +
+  "CLARENCE NM -669 WA9PDS DAVID IL -670 W4HFU FRANK AL -672 AA4XX PAUL NC -673 KG4QQH CHUCK FL -674 WD4BRP BILL " +
+  "NC -675 WA0RJY JACK WA -676 N0EA WAYNE MO -677 W4RAW SCOTT FL -678 N4VBV MIKE SC -679 KB8JRB CHARLES OH -680 " +
+  "KC0QXU RONALD SD -682 KG4UJI ALESHA TN -683 ND4U DENNIS TN -684 AK7Y GREG AZ -685 WA8OQZ ANUEL WV -686 KT8K " +
+  "TIM MI -687 K9DZT ROLF WI -689 W7IDG DAN WA -690 KD4PBJ CHRIS NC -691 WB4GLJ JOHN GA -692 KD5ZKU RON TX -693 " +
+  "K5MVR RON TX -694 K1EV BILL CT -695 K3OQ JEFF MD -696 KM5CW JOE TX -697 N9KOQ KEN IL -698 KB8PAP CHAD OH -699 " +
+  "WA7CS CARL WA -700 K8WBL TIMOTHY OH -701 K8KFJ GARIE WV -702 W0PT BILL KS -703 N9PF PAUL IN -704 WB1HGA RON MA " +
+  "-705 W0CGJ JERRY MO -706 WD6FDD RICH CA -707 N0JRM/SK SUZY MO -708 KD5UDB CHRIS LA -710 NO6E ANDREW CA -711 " +
+  "WA4CIT RANDY NC -712 KL7V SAM OK -713 AB8DF ED MI -714 N0QLT RUSSELL MO -715 W8ZLC WALT OH -717 WA8HSB JOHN AL " +
+  "-718 WB0MBI JERRY IA -719 AD0BC/SK JERRY MO -720 KN8L JOHN MI -721 W5TVW SANDY LA -722 WA0ITP TERRY IA -723 " +
+  "AB4PP JOHNPAUL NC -724 W5YM UNIV AR -725 KB2FEL BOB WV -726 N7IHQ JIM OR -727 KI4CBF CHRIS VA -728 N3JV JIM FL " +
+  "-729 N5IB JIM LA -730 W5YW ARC LA -731 K5LSU ARC LA -732 W5KID ARC LA -733 K5PSH JERRY TX -734 W0OOW STEVE NE " +
+  "-735 KD5HVU RICK NM -736 K5JHP BILL TX -737 KM5MM BRAD OK -738 AB6UI BRIAN CA -739 N3PXF/SK ERNIE KS -741 " +
+  "K5UNY ALEX TX -742 K9TJL TJ IL -743 W5FRG BRENT AR -744 N6ZOP ROGER KS -745 W6TCP IAN CA -746 K0ZK ARNOLD ME " +
+  "-747 N8RHJ RICHARD OH -748 W2NJN JIM NY -749 WB2EWU JAY IN -750 W3HF STEVE PA -751 N0UB DAVID MO -752 N8ZP " +
+  "DANIEL MI -753 KE9XQ BILL WI -754 NU0P STEVE IA -755 WA5MOT OSCAR TX -756 WB0BIZ JOHN IA -757 N8XMS PAUL MI " +
+  "-758 K2DB PAUL NY -759 K0SU RICK CO -760 KG6RII TIMOTHY CA -762 W6CZ DON CA -763 AB9DZ PETER WI -764 KD5ONS " +
+  "KEVIN OR -765 WA8REI/SK KEN MI -766 AG0A GALEN CO -767 W3IYQ ELSMARC MD -768 K5UV MIKE OK -769 N1SU JASON MA " +
+  "-770 K4QQ JOHN TN -771 KF6PVY MIKE CA -772 K0PY MIKE KS -773 W2CSH CARL NJ -774 KB7MBI ALAN WA -775 N7GMT " +
+  "TRENT UT -776 K1LGQ DENNIS NH -777 K6RF HAL CA -778 WA7FP SWWA WA -779 AC0S COLIN CO -780 N3GJ GEORGE PA -781 " +
+  "WD8INS KENYON OH -782 N9NE TODD WI -783 KI0II RONNIE CO -784 N4SO CHARLES AL -785 W1TM TIM KS -787 K7SBK AL AZ " +
+  "-788 K8AA DAVE MI -789 N9YO TOMMY IL -790 N9BOR MIKE IL -791 W9CBT DICK IL -792 WA4IVS RICHARD FL -793 K1ESE " +
+  "JOHN ME -795 W0WDA WARREN MN -796 WJ0B JOHN KS -797 N5LXW JOE KS -798 W0JMS JUDITH KS -799 N0XM MIKE KS -800 " +
+  "NE8S DOC KS -801 W1AW MAXIM CT -802 W1HQ ARRL CT -803 AA5CK TED OK -804 KA0TIE/SK DANNY MO -805 AA7EQ BOB AZ " +
+  "-806 KD6APM BOB CA -807 WA7IVO NICK WA -808 KA0TVO ROBERT MO -809 NB7F LEE OR -810 WB9IPA/SK PAUL PA -811 " +
+  "W0NTA DICK CO -812 KU7G BOB CT -813 W9AFR ALVIN IL -814 K5MQ DAVE LA -815 W0MPR GREGG CO -816 WB9KZI PHIL WI " +
+  "-818 N4QDA MICKEY CA -819 AB5L MIKE TX -820 KT5TT JERRY OK -821 KM4BI RALPH TN -822 KI4DBK BRETT TN -823 K4UK " +
+  "STAN VA -824 K5HJ RANDY TX -825 KG4WTL DAN TN -826 KB9YIG TONY IN -827 KK7MQ JEFF ID -829 K9EW ED IL -830 " +
+  "W9UQB MIKE AZ -831 KE0WW MIKE MN -832 AF4LQ MIKE KY -833 KG4GON JIM AL -834 KR1S JIM FL -835 W5ACM/SK ANDY TX " +
+  "-836 N6CHV MIKE FL -837 KC0DD JIM IA -838 W4YN TIM NC -839 K5EST WALTER MO -840 NQ5R JOY MO -841 W1NB SCOTT MI " +
+  "-842 W6AZ RON CA -843 WA5ZNU LEIGH CA -844 KB1JOW UWE ME -845 N3BJ ALAN VA -846 K5MGJ MARK TX -847 N1XV VAUGHN " +
+  "MT -848 AC9DN ROY IN -849 KG6QHP JIM CA -850 KI3B JOE DE -851 N2GO JIM NY -852 WA5PSA BRAD OK -853 AB8SH LYLE " +
+  "OH -854 AC8UO DENNIS MI -856 N0AR SCOTT MN -857 KI4ASQ KENT TN -858 KD5ENR SCOTT TX -859 KB4LCI DAVID VA -861 " +
+  "W5EET MACK TX -862 AC7YE KEN UT -863 N8AVR BRIAN MI -864 KQ4BY LARRY GA -865 KG7JT JERRY AZ -866 KB8N JAMES OH " +
+  "-867 W7GB DON WA -868 KG6SXY TONY CA -870 KD4BTH STAN NC -871 K0BC GARY MO -872 KG4CFX CHRIS NC -873 W6KIP KIP " +
+  "CA -874 N8MFN RICK OH -875 KI4DEF KEVIN NC -877 AK9N/SK GENE AZ -878 KB4T FRANK FL -881 W2TER TOM CA -882 " +
+  "WA4MAE BRAD VA -883 K4DXU BILL TN -884 WB9HFK MARK IL -888 AD5NE BRAD LA -889 KI4DGH CHUCK TN -890 KC5LTN " +
+  "JAMES TX -892 KI4EFO ERIC NC -893 KB5LT DOUG OK -894 N9MVO ROBERT IL -895 WA2JAZ ANDREW AZ -896 KG5E DARRELL " +
+  "TX -900 WA4MQH GARY TN -901 KK5NU JOHN TX -902 AB9V MIKE IN -903 KC1FB JIM CT -904 WB4X BRENT NC -905 W3ULS " +
+  "JOHN VA -906 N9DSN GEORGE IN -907 NE4LS NELSON FL -909 NE1RD SCOTT MA -910 W2FAB FRANK NY -911 KB0TDA RON MO " +
+  "-912 WV7T MIKE CO -913 WB0DUL DICK CO -914 K0USN ROCKY CO -915 N0MUD MIKE CO -916 N0QJS JOHN CO -917 N5WLA " +
+  "FRED TX -918 K7ZD GARY AZ -919 WC4AR WILSON TN -920 KC0RVD BOB CO -921 WY3H TOM PA -922 W9AAW BRUCE IL -923 " +
+  "W5ESE SCOTT TX -924 W0VT LELAND TX -925 W3OPA CHARLIE PA -926 WB4AT ANDY NC -927 KB0LXY ERIC ND -928 KA0ENU " +
+  "JOE TN -929 N8VCL SCOTT OH -930 WA4CMI ALBERT VA -931 AD6GI CHUCK CA -932 KF4TAP BRIAN AL -933 K8WDN JOHN OH " +
+  "-934 AB8KR CHRIS MI -935 W9HZC DARWIN NE -936 KT0NY TONY MO -937 K3DCB PHART MI -940 W4ATK JIM AL -941 WA5VFA " +
+  "RON TX -942 K7PD DEL CA -943 AA4NO BILL NC -944 NV9Z CHRIS IN -945 N3XRV CHRIS PA -946 W3KQ RICK DE -947 " +
+  "KE4LBW MIKE TN -948 W0UFO/SK MERT MN -949 KO0K BEN OH -950 K4BAI JOHN GA -951 KD5WYW CHUCK TX -952 K5ICW HANK " +
+  "TX -955 N0ZB DAVID MO -956 K1QO ANN NH -957 W4JZ REED TN -958 NH7D BENJAMIN HI -959 WD4JDO KEITH KY -960 AD4IM " +
+  "JUAN FL -961 KK7VM DON ID -962 KH6ZM MAX HI -963 WN2A MIKE NJ -964 N8QY JOHN OH -965 K7TQ RANDY ID -966 N8APO " +
+  "KEITH OH -967 N2SOU DAWN NJ -968 N0TK DAN CO -969 WH7N ARTHUR HI -970 KB0CYG JOE KS -971 N0UG STEVE KS -972 " +
+  "KE6RIN MARILYNN CA -973 N1MGA MIKE VT -974 KH6BMM ROBERT HI -976 KD7T FRED WA -977 K7IBS DON WA -978 AI4FP " +
+  "RANDY AL -979 N3TLQ RON PA -980 KC9GMS DOUG IL -981 WZ8K JIM MI -983 KI7V JOHN AZ -984 K9PEP PAUL IL -985 " +
+  "K4CHT JOHN TN -986 AA8RV MIKE OH -987 K2ZU DAVE WA -988 N4SL STEVE WA -989 N1SUE DAVE MA -990 NI8W STEVE OH " +
+  "-991 KN4QB DWAYNE TN -992 KE2WB JOHN GA -993 W4NBO CHUCK TN -994 WV7G BILL AZ -995 W7RDP DOUG WA -996 K5OI TIM " +
+  "NM -997 KL1RO MIKE AK -998 K4THL TOM FL -999 WB2QDG TOM NY -1000 K9IS STEVE WI -1001 W3KC CHARLES MD -1002 " +
+  "K5GQ MARK TX -1003 K2RXQ RUGG NJ -1004 K8LA THOMAS GA -1005 KI8JQ PHIL OH -1006 W7AQK DAVE AZ -1007 K6RPN DOUG " +
+  "CA -1008 NE1OB GREG MA -1009 KA9TBU MAUREY WI -1010 KD5MYU PAUL LA -1011 W0ATT CHUCK MN -1012 WI0T ROD MO " +
+  "-1013 AB8TN DAVID OH -1014 K5BEZ BRETT TX -1015 WA6OCP NEAL CA -1016 N9SJV BOB IN -1017 KE3UY MARK DE -1018 " +
+  "W1RT JOHN VA -1019 NO8C MICHAEL OH -1020 AD0F DON MN -1021 AD7BP BOB WA -1022 W8MLL MARVIN OH -1023 WB4TGT " +
+  "BILL VA -1024 W2MY STEVE TX -1025 W8WEB BILL OH -1026 NT4XT DARIN GA -1027 K8LEN PAT IN -1028 K4VD KEVIN VA " +
+  "-1029 W0LGU TOM MN -1030 N8NOE JEFFREY MI -1031 KB8YGC DENNIS OH -1032 KM8I JAMES MI -1033 KC8VJD HERMAN OH " +
+  "-1034 N0VA KENNETH CO -1035 WB5UDE JIM OK -1036 K8YZK KURT MI -1037 KR8Z JACK WV -1038 W5HNS HENRY TX -1039 " +
+  "N6LMX DOUG CA -1041 W4MQC ALAN MA -1042 KA8VIT BILL OH -1043 KE6RS RONALD CA -1044 N5ESE MONTY TX -1045 K7RMJ " +
+  "FRANK MO -1046 W5RCP RON TX -1047 AA7DX DICK NV -1048 KC0GIO CHRIS MN -1049 AL0A GREG ME -1050 N3HJQ CHUCK PA " +
+  "-1051 KD2JC JOE NJ -1052 N3ARU/SK DWIGHT KS -1053 N7BNT DOUG WA -1054 KG0WX KEN OR -1055 N0PME JOE KS -1056 " +
+  "K4AH STEVE GA -1057 KA6QLQ JIM CA -1058 W8III DAVE MI -1059 W1RRD DICK OH -1060 N7GTW VERN WA -1062 K4CHD HANK " +
+  "AL -1063 WA8MCQ MIKE MD -1064 KC9GRV HARRY IL -1065 N2UZ JERRY NJ -1067 K3NGN DAVID PA -1068 AD7CK BOYD AZ " +
+  "-1070 W8LBO TIM MI -1071 WA6LTV CHUCK GA -1072 KB0NKU MARK MN -1074 WM4U PETER TN -1075 W4JHR JOE GA -1076 " +
+  "N4TZH DON FL -1078 N9XJN JOE IL -1079 NN4EA DAN VA -1080 AE5X JOHN NY -1081 KK4OA GREGG VA -1082 NN8B DON OH " +
+  "-1083 N5ITW LARRY OK -1084 N9CLW CLIFF FL -1085 W0MNE CHARLES OH -1086 AB4QL BARRY FL -1087 AI4II DWIGHT VA " +
+  "-1088 W8XF MAC WV -1089 AE8U DAVE OH -1090 KC9ERZ GREG IN -1091 KB3HBD SANDY MD -1092 KB6WIJ JOE CA -1093 " +
+  "KC8HPO VERNON OH -1094 W1CG CHAS RI -1095 KE6US ERIC CA -1096 KC8YOL TOM OH -1097 W8FG SETH WV -1098 K6WAY " +
+  "MIKE CA -1099 N5VWN ROLAND CA -1100 K4CNW JACK SC -1101 N7KMF KELLY WA -1102 W5FBQ BOB TX -1103 KD7YTC ALAN CA " +
+  "-1104 W7SW SCOTTY AZ -1105 N8EN STEVE MI -1106 NJ2OM MIKE NJ -1107 NH7TG DAVE AZ -1108 W9NX KENT IN -1109 W9FX " +
+  "BRAD IL -1110 W7MSX MIKE ID -1111 WA2VLE BILL NV -1112 KE9YK CHRIS IN -1113 N7HV DAN AZ -1115 W3JJM JOE MD " +
+  "-1117 KB3GRD MATT MD -1118 K3NCO MARC MD -1119 K8MEG RICH MI -1120 W8MEG HELENE MI -1121 N7HWW ERIC OR -1122 " +
+  "WD8SDS JOE OH -1123 KG4WZQ RICHARD CT -1124 W9JDH JIMMY IL -1125 W8SX BOB OH -1126 WB0QQT STEVE NE -1128 K7POS " +
+  "FLOYD OR -1129 WA8YCD BOB WV -1131 N8JJO JOHN MI -1132 KR4BX NEAL VA -1133 W6DWF DENNIS CA -1134 KC0OBI " +
+  "MICHAEL MN -1136 WA9WME RANDY IN -1137 N1JLW JACK NH -1138 KC8ZCF DOUG MI -1139 KC0SOY KEVAN CO -1140 AD5VJ " +
+  "BOB TX -1141 NU9DE BOB IN -1142 K5ACO JIM AR -1143 W7RF DAN CA -1145 K0RHK JEROME IL -1146 KD8BTD DUCHESS OH " +
+  "-1148 N2UHC TOM KS -1149 WG5F ED OK -1150 W5KKM KAREN OK -1151 WL7M JOHN AK -1152 W9AZM ROBERT TN -1153 N8FOX " +
+  "WILLIAM MI -1154 WA7WW BRETT WA -1155 KB5FSG JUDE LA -1156 KD5HOP ROBERT TX -1157 KB8LFA JEREMY OH -1158 " +
+  "KA9AZD JOHN WA -1159 AC6UV GODY CA -1160 KE5FDO JAY TX -1161 AE8C CLYDE OH -1162 NG7A MICHAEL OR -1163 KA5KXW " +
+  "KEN OK -1166 K4GU MIKE AL -1167 N5RKE JERRY NM -1168 W9DHI GREGG WI -1169 KK4R ROB PA -1170 KB6NU DAN MI -1171 " +
+  "KC9DSW MARK WI -1172 KA3BHY ROD MD -1173 N0WNV EDWARD MO -1174 WB5TVK JOHN SC -1175 W8LV BILL OH -1176 KA5TIW " +
+  "JAMES TX -1177 KG6ECW MICHAEL CA -1178 N5CFM SKIP OK -1179 KD7YTE STEVEN WA -1180 KI6AIE KATHLEEN CA -1182 " +
+  "KU4GW CLIFF NC -1183 N8ZEE WILLIAM TN -1184 WI8Q TERRY OH -1185 K8WFL/SK TIM OH -1186 N3LWM BILL PA -1188 " +
+  "W7INO TIM CA -1189 AA9BM DAVID IL -1190 WB9SPT NEIL IN -1191 WA2BHS EV MS -1192 K1RMS JIM MA -1193 N4ROA DAN " +
+  "VA -1194 KC5TTY STEVE OK -1195 KT4LF DALE TN -1196 AA2JZ CARL NY -1197 W8BS JIM OH -1198 KE7BOJ NATHAN AZ " +
+  "-1199 W1OOW VINCE CT -1200 KA2KGP TOM NY -1203 N2COD MIKE NY -1204 W8TAF TOM MI -1205 K4CZ BARRY NC -1206 KM0Y " +
+  "BRIAN NE -1208 W1LCJ BILL CT -1209 N4GE JERRY TN -1211 N4KV JOHN TN -1214 WD0T TODD SD -1215 KC9GMN ROBERT IL " +
+  "-1216 KG9LZ TOM IL -1217 W6MDH MARTY CA -1218 K6RM BARRY CA -1219 K8VZD TOM TX -1220 K9VKY BRIAN PA -1221 " +
+  "KI4HIX MARK TN -1222 NG7Z PAUL WA -1223 W1OH/SK GEOFF MA -1224 N7UN GUY NJ -1225 K5WX KEITH TX -1227 K4TWJ " +
+  "DAVE AL -1228 K4WU RON AL -1231 W0RW PAUL CO -1232 WB2KUI EDDIE TX -1233 AD7GR ED OR -1234 KB8BMY MIKE OH " +
+  "-1237 N4KTQ ROY TN -1239 KN3A SCOTT PA -1240 KR4X LARRY FL -1241 WB6FZH GREG CA -1242 K5AM MARK NM -1243 K6DBG " +
+  "CHRIS CA -1244 W0AAW HAYS MO -1245 W7IB CASEY CA -1246 K1QP JERRY VT -1247 KE4I DENNIS GA -1248 N8ME MARK OH " +
+  "-1249 K4AGA DENNIS AL -1250 WB4AEG HAL GA -1251 AI4IC KAYUWE TN -1252 KI4LWY RONNIE VA -1253 KG4LDD STEVE TN " +
+  "-1254 AG4EA BILL SC -1255 N9IVI IVIN IN -1256 KC8VSZ BRAD OH -1257 K2RSS RICHIARD NY -1258 AD7MI SCOTT KS " +
+  "-1259 KC9ICT ERIC IN -1260 KC6AQN RAY CA -1261 KC2EGL MICHAEL PA -1262 KC2IYK LEE NY -1264 AI0W STEVE CO -1265 " +
+  "AD5NW DAN LA -1266 K8PG PAUL MI -1267 N5EAR MIKE AL -1268 K4MW PETE VA -1269 KB9JJA DALE IL -1270 KL7CWN " +
+  "LEONARD TX -1271 W2NR RANDY NJ -1272 W9AL TONY IN -1273 WB2YAF LEE NY -1274 NS2X GREG TN -1275 W6KOW DAVE OR " +
+  "-1276 WB8AIZ KEVIN MI -1277 AF4LD GARY FL -1278 K2MMM MIKE NJ -1280 AB4VF CHARLES FL -1281 K8ELR JIM MI -1282 " +
+  "KA9DFI MIKE IL -1283 W8RTJ JIM OH -1285 W2RAR RAY KY -1286 KB4AAC CW FL -1287 W1XH AL MA -1288 WB8AZP JIM MI " +
+  "-1289 KB4CMF CHRIS NY -1290 N9ESH JIM IL -1291 NV0U/SK RANDY MO -1292 W3PDW BRIAN PA -1293 NU7T/SK STEVE NV " +
+  "-1294 WE2KEY JAY TX -1295 KB3NAX JEFF MD -1296 N5PU LEON MS -1297 K5OVW MAX TX -1299 W5WRL BILL TX -1300 K0DBK " +
+  "BRAD MN -1301 AA5CH BRAD AR -1302 W4SKW RUSS GA -1303 W0KCF KEVIN CO -1304 N4FI DAN VA -1305 K4LCH LLOYD TN " +
+  "-1306 NU4I KEN VA -1307 KA2RWL BOB NY -1308 AD5VC DANA LA -1309 N9SF BOB IN -1310 K1EEB JOE NH -1311 WN3DUG " +
+  "CARL PA -1312 K5PA GENE TX -1313 N0YJ BERT KS -1315 AC0BQ JOHNNY KS -1316 KC2MJT NATHAN NY -1317 K4LKP JOHN VA " +
+  "-1318 NZ3O BYRON PA -1321 K6GGO BOB CA -1322 WU7F MARK UT -1323 WA5RML ANDY TX -1324 WA1GCT ROGER RI -1325 " +
+  "W8EH ERNIE OH -1326 WA7OSQ ART WA -1327 KI4EBD BILL FL -1328 W9NJY ANDY WI -1329 KC8WZB ERIC WV -1330 NQ1B " +
+  "CATHY VT -1331 WZ9U TOM IL -1332 W5TA DICK TX -1333 W9EMT JIM IN -1334 KB9AZA JIM IL -1335 K4OP JOHN KY -1336 " +
+  "N7CII BOB WY -1337 W6LQR JERRY CA -1338 W3RFC JOEL MD -1339 N8CX ALAN OH -1340 KG4VHV JOHN OH -1341 W0SCI WSCI " +
+  "IA -1342 AB0SR JESSE IA -1344 W5ETM ED TX -1345 W6JDG DAVE CA -1347 KB1IVY NEAL MA -1348 K4ZLE JAY OH -1349 " +
+  "NS5Z JOHN LA -1350 W8BH BRUCE OH -1351 N2JJF DENIS NJ -1352 K8IDN STEVE OH -1353 KB7QLH RICHARD AZ -1354 W7SPK " +
+  "SEAN OR -1355 N8YI TIM OH -1356 AB9CA DAVE AL -1357 K1DWZ KENNETH NH -1359 N7UR JOHN NV -1360 W0PQ DAVID NE " +
+  "-1361 W2FR RAUL FL -1363 W8LPR MIKE OH -1364 KC8MIC JOHN IA -1365 KG4VQI KENNETH FL -1366 WB4NMR DAN TN -1367 " +
+  "NU8LL MIKE WV -1368 KA5ALO RICK OK -1369 AA8K MIKE MI -1370 KC7DVF ADAM AZ -1371 N7JS JIM UT -1372 KA5OAI SAM " +
+  "TX -1373 W1VB VERN MA -1374 WB9TPA BRIAN WI -1375 WB0QFU BRUCE KS -1376 AI4FR JOHN FL -1377 AK3J STEWART PA " +
+  "-1378 WD9HBC JIM MA -1379 KB7FXJ PETE AK -1380 KB7FXK JOYCE AK -1381 N1VWD BRAD VT -1383 N7WFH BILL AZ -1384 " +
+  "KI4NZU KRISTEN NC -1385 KE0N ELIOT MN -1387 KC9FAV BRIAN IL -1388 N4UN DICK AL -1391 WA5HDL STEVE TX -1394 " +
+  "WB7OND DICK NC -1395 K8IJ CHARLIE KY -1396 WN5Y DAVID TX -1397 N5KIP DICK LA -1399 AK5K BILL TX -1400 NS5U " +
+  "JAMES MA -1401 K1CGI VIC FL -1402 N9KY CHUCK KY -1403 KC8ZMD SANDY OH -1404 KD8GZ TIM OH -1405 AE6NF SCOTT CA " +
+  "-1406 K2ZC DAVID NJ -1407 KC2LYQ MICHAEL NY -1408 NZ0Z RYAN IN -1409 W5OV ROBERT TX -1410 NU8S DENNIS OH -1412 " +
+  "N4OF DAVE VA -1413 K5SHT RICHARD TX -1414 NA0L RICHARD CO -1415 KI4JKU CLYDE GA -1416 N7XJ ROBERT UT -1418 " +
+  "WB8LZG GREGG MI -1419 AE7XQ CHRISTOPHER WA -1421 W8AKS MARTY MI -1422 W7MPD CHARLIE WA -1423 N3HJV ROBERT PA " +
+  "-1425 KF4IBU MARK FL -1427 K4PBY CHUCK FL -1428 KF4YJQ WALT TN -1429 AB3HN BRIAN PA -1430 AD5QB KEN TX -1431 " +
+  "WF7M MARK WA -1432 W1SRB BOB MA -1434 KC9EHQ DAVID TX -1435 AD5VK EDGAR TX -1436 K3UK ANDY NY -1437 W8HC HAL " +
+  "WV -1438 W3TUA KOREY PA -1439 WB7AVF ROB NY -1440 N8HSO DAVE OH -1441 WU7R CI MT -1442 KE3V KEVIN PA -1443 " +
+  "WA3OFF DAVE MD -1444 N1LT DICK NH -1445 N7NET SCOTT TX -1446 NM0S DAVID IA -1447 KC0GNZ ANTHONY IA -1448 AE6IS " +
+  "ROYAL CA -1449 AD5YR ALLEN TX -1451 WB4NNY JOHN NC -1452 WA1ESO JOHN RI -1453 AA4F LELAND AL -1454 WA6OML TOM " +
+  "NM -1455 K8AR BEN MI -1456 NI0I TOM SD -1457 KG4HSY DWIGHT TN -1458 WA6TFZ JIM CA -1459 KI4MUG PHIL KY -1460 " +
+  "K8QV CHRIS FL -1462 N4HAY DICK NC -1463 AA9WP DON WI -1464 WB8VGE BRYCE OH -1465 KK6CB MATT CA -1466 N9IUI " +
+  "LONNIE IN -1467 KD7JRX SAL UT -1470 W4WLC DAVE FL -1471 K8BTD GIL OH -1472 AL7D DAVID AZ -1473 WB3EBN BOB NJ " +
+  "-1474 N5DRB DENNIS AR -1476 W5DWJ DONALD TX -1477 AA7VW VERN OR -1478 WB5GWB JEFF NY -1480 WA2AAW FRANK NY " +
+  "-1482 N2UC JOHN NY -1483 W5OS JOE LA -1484 K7DD MICHAEL AZ -1485 K4TC MIKE TN -1486 AA3WS CHARLES MD -1487 " +
+  "KR2Q DOUGLAS NJ -1488 W8OAJ ALAN TX -1489 NA7C TED UT -1490 N4BP BOB FL -1491 NA5N PAUL NM -1492 WI7B KENNETH " +
+  "WA -1493 N1DBS DAVE CT -1494 W0HXO SARAH TX -1495 N1RX BRUCE NH -1496 AG1A WAYNE MA -1497 KA8FTS RODGER OH " +
+  "-1498 WA6ES RICHARD CA -1499 AC7ZN GLENN UT -1500 KB0ADD JOHN MN -1501 W8EMT MIKE OH -1502 KF2TP RICK NY -1503 " +
+  "W1IN RANDAL CT -1505 WD4LYV/SK WAYNE GA -1506 N7WM WENDELL MT -1507 KB8UUZ TOM OH -1508 N8VIZ CHARLES CO -1509 " +
+  "KX0R CAREY CO -1510 WE0A JEFF MN -1511 N5BUD BUDDY LA -1512 W4OI TONY VA -1513 WB1EDI BARRY NH -1514 K4WX " +
+  "BARRY GA -1515 K0PQ STEPHEN CO -1516 KB4IP JOHN NC -1517 KK8B DENNIS OH -1518 AA4MC MIKE VA -1519 W4LYN LYNN " +
+  "VA -1520 KC9HOZ DAVID IN -1522 NV0S GARY CO -1523 W4ADT DANIEL GA -1524 KL0SW FRANK AK -1525 W7MEW MIKE WY " +
+  "-1526 N2DNQ JAMES NY -1527 KI4KZS BRENT TN -1528 KD9XH TED FL -1529 N7AW ROBERT AZ -1530 N1AFG MARK MS -1531 " +
+  "N7WEJ STEVEN SC -1532 KD5KWS KENNY MS -1533 KA2FXR ROBERT NY -1534 WD4DDA PRESTON MS -1535 KI8AF GREG MI -1537 " +
+  "K8RA JERRY OH -1538 KC8BQS NICHOLAS OH -1540 K5AFB JAMES LA -1541 AE3J WILLIAM PA -1542 N3CJM ROBIN PA -1543 " +
+  "N3TEE SHAWN DE -1544 W7DIT DAVID WA -1545 N5SM SCOTT TX -1546 KC0RSX LEN MN -1547 KT9X FLIP NV -1548 W3MWR " +
+  "GEORGE PA -1549 WB2WGX RICH NY -1550 K1MZM ALAN VT -1551 N4IZ DON NC -1552 WA5LPW KEITH TN -1553 N3VF RON VA " +
+  "-1554 KI6ATA SHELDON CA -1555 KB1KIX JONATHAN CT -1556 WB5CVA GEORGE GA -1557 KE5LSU MIKE NM -1558 WB6SIK BILL " +
+  "CA -1559 N8DNZ DAVID TN -1560 KF5DE BUTCH MS -1561 W6JAE LYNN CA -1562 KB2VFX DAN NY -1563 WB8SCT JACK OH " +
+  "-1564 WA3MCK HOWARD PA -1565 W4NHQ CHUCK FL -1566 KC8UEC JACK OH -1567 WA8JIM JIM OH -1568 K2TZ RONALD NJ " +
+  "-1569 AB9ME DANIEL WI -1570 W8FHF SONNY OH -1571 N6HI JOHN AZ -1572 W0UCE/SK JACK NC -1573 N8MGU LARRY OH " +
+  "-1574 KI6IMM HUNTER CA -1575 W7MAS MARY OR -1576 K1NT BEN IN -1577 KB3ILS KEITH PA -1580 WR8S BILL WV -1581 " +
+  "W7DAU JAMES OR -1582 K8CPW TERRY FL -1583 WI0S KIETH MN -1584 K5CID JAMES MS -1585 N2YI DAVE NY -1586 NT4D/SK " +
+  "JAY NC -1587 N5RDN ROB TX -1589 N2CF BILL MD -1590 K8LHR BEN MI -1593 AD0NW DON TN -1594 K9DXA HARRY IL -1595 " +
+  "KD0ACY MIKE IA -1596 N1TKO JERRY MA -1597 WD4LST PETE FL -1599 NG3V TOM VA -1600 KM1Z FRANCIS VT -1601 KC0RXY " +
+  "EUGENE UT -1602 K1TXU/SK ERNEST CO -1603 W2SCB STAN NY -1604 K4NP DON NH -1605 W2GB JOHN NY -1606 WA6L JOHN CA " +
+  "-1607 KG4W ED VA -1608 N9AMW RICH WI -1609 N0OE PHILL MN -1610 K4OSO MILT VA -1611 W5UM MIKE LA -1612 KB3OPS " +
+  "JIM MD -1613 KA9DOL ANDY WI -1618 W8CNJ ROGER OH -1619 WB9RAS WILLIAM IL -1620 KE7GGV GERALD OR -1621 K5APB " +
+  "JOHN LA -1622 N7KFD JAMES UT -1623 W5GXV GENE TX -1624 KD8FUB DOUG OH -1625 NV0N JOEY CO -1628 AC0BU CARSON IA " +
+  "-1629 KC2MHU ROBERT PA -1630 KA7PLE MICHAL OR -1631 WA4BLM JOHN GA -1632 K7ZYV CARL MS -1634 AC7FA DON WA " +
+  "-1635 N4JRG MICHAEL KY -1636 AE6RF DONALD CA -1637 W1TCJ FRED CT -1638 WB6HTV LARRY CA -1639 W6JDT BILL CA " +
+  "-1640 KA2L BURT NY -1641 N1KFC MARK NC -1642 K5QO MIKE AR -1643 KE5TC ROYCE OK -1644 N2YHQ MARCELO NY -1645 " +
+  "W1AZ BERNIE MA -1647 N0EAX RICHARD MO -1648 N4PJ ART FL -1649 KB4TOX WILLIAM AL -1650 KG4BYN BEN TN -1651 " +
+  "KB0GWY ARNOLD MO -1652 KD7ZLF HOWARD OR -1653 KB9JZP BRADLEY IL -1654 WA2ELD DONALD KY -1655 KC0YEF JAMES MO " +
+  "-1656 KC8BQT CARL NC -1657 K7FME FRED NV -1658 N5YFC WAYNE LA -1659 AA7QK NICHOLAS AZ -1660 WR7Q BOB UT -1661 " +
+  "W6OLA ED WA -1662 KA2GMT LARRY FL -1663 WA2RZJ MIKE NY -1664 K3BDQ BRUCE PA -1665 N1SW ERNEST RI -1667 " +
+  "N8YOH/SK GORDON OH -1668 KM5IT GARY TX -1669 KK5QA BARBARA TX -1670 K9NN DALE IN -1671 W8UJM ALVIN OH -1672 " +
+  "N1SA STEPHEN CT -1674 KD5HJF STEPHEN TX -1675 W9HJM JACK FL -1676 KW1R BOB CA -1677 KD8BIN JOHN OH -1678 WW6CC " +
+  "CLIFF CA -1679 AC7AP MARTIN CA -1680 N3IJR KARL PA -1681 K7ZNP GARY OR -1682 KG2PE ED NJ -1683 K1MLP MARK MA " +
+  "-1684 K4DSP/SK DOUG NC -1685 KB3KEN EBBIE PA -1686 WN2WNC KEN NY -1687 K9JAH JUDY IL -1689 WB4FEN JOHN TN " +
+  "-1690 W6KY ART CA -1691 KD8DAO MATTHEW MI -1692 KO4ZS PAUL GA -1693 KM6OR DOUG CA -1694 W7BIA ARNIE CA -1695 " +
+  "N8LUV JAMES MI -1696 W7ELW BRUCE AZ -1697 W4BCR BRUCE GA -1698 W0EAX RON CA -1699 N8KIJ JOHN MI -1700 NW3N " +
+  "RICHARD MD -1701 N3TZJ MATTHEW MS -1702 W3ZZ GENE MD -1703 KE5NKL ELIZABETH WV -1704 K5SUZ GORDON TX -1705 " +
+  "N8QQ BRAD OH -1706 AA4SD KRAIG SC -1707 K9KAN ALEX IN -1708 WB9TYU LARRY WI -1709 W0AVQ JOHN MO -1710 W7CAR " +
+  "DAVID WA -1712 KB8YBS GREG OH -1713 N5DWI JOHN TX -1714 KB3FJJ STEPHEN PA -1715 WA4JM JOHN FL -1716 KI6IMK " +
+  "JERRY CA -1717 K7END JIM AZ -1719 KD4NLE GLORIA FL -1720 AE5BH SCOTT TX -1721 KU4A CHRIS KY -1722 KB8TT DAVE " +
+  "OH -1725 W8PT CHUCK OH -1726 WW5G RON OK -1727 K6KL BOB ND -1728 NU4B LARRY TN -1729 N2KZ KARL NY -1730 NR7F " +
+  "MICHAEL WA -1731 AB3ET PAT MD -1732 KA2WNS WILLIAM NY -1734 WA1VVG TOM CT -1735 KB3PID RAY MD -1736 KB9WVI " +
+  "KEVIN IN -1737 KB9YOZ DAVE MA -1738 W3CUV NEAL PA -1739 KE5LNI GAREY TX -1740 AB1HD RICHARD MA -1741 K5FLU " +
+  "MARTIN MS -1742 K2WX ERIC NY -1745 N9GGE JOHN IL -1746 N3ZL GREG SC -1747 N2IMO ED NY -1748 WA1TDA NEAL ME " +
+  "-1749 K6YUU YUKI CA -1750 KD4GW DAVE VA -1751 KD4SGN ROBERT GA -1752 KM1N WILLIAM NH -1753 K3MIY RONALD PA " +
+  "-1754 KB0NFD CLAIR IA -1755 K8BB DON MI -1756 N5IE MICHAEL VA -1757 AD7OY CHARLES NV -1758 KB4VPW GREG KY " +
+  "-1759 N9NF MIKE IL -1760 N8SHZ BELA MI -1761 N8ABY JACK MI -1762 AA0NI DANIEL OK -1763 K8VF MARK MI -1764 " +
+  "KI6ADA STEVE CA -1765 N4NSS KYLE FL -1766 WG1HM BILL CT -1767 KB1OVN RUSSELL RI -1768 K0OK BOB CA -1769 WD9UFO " +
+  "BALLARION IN -1770 KE5KWE BILL TX -1771 WB2SUN PETE FL -1772 KS2S PAUL VA -1773 KC4GS MIKE AL -1774 KS4DU JIM " +
+  "ID -1775 W0EZQ BILL KS -1777 KB1OYR ROBERT RI -1778 WV6Z THOMAS SC -1780 KB0TBK NORMAN NE -1781 N7WWK BOB FL " +
+  "-1782 N7VOJ JOHN AZ -1783 W0CLT CRAIG CO -1784 N2BC BILL NY -1785 N9SZ STEVEN OH -1787 K6KWB KIRK CA -1788 " +
+  "W7JI LOU KS -1790 KI4SNS DOUG FL -1791 N4GX ED FL -1793 N8QE ROBERT OH -1795 K6PJV DALE CA -1796 N3IQ BRIAN MD " +
+  "-1798 K4KJM JOE SC -1799 WA4ONV JOE FL -1800 KB4CUQ CLYDE SC -1801 W6SRG SCOTT CA -1802 WQ4C NAMON AL -1803 " +
+  "KF2PI DON NY -1804 AC2SF STEVE NY -1806 KC2RJN ANTHONY NY -1807 WA7YAZ STEVE UT -1808 K5ERJ ED KS -1809 KA7SPS " +
+  "DICK OR -1810 N8DQU JIM MI -1811 KI6MOE MICHAEL CA -1812 N8TJC TOM OH -1813 WE1U DAVID ME -1814 KW8RQ MICHAEL " +
+  "KY -1816 KC9MHI ALAN IN -1817 KR7RK KEITH AZ -1818 N3DSP WILLIAM NY -1819 WA8QFE FRANCIS MO -1820 KC2CWN " +
+  "MARTIN NY -1821 KA7IIV DENNIS WA -1822 WA4DDA PRESTON MS -1823 KD8EUR JAY MI -1825 KO6EF JOHN CA -1826 W7ROY " +
+  "ROY UT -1827 AA8UZ TOM MI -1829 W6GMT/SK BROCK MN -1830 K7BTE BILL UT -1831 KG4WEZ PETER NC -1832 KB2SIV JOHN " +
+  "NY -1833 WA0PWK STEVE KS -1834 WB9PWQ DICK IL -1835 KO4MC DAVID TN -1837 W2ARP ROBERT NJ -1838 KB5JSG/SK " +
+  "LIONEL LA -1840 KF4TZK TOM NC -1841 KC2RYT ALAN NY -1842 K3RLL DONALD PA -1843 W5GZT ROD MO -1844 KB1LZH PETER " +
+  "MA -1845 N1URA CORY ME -1847 KE7JSL JOHN WA -1848 N4LCD PAUL GA -1849 N8CBW CLARK MI -1850 KC8ZWP DOC OH -1851 " +
+  "WD5WR WILL TN -1853 K3CEL RONALD PA -1854 WX5CW CHRISTOPHER LA -1855 K4TTR PETE SC -1856 KB2VYZ FRANK NJ -1857 " +
+  "N8DOD JAMES OH -1861 KC0ZVR RICH MO -1862 W7VTR VINCENT ID -1863 N9IFG JOE IL -1864 K3IMW IAN CA -1867 KG6YGC " +
+  "BB CA -1869 KD4WEN FREDDIE NV -1871 K1YPP DENNIS FL -1872 W3ZR BOB PA -1873 K1ULF ULF CT -1874 KD5KJ JIM AR " +
+  "-1875 K2ATX HARRY NJ -1876 AB6TY RICHARD CA -1877 W5LL MATT TX -1879 KB2UXX EDWARD NY -1880 N0IWK KEVIN MO " +
+  "-1881 KI9G BRENT IN -1882 K8KZB JEFF MI -1883 WB9TWQ RICK NM -1884 W9WTF BOB IL -1885 KJ4ADQ BILL VA -1886 " +
+  "KJ4AMX HANNAH VA -1888 KJ4AMW SUSANNAH VA -1889 KJ4BZO ROSANNAH VA -1890 KJ4AMU JOSIAH VA -1891 KJ4AMV ISAIAH " +
+  "VA -1892 KJ4AUW DEANNAH VA -1893 KE7LKW STEWART WA -1894 KC0ZLR ED CO -1895 N8ZYA JOHN WV -1896 W8NF DAVE OR " +
+  "-1898 K5AWC SKIP TX -1900 K6CSL BERT CA -1902 WA2NHZ STEVE NJ -1903 KT6L GRANT CA -1904 K2DYB NAT NY -1905 " +
+  "WN7T PAUL WA -1906 N0TA JOHN CO -1907 KH6OZ GEORGE MT -1908 AD7QU DON OR -1909 WB6DHW DAVID ID -1910 WB8ENE " +
+  "ART OH -1911 AK5D DENNIS NM -1912 W7ZT BILL AZ -1913 AI5F DICK NM -1914 KH6OY JEFF MN -1915 W8JWA JAMES OH " +
+  "-1916 AA4HI CHUCK NC -1917 WB0IQT BOB MN -1919 AB9QN LINCOLN IN -1920 N9BAV DANIEL IN -1922 KC9CS BILL FL " +
+  "-1923 N1OKG BEVERLY CT -1926 K5BGB ROD TX -1927 N9QU LEO WI -1928 WD9DWE DENNIS IN -1930 WA0CW LOU MO -1931 " +
+  "KB3OMJ DICK PA -1932 W5TM EDWIN OK -1933 K6BFA PETE VA -1934 AC6NN CRAIG VA -1935 KB4QQJ RANDY NC -1936 " +
+  "NT9K/SK BILL FL -1937 KI4TI RONALD FL -1938 W4VJ JIM TN -1939 WA5BUC FRED TX -1941 KQ5TF TERRY TX -1944 N9GOD " +
+  "DONALD IL -1945 AE5FV ED NM -1946 KB8KAC WILLIAM WV -1947 W4BPT BILLY WV -1948 KD8FTH RONALD KY -1949 N2ZHF " +
+  "RANDY NY -1950 WD8DIN CHARLOTTE NC -1951 N4LP EMORY FL -1952 KC9ECI TOM WI -1954 KG4PEQ STEVE VA -1955 KF4IMF " +
+  "BOB FL -1956 N4HVY STEVE FL -1958 NH6Y STEVE HI -1960 N8MHD PETER MN -1961 NM1K RUSSELL CT -1962 K6CA TIM CA " +
+  "-1964 WO5X KEITH AR -1966 AI3G DOUG MD -1967 KC8YFP CHAD OH -1968 W0LPD FRED TX -1969 N6PIG BILL CA -1970 KF8Z " +
+  "DAN MI -1971 K3CXB WALT MD -1972 N3WG NICK CA -1973 N8LA LOU MO -1974 K8VU GEORGE OH -1975 N8IJG BILL OH -1976 " +
+  "WR5T TONY TX -1977 N5JDM GEORGE TX -1978 KC2NRQ JAY NY -1979 NV4B CHRISTOPHER AL -1981 WB5BUP PETE NM -1983 " +
+  "K8PEZ STEVEN OH -1984 W1AIM CHIP VT -1985 N7KRE VICTOR WA -1986 K4UOL RICHARD KY -1987 KE1LG STEVE ME -1988 " +
+  "K5VQM MARTHA TX -1989 KD8EXX BRYANT OH -1990 KG6ZIJ CHRIS IN -1991 N2UGB DICK NY -1992 N9AWM ANDY IN -1994 " +
+  "N7MYW JIM WA -1996 KG4YLZ JIM VA -1997 W6EOD STEVEN FL -1998 AA4W RICK FL -2001 AA9GG PAUL IL -2003 WB9CAC " +
+  "BILL AZ -2004 KF4KRV ED AL -2005 KC9JJU PAUL WI -2006 N9DD THOMAS IN -2007 WA7YUL ROBERT ME -2008 KX9X SEAN CT " +
+  "-2010 WT2W JAMES NY -2011 K8HW DAVID MI -2012 AE6UP MATTHEW CA -2013 KJ4IC BOB NC -2014 AC9XH DAVID IN -2016 " +
+  "K9AIH DARRELL WI -2017 K5FSE JACK GA -2018 KB9AVS STEPHEN IN -2019 KB9LBO DAVID WI -2020 KE4TMT DANA NC -2021 " +
+  "K6CKT CHUCK CA -2022 KE5JRM JOHN OK -2023 KD7INY ALAN NM -2024 K1USR GENE OR -2025 W9HGO HARRY IL -2026 KF8GE " +
+  "BILL TX -2027 N0ZSN MIKE CO -2028 WB0AXN ROLAND IA -2029 KD8JFO ANDREW MI -2031 N4TVS JOHN KY -2032 KE6SAE " +
+  "WILL NV -2033 WB7CAG GARY AZ -2035 KI2K LEE NY -2036 KA1PPV JOE CT -2038 KC9GEL BILL IN -2040 KR9Z BOB IL " +
+  "-2041 KB9UIY ALEX OH -2042 N5WQP CLYDE AR -2044 N9IBN WAYNE IL -2045 KI6KWY THOMAS CA -2046 KE5UFY KENT OK " +
+  "-2047 WB2SGS JOHN PA -2048 AA7JC KEN AZ -2049 K0IE DARIN SD -2050 WB0OEW ELWOOD NM -2051 N0KWA JAMES LA -2052 " +
+  "KC5IJH PHYLLIS LA -2053 N0JL JIM IA -2054 WX5SD STEPHEN TX -2055 W7PIG SCARCWA WA -2056 W0EJ WILLIAM PA -2057 " +
+  "N7OC STAN WA -2060 N9TTX DAVID WI -2063 KC0HAZ BILLY MO -2064 KD0EVI DENNY NE -2065 KC2NXO PAUL NY -2066 " +
+  "KG4LMW STUART TN -2067 KA2V MICHAEL NY -2068 KI5BQ CHRISTOPHER MS -2069 K8EAC BOB VA -2070 K4PQC PHIL GA -2071 " +
+  "K9JWI CLYDE IN -2072 AJ8T TED MI -2074 W7XQ LUKE CA -2075 N0ALO LYNN KS -2076 KB3RGW MEGAN MD -2079 W1VER " +
+  "FRANK MA -2082 AK2B TOM NY -2083 N7EQO DAVID WA -2084 KB3JC STEVE PA -2085 WA7OET WILL WA -2086 WA9VEE WAYNE " +
+  "WI -2087 WB4FSF BONNIE FL -2091 KS7R JOHN MT -2092 K5DVY SID OK -2093 KD0EIX JOE CO -2094 W7JTT JOHN WA -2096 " +
+  "KZ3J COTTER MS -2097 N3MWR MICHAEL DE -2099 K8ASA JOHN OH -2100 N1ZS DAVE CT -2101 KD8FYT CRAIG OH -2102 N9YH " +
+  "CHRIS IL -2105 KT4FJ MIKE VA -2106 N2IU RICHARD NY -2107 W7JBJ GIL WA -2108 N3TL TIM GA -2111 N4CYC RICK GA " +
+  "-2112 K7OLU DON CA -2113 K9LWA ROBERT IN -2114 K5TAO MARK TX -2115 K4QS CHUCK VA -2117 K2WO/SK GEORGE FL -2118 " +
+  "KC8OYQ PATRICK OH -2119 KA1YMX NATHAN NH -2120 KE7GRL STEPHEN AZ -2121 AB8S GAIL WV -2122 W8BHJ RALPH OH -2123 " +
+  "WA3PAK BRAD OH -2126 N1PQ PETER MA -2127 NA9L VERNON IN -2128 K1SHR KEN NH -2129 KD0R DAVID KS -2130 WR4U RICH " +
+  "KY -2131 KD6EDV RONALD CA -2132 KA4RUR FREDERICK MO -2133 KF2U PETE NY -2134 KU9L DAVID FL -2135 KE0AZ DAVID " +
+  "CO -2136 N8BB WERNER MI -2137 W5JAW JIM TX -2138 WX4O JOHN AL -2139 W1WFE RICHARD OK -2141 AF4EX JOHN FL -2142 " +
+  "N5PJY TOMMY TX -2143 K8IG RICH OH -2144 KI6UIJ GREGORY CA -2145 KE7EWI DAVE WA -2146 K8DND STEVE OH -2147 " +
+  "KG4TGP MIKE FL -2148 KB3FEI DALE DE -2150 N8CEP KEITH OH -2151 W4PRT PETER VA -2152 K7TOM TOM WA -2153 " +
+  "W8VVE/SK SAM WV -2154 K1TSW TOM NJ -2155 KC0IEM JOHN IA -2156 K5LOT TOM TX -2158 WN9E ERIC IL -2160 K0ACP " +
+  "ARTHUR IA -2161 N3COR DONALD PA -2163 N4DJ DONALD VA -2164 N0HQG HARRY KS -2165 K4AEN THOMAS VA -2166 AD5WI " +
+  "MARK AR -2168 KJ4IKN BEN KY -2169 W3EEK CARL PA -2170 WA8PGE FRED OH -2171 W1KX BILL ME -2172 KX3H TIM PA " +
+  "-2173 KI6PZC RICK CA -2174 N4IPJ MICHAEL FL -2175 K8SAR STEVE OH -2176 NA7US MITCH WA -2177 N0EIA JUSTIN ME " +
+  "-2178 W8VZM RON OH -2179 N9OJR ERIK OH -2180 WB4DAD SKIP TX -2181 AC0IF OZ CO -2182 W8MKH MIKE WV -2183 KM6NN " +
+  "JOHN TN -2184 K1HAH JOHN CT -2185 WB0FFI GARY CO -2186 W1DGE JACK NH -2188 KY2R DAVE NJ -2192 KT5H STEVE AR " +
+  "-2193 K4WY JOHN VA -2194 K4UPG KELLY FL -2195 K8WPE DAVID MI -2196 KE7WTK PAUL WA -2197 K9JWV JIM UT -2198 " +
+  "WA0RSE PAUL MN -2199 KC8MMS FRED MI -2200 N8LO MARC CA -2201 W7CSW CARROLL AZ -2202 K9QH MIKE WI -2203 N0KMA " +
+  "TODD MO -2205 AG8S BRIAN OH -2206 N9AKF BART IN -2208 W0LFZ ROBERT MO -2209 AA6KI JERRY AZ -2210 WB5TKI DOUG " +
+  "TX -2211 N0HNQ PRESTON AR -2212 KL7MJ MIKE AK -2213 N4RP ROSS VA -2214 N8NSN JIM OH -2215 K7EMO KENNETH MO " +
+  "-2217 KI5WG ERNIE TX -2218 KB6HZQ ESTEBAN CA -2219 AE5KM COREY TX -2221 W1FB CENTRAL CT -2222 W8AQ JACK TX " +
+  "-2223 KB1PHN JOHN MA -2224 KC2QVQ JASON NY -2225 KI0OT BRAD CO -2226 KD8LNH GEORGE WV -2227 KA2HEM MICHAEL NY " +
+  "-2229 W2KJ JOSEPH NC -2230 WB2ZDD DAVID AL -2231 W7GVB AL AZ -2234 AE5DP JOHN TX -2235 N8QXE JOHN OH -2237 " +
+  "KE5SCG SCOTT TX -2238 KB2PIZ MARK NY -2239 WB8RSQ RAY OH -2240 W9AQ ROBERT IL -2241 WB4MJ MICHAEL SC -2242 " +
+  "K2PW/SK JIM NJ -2243 N3GGT RONALD PA -2244 K3KI TOM PA -2245 W5GAI SKIP TX -2246 W9QZ RICK IN -2247 AC8GE " +
+  "ROBERT OH -2248 KC9QQ FRED IN -2249 KC2VFT JOHN CT -2250 WA4AN WAYNE TN -2251 KE1V ERIK MA -2252 KD8LRX " +
+  "RICHARD MI -2253 W0EA TOM IA -2254 KJ4NJF CRAIG VA -2255 WB5KZO HAROLD TX -2256 KB9MIC DOUG IN -2259 KC4ART " +
+  "LEE VA -2261 W4AMW ROBERT KY -2262 KK1X JOHN MA -2263 KE5YBT JIM MS -2264 KC2VQI MICHAEL NY -2265 W4AU JOHN VA " +
+  "-2267 KD8FVG BRIAN MI -2268 W1DFU BERT VT -2269 AA4NN JOE SC -2270 WC7S DALE WY -2271 AJ4SB ROB FL -2273 " +
+  "WA9ZES WALT IN -2274 KI6IIA STEVEN CA -2275 KA2CAQ WALTER NY -2277 W8CWS CHUCK OH -2278 KI6LYN RON CA -2281 " +
+  "KE7CNO JOHN VA -2282 KA0RJY REGINALD MN -2284 W4EHZ ROBERT FL -2285 KI4MFO JIM TN -2286 K4BLE RICHARD TN -2287 " +
+  "KI6LNY ROBERT CA -2288 N2HHR MARK SC -2289 KA7CTT LYNN WA -2290 KB1SYV JEFFREY CT -2292 KC0JBU KEVIN CO -2293 " +
+  "WA7DUY JIM WA -2294 NE5DL DAVE TX -2296 K3YP RAY OH -2297 K2QPN ROBERT NJ -2298 KC4VL LARRY IN -2300 NE8SC " +
+  "STEVE OH -2302 KB0QZ MARTY MO -2304 AE4LD LARRY NC -2305 K8FQ JOSE MI -2306 W8VK RICH OH -2307 WA6FEJ STEPHEN " +
+  "CA -2308 AF1E JOSEPH NC -2309 W6BK DAVID CA -2310 NL7Z KEVIN AK -2312 KB8MVP TONY OH -2315 KD5SBO TERRY MS " +
+  "-2316 AE5OG JAMES MS -2317 KD4JXK ROBERT TN -2318 K2MMO MIKE NY -2320 WA8SAN MICHAEL OH -2322 NI3B BRIAN DE " +
+  "-2323 W4IZD TROY KY -2324 KA8SYV FRANK WV -2325 KF5DMI JOHN MS -2326 K5UI JIM TX -2327 KM4QQ EDWARD GA -2329 " +
+  "KN4RY GARY NC -2330 N4KGL GREG FL -2331 WD5DAY PHILIP TX -2332 NV9X JIM IL -2333 K0QH JOHN MO -2335 KB5JO " +
+  "RUSSELL TX -2336 KJ4HYG CHRIS GA -2337 KS4L RANDY AL -2338 KD9B DENNIS KY -2339 KB1R HARRY CT -2340 W5BL DOUG " +
+  "TX -2341 W8BI DAYTON OH -2342 K8AI CURT MI -2343 W3CEB ELWOOD PA -2344 W5MR MICHAEL MS -2345 KD8AJX DANIEL OH " +
+  "-2346 N1YQU DONALD ME -2347 WA5DDZ BRUCE LA -2348 N4ODC LARRY KY -2349 W3RL LARRY MD -2350 NY4FL DICK FL -2351 " +
+  "N2MHA CHUCK OH -2352 N2MHB SAM NY -2353 KI6KNM DONALD FL -2354 W8TG MICHAEL OH -2355 KC5NT ED TX -2356 K0MC " +
+  "MICHAEL CO -2358 KG4GVL BRANDON FL -2359 WA4SQM KEN GA -2360 WR9H HERB IL -2361 AB1LF BRENT MA -2362 K2MEN " +
+  "SHELDON NJ -2363 N6JLJ ANDY CA -2364 N4EWT NEWT FL -2365 N5NVP/SK JIM LA -2368 KE5UPK/SK IRMA LA -2369 K4RKR " +
+  "BRYAN VA -2372 KC9MTK PAUL IN -2373 W9BOK WILLIAM WI -2375 W2VV DAVE NY -2376 NX1P PAULA WA -2377 W1FMR JIM NH " +
+  "-2378 N3EFN/SK BERNIE PA -2379 KB5BRH RICKY MS -2380 K9SWR DAN IL -2381 KD4UKW ANDREW GA -2382 AG1T GARY UT " +
+  "-2383 WF8O MICHAEL OH -2384 KB9POR JOSHUA IL -2385 N2BHA VAUGHN NY -2386 K3FSV LARRY TX -2388 K8RLS ROBERT OH " +
+  "-2390 W1XB NOEL CT -2392 K1IEE RICHARD ME -2393 KC9REX JAMES IN -2394 N7DGB DAVID WA -2395 W5CYF JOHN MS -2396 " +
+  "KC2VBL HAROLD NY -2397 K7JJP JIM WA -2398 NZ7B FLOYD WA -2399 K2GHM GEORGE OK -2400 K7DJO JOHN UT -2401 KE5BTY " +
+  "DAVID TX -2402 KD8HCT JOE OH -2404 W4CUX/SK BILL GA -2405 WA4DD BOB GA -2406 N9SKN AARON IL -2408 K6ZY ALAN WA " +
+  "-2409 WD0K RICH MN -2410 K9ZI KENNETH IL -2411 K0MLT MARILYN MN -2412 N1VW VAN IN -2413 W5COV CHARLES OK -2414 " +
+  "N4DDP DON SC -2417 KC2VNI STEVEN NJ -2418 KF6FJU CHARLES CA -2419 KC0KSV SAM KS -2420 KE5DJA VIRGINIA LA -2421 " +
+  "N4JD JOHN NC -2421 WB3T BOB PA -2422 N9IJ LEN IL -2423 KE7YTE TOM AZ -2424 WU3H MIKE CO -2425 W8OEY CHARLES OH " +
+  "-2426 K7JSW JOHN ID -2427 W7JMM JIM OR -2428 K9OSC ROBERT MN -2430 KF7FEA JERRY WA -2432 KN0BDY TIMOTHY MI " +
+  "-2433 KM6WT MONT CA -2434 WD0CNZ DON MO -2436 KB3SLA DONALD PA -2437 AG4P ROGER TN -2438 KC8ZTJ JOHN MI -2439 " +
+  "KD8LDN JOHN MI -2440 N1DN PHIL CT -2441 NQ2W WILL NY -2442 K7RE BRIAN SD -2443 AE4TC SCOTT VA -2444 KT8N ELLIS " +
+  "WV -2445 K4EOR GEORGE GA -2446 K4EAY CARL AL -2447 WX4MAP MARC AL -2448 WA4VCB LOUIE AL -2452 KI4GQP RICHARD " +
+  "FL -2453 N5GED GEORGE TX -2454 N6XJP DAVID AZ -2456 K4KRW RICHARD NC -2457 WG7Y ROBERT WY -2458 KD0ETE LEIF ND " +
+  "-2460 K0FNR JIM CO -2462 W1PY MATTHEW MA -2463 K5JX RENE TX -2464 W7WEL WILLIE ID -2465 KG6ARH EDWARD VA -2467 " +
+  "N9VC JIM WI -2469 W4KRN KAREN VA -2470 KD0LMS MICHAEL KS -2471 KB2KBY DAVE NY -2472 KK9D DALE WI -2473 N0RIE " +
+  "GENE AZ -2474 KA5ZDE RON TX -2477 K9JRI MICHAEL IN -2479 AK4LF TY KY -2480 WK4W/SK JIM VA -2481 KA5J DAVID OK " +
+  "-2482 KN8AZN FREDERICK OH -2483 KD5FJJ GALEN TX -2484 KB8M DOUG MI -2485 K8VGM VICKI OH -2487 W5MJ MADISON TX " +
+  "-2488 KB3UPH LEO PA -2489 AC5CW ERIC LA -2490 W5ZL GARY TX -2491 AI2U THOMAS NY -2492 K2EYS TERRY NY -2493 " +
+  "K8MDB CHARLES OH -2495 AA3CS CHUCK MD -2496 KB3UTY MICHAEL PA -2497 N3WP WILLARD PA -2498 NI9Y DAN IN -2499 " +
+  "N7ZZI ROBERT NV -2500 AA2AD PETER PA -2501 N8TA JOHN IL -2502 AF5DM DAVID TX -2503 WD8KRV DAVE AZ -2504 W4MJT " +
+  "FURMAN NC -2505 K6JEB JACK CA -2506 K0FTC JOHN CO -2507 N1FJ FRANDY MA -2508 W2VT RICH NY -2509 KK0I JACK WI " +
+  "-2510 N2EIK JOHN NY -2511 KJ4IPP ANDREW FL -2512 WA0YEI RUSSELL TX -2515 N2YYZ CHRIS NY -2516 AI2H BARRY MO " +
+  "-2517 W4VAB HUGH TN -2520 KI6UOV RICHARD CA -2523 WA2OQJ JAMES NY -2524 N5TKA WILLIAM LA -2525 KJ0R MIKE GA " +
+  "-2526 WA0UWH ELDON WA -2527 KK7S CHADD WA -2528 N9RLO JOHN IN -2529 NE0X RONNIE MO -2530 K8TYS DOUG FL -2532 " +
+  "N7RCS JIM FL -2533 W4BLB BOB GA -2534 KK1W JIM MA -2535 WN6K PAUL CA -2536 KF4UPO MICHAEL GA -2537 N9OZW " +
+  "PATRICK IN -2538 N4KD DAVE GA -2539 N4DU JAMES GA -2540 KE9IX SONNY IN -2541 KC5EAF LAWRENCE KS -2542 WI8F " +
+  "DAVID OH -2543 KC8ZJY GORDON OH -2544 N5HOT TERRY TN -2546 AC1O DARYL ME -2547 W5JCS JIM OK -2548 N4WDC " +
+  "WILLIAM SC -2549 KG7AS BRENT WA -2551 KD4ICT DAVID GA -2552 AC0SR PATRICK MO -2553 KE6ZGP BRYAN CA -2554 W1MJB " +
+  "MARTY MA -2555 N7RR BRUCE WA -2556 WA1IIE CHUCK ME -2557 WO4S DAVID VA -2558 AA4AE FRANK TN -2559 KC9RXE MIKE " +
+  "IN -2560 KE5WZK ROBERT LA -2561 K0RCJ RICHARD KS -2562 KI4FW RICHARD VA -2564 AC8AP ALAN OH -2565 W4ORF DON VA " +
+  "-2569 AI4SV JACK VA -2571 K7DAA DAVE CA -2572 WD9E DANIEL IL -2573 W2HWW ANTHONY NJ -2574 KB8DID ROBERT MI " +
+  "-2575 K9KHJ DANNY WI -2576 W4FSV WILLIAM SC -2577 WB7TPH DONALD AZ -2578 W4ZY BOB VA -2579 N4RNI ANTONIOS MI " +
+  "-2580 N4ZQA CONRAD VA -2581 WV8WVU JOE WV -2582 KC0JGF KAGAN TN -2583 WG3V GREGORY FL -2584 N7AND KEVIN WA " +
+  "-2585 AF4K/SK BRY FL -2586 WE8C JIM TN -2587 W7EEJ COURTNEY TX -2589 AI3EE DAVID PA -2590 N3JJT SCOTT OH -2591 " +
+  "W0GAF BOB MN -2592 KJ6LKP CAROL CA -2593 N6EY JASON CA -2594 KN8Z MIKE MI -2595 KU8S HANK FL -2596 KG9HG " +
+  "CURTIS IN -2597 KD7JMN JAMES AZ -2598 WB0FDJ CLARENCE MN -2599 N6MUK PAUL CA -2600 K2CWM/SK CURT NJ -2602 " +
+  "W4CJV WAYNE GA -2603 NQ6E FRANK CA -2604 KV3SPA SHANE MD -2605 AK3X PETER MD -2606 W1CGR GEORGE MA -2607 " +
+  "WD8PRW DONALD MI -2608 W5KD WILL TX -2609 KC2SIZ STEVE NY -2610 AE5VB HUGH LA -2611 KX6F JOHN TN -2612 KC4WTZ " +
+  "MARK TN -2613 W6ZKH JOHN CA -2614 K1NAJ NORMAN ME -2615 NU0S SCOTTY NE -2616 AB8XA MOE OH -2617 W8FCJ BARBARA " +
+  "OH -2618 AB1EE JAMES VA -2619 KB9GUC CHARLES IL -2620 K6KK BOB MO -2621 N8UH TIM NV -2622 K7PRZ DAVE WA -2623 " +
+  "WD3C RICHARD DE -2624 W2AU DANIEL NY -2625 K4ORD RILEY VA -2627 K6JSS QRP GA -2628 KB0KFX SCOTT WI -2629 K8DRT " +
+  "RAYMOND MI -2630 N3KRS RICK VA -2631 NA4U THOMAS SC -2632 KK7EL BRUCE AZ -2633 K7HV JOHN WA -2634 KJ4FUU " +
+  "THOMAS VA -2635 KE5YRU JERRY OK -2636 N6OSB GABRIEL CA -2638 W4WWJ JIM FL -2639 WI4L DAVID GA -2640 K7KTP DICK " +
+  "OR -2641 WB5HQO FORREST TX -2642 AC0RS DOUG KS -2643 K2VS CAROL NJ -2644 K0GUN GORDON MO -2646 KD8PLC DAVID OH " +
+  "-2647 N7GSU ROBIN OR -2649 KD8IFJ CURT MI -2651 N1JWW JEFF LA -2652 WA6ACC DENNIS CA -2653 N9BPE JIM IL -2654 " +
+  "KE5QDA RON OK -2655 KC8CAJ CHRIS MI -2657 W2MW KURT NY -2658 N3BNQ BILL PA -2661 NN9S BEN IL -2663 K3EMS " +
+  "GEORGE PA -2664 K1LP BILL GA -2665 WB4MNK ART FL -2666 WD8JTR TIM OH -2667 AE7HI CLIFF OR -2668 KA3IXF WILLIAM " +
+  "DE -2669 K1CM PAUL MA -2670 WA4PIG NCTN TN -2671 KC9TXL SHAUN IL -2672 AA4XA MATT KY -2673 KG6HPF KIRK CA " +
+  "-2674 WR4O LELAND AL -2675 N5UZ RICK TX -2676 KQ2RP CHRIS NJ -2677 WX4RM RON NC -2678 AE0SL STAN MN -2679 " +
+  "AA2MX BILL NC -2680 KD8BIG MARK MI -2681 N3PDT DOUG MO -2682 NW2K DEAN NY -2683 N7KRN FRED WA -2685 N4NQ SID " +
+  "GA -2686 AF6PI GREG CA -2687 KE7OJV DON WA -2688 N4TIZ BYRON NC -2689 KA1UUM MARK NH -2690 W4LSV BARRY TN " +
+  "-2692 KF0WU DOUG NE -2694 W4NA NATHAN VA -2695 KC5FM LLOYD OK -2697 N6RWT RUSSELL CA -2699 KK4CHF EDWARD VA " +
+  "-2703 W3BI RICK PA -2704 K0RU ROB KS -2705 NW7U SCOTT WA -2708 K9JP JEFF MI -2709 KA8HDE CHUCK MN -2710 K0LAR " +
+  "SCOTT MN -2711 AB0XE/SK STEVE MN -2712 W5XTL JERAMY OK -2714 KA0CSW JIM MN -2715 K4ZGB THOMAS AL -2716 N0ZH " +
+  "MIKE MO -2717 KH6REO EDWARD HI -2718 K2NCC FRANK OR -2719 AE8M JOHN OH -2720 W0DT DONALD IA -2722 WN0I ANDY MO " +
+  "-2723 KA8OPJ MICHAEL VA -2724 KA5GIS CAROL AR -2725 W8MX MIKE OH -2728 NY4G ARIEL SC -2729 W7MWL MARK WA -2730 " +
+  "KA7SOL IAN WA -2731 W9OUS RON CO -2732 N5ASU BRUCE MI -2733 N6EV PAUL CA -2734 KE3HL EDWARD PA -2735 W9CC/SK " +
+  "LARRY IN -2736 W9JSB SCOTT WI -2737 WD4MAD ROB NC -2738 AD7JT DAVID AZ -2739 W8SSE JOE OH -2740 KJ4DHI JAMES " +
+  "GA -2741 KB9ILT PAUL IL -2743 K8NAD DAN MI -2744 K7TKT BRIAN ID -2745 KE9PP BOB IL -2746 AC0XF MICHAEL KS " +
+  "-2747 K4ALE BEVIN VA -2748 K4HIN DAVID VA -2749 W7YV JAMES UT -2750 KE7KUS KURT AZ -2751 KY7K STEVE AZ -2752 " +
+  "WB8UPO TERRY OH -2753 KJ4KKI STEVE KY -2754 WN3USA DONALD FL -2755 W4BDI VIRGIL KY -2756 N0YG ROBERT KS -2757 " +
+  "K4AXF JIM VA -2758 KG6IIP RANDEL OR -2759 KI4JZG JIM TN -2760 N5TDA REX OK -2761 K9OM DICK WI -2762 KB5YOA JOE " +
+  "MS -2763 K9MIT CHIP IN -2764 AA9ZY MICHAEL IL -2765 KA1ZFY STEVE ME -2766 AI4VE WILLIAM GA -2767 AA0AA SCOTT " +
+  "NE -2768 W3GFJ MARK OK -2769 KI4KWR STEPHEN VA -2770 AE5CP WILLIAM AR -2771 KN4UD ALLEN GA -2772 KD0PMZ JOHN " +
+  "NE -2773 KK4CPO TED GA -2774 WG8Y MARK OH -2775 K0JQZ FRANK CO -2776 KA0KUY JOHN KS -2777 AA4MF MARK KY -2778 " +
+  "K4ARQ JOHN FL -2779 AB9QT GILBERT WI -2780 AA2YV WILLIAM NY -2781 N3ES EARL DC -2782 K9TS/SK PHILIP IL -2784 " +
+  "KD7YDL ROBERT WA -2785 KK4AGZ STEPHEN MO -2788 KJ6EEM KAREN CA -2789 K8TDM TOM MI -2791 KE4YOG RAY NC -2792 " +
+  "N5EM ED TX -2793 AC0UK WILLIAM MN -2794 WA0VDM PAUL CO -2795 AE7CG LOREN AZ -2796 WD9FRF JIM WI -2797 N5JYW " +
+  "ROBERT WI -2798 K3DC BILL FL -2799 N0WJH TERRY MO -2800 KN8B JOHN MI -2801 KJ7RT GARY AZ -2802 KB0MAI GEORGE " +
+  "MO -2803 WB7ENX JAMES AZ -2805 AB9YU COLIN IL -2806 W7GAH GERALD ID -2807 KB2XX PAUL VA -2808 WQ1C WARREN TX " +
+  "-2809 KA3YLY DENNIS PA -2811 KE1CY BRUCE NH -2812 K6DEX ROBERT CA -2813 KB5ZXD LARRY TX -2816 KA9VHG JIM WI " +
+  "-2817 K2CXP WALT NY -2820 N4GJV RON NC -2821 K3PXC DALE PA -2822 K9PX JIM IN -2823 W9ZSJ GEORGE IL -2824 K0CSL " +
+  "CRAIG IA -2825 AC8CD JACK OH -2826 W8BBQ MARK OH -2827 WN5PMR MIKE WA -2828 W0PFO RAY MO -2830 KI4SP JACK AL " +
+  "-2831 AA9IL MIKE IL -2832 KB9PLB STEVE IL -2833 W5DPT LOUIS TX -2834 N5VU MARCEL LA -2837 AD5US TIM TX -2838 " +
+  "W8WEU THOMAS TX -2839 KC9UTL ROBERT IL -2840 KC9PRJ CHARLES IN -2842 KI6EAO LEROY CA -2843 W8ES JAY WV -2844 " +
+  "N1AGE DANA MA -2845 AE7QU WILLIAM OR -2846 KB7PVU FRANK NM -2847 WD0EBZ VICTOR CO -2848 AD0DX RON MO -2849 " +
+  "K6WS JOHN CA -2850 WA7LNW JACK UT -2851 K4JTP JOHN NC -2852 W4DAX TOM SC -2853 N4EES JAMES TN -2854 KR5RR JB " +
+  "CA -2855 AJ4TZ JOE KY -2856 K8JD JOHN MI -2858 K9HXO BILL MI -2859 W1CFZ CHARLES CT -2860 KC9SPW SCOTT IN " +
+  "-2861 AA4GA LEE GA -2863 KC2QLA JOSEPH NJ -2864 KB1WMR ETHAN MA -2866 KI4DHC RICHARD OH -2867 K9RWU RON IL " +
+  "-2868 KK4IAJ WILLIAM GA -2869 KI5KC JOHN OK -2871 KK5MR MARK TX -2872 WB6REM RICHARD CA -2876 AF9W BOB AZ " +
+  "-2877 KQ4VY MATTHEW SC -2878 K8FZY STEVE OH -2879 KA1QW FRANK ME -2880 KR2D RON NJ -2881 NT7R MICHAEL MT -2882 " +
+  "AB1II JAY MA -2883 KE7SLX LES OR -2884 KD6A DAVE NC -2885 W5DOR GENE TX -2886 K8UGL DICK OH -2887 N6CTM DEMIAN " +
+  "CA -2888 K5BRY JOE TX -2889 KD0PNP DEREK MN -2890 W1LIC WES ME -2891 W5QC STEVE AR -2892 AC8RB RONALD MI -2893 " +
+  "AK4VL JULIO NC -2894 KF7DYU ADRIAN MI -2895 N3UPM KEVIN PA -2897 NS4Q LARRY AL -2898 WM9I JOSEPH IL -2899 " +
+  "K0JFJ NICK TX -2901 K2XQ MARC CA -2902 K9KFR BOB IN -2903 W4CDO JERRY TN -2905 AC8LZ JUSTIN OH -2906 KC8YXA " +
+  "JOHN OH -2907 WV8P DAVID OH -2908 K0OM DON NE -2909 K2YGM BOB NY -2910 N8GU ROBERT OH -2911 KG6TT JERRY CA " +
+  "-2912 KC5IZN MARK TX -2913 AI9IN STEVE IN -2914 KA2BSK ERIC NJ -2915 KG0PP JIM CO -2916 KI6H MICHAEL CA -2917 " +
+  "KD8SSE FRANK OH -2918 K0CW CHARLES MO -2919 N5JPX JIM MS -2920 W4DX JOHN NC -2921 K3TE BOB PA -2922 KD2UJ BOB " +
+  "NJ -2923 K3USC BRIAN OH -2925 KC9IH KEITH IL -2926 K5ON GARY NM -2928 N9APE DOVID IN -2929 W2DAB DAVID NY " +
+  "-2930 W4MPT CHRISTOPHER GA -2931 NS7E ART TX -2932 KA9CUT MARCUS IL -2934 N1LWK KEN MA -2935 W7JDR JAMES MT " +
+  "-2936 KK6BJ BRUCE CA -2937 KA1VF ROBERT MA -2938 WB9G CHRISTOPHER NY -2939 AC2FA ROBERT NY -2940 KC4S RICK KY " +
+  "-2942 K2DEP STEVEN MD -2943 AD4J JIM GA -2944 N0GRM PETER MN -2945 W5OXM WILLIAM NM -2946 N1GQV GEOFF FL -2948 " +
+  "KD8QOW BRUCE OH -2949 W3TB TED VA -2950 KF7AXB ANDY WA -2951 N0MEM MATT KS -2952 NA5NM CHARLIE NM -2954 AE7US " +
+  "ROCKY OR -2955 K2RRM ROB NY -2956 W5FAR/SK FRANCIS NM -2957 KC2NYU PAUL GA -2958 N2NLY JASON AL -2959 KB1VXP " +
+  "JOHN NH -2960 KG4NIH GAYLON VA -2961 K5ND JIM TX -2962 N9GTM JIM IL -2965 KF6AWG TODD AK -2966 K1PYU LEONARD " +
+  "CT -2967 W8LGZ JIM OH -2969 AA7RX ROXANNE NE -2970 AD7XN MATT AZ -2971 K4CML COLIN VA -2972 KA3YAN BRAD SC " +
+  "-2974 KI0MH LLOYD NE -2977 KD4WOV TOM FL -2978 KC9KHG RANDY IL -2979 KJ6LOV FRANK CA -2980 N7DOC ROBERT MI " +
+  "-2982 N2DVD JOHN NY -2984 KF5RFG AL TX -2988 WD8CRQ ARMIN MI -2989 K7ON BRIAN AZ -2990 W4BWS DON AL -2991 " +
+  "NN7EE JEFF WA -2992 N0WL JON MO -2993 W4USF JOHN FL -2994 KK4LSG KEVIN VA -2995 K0PE CHRIS IA -2996 W9CGM " +
+  "GORDON LA -2997 W4TZM TOMMY NC -2999 ND9M JIM FL -3000 KM7O JOHN WA -3001 WB0PYF/SK RAY MO -3002 AB4KJ MIKE IL " +
+  "-3004 KB3ZHX BRIAN PA -3006 KF7ZPI JEREMIAH WA -3007 K3CC GILBERT PA -3008 WY4R JIM VA -3009 KI6PSU CHARLES CA " +
+  "-3010 KC4UMS TIM GA -3011 KI6PSV BARBARA CA -3012 W9CTW CRAIG IL -3013 W2MDW MATTHEW NY -3015 KB2HSH JOHN NY " +
+  "-3017 K4PHS PETE NC -3020 K6DMT SIDNEY CA -3021 AA1OF JEROME NH -3022 WA6OEF PRESTON CA -3023 N9BPY LAWRENCE " +
+  "IL -3024 KG4ZGA JEFF VA -3025 WB4RUZ BRIAN FL -3028 K5HG HERB TX -3029 W0CML JIM CO -3032 W0MRZ MICHAEL IA " +
+  "-3033 WU1V RICK MA -3034 KQ2Q BOB GA -3035 AF4B WILLIAM TX -3036 N0DA DAN OR -3038 W4JBB JOEL AL -3039 WA4ZOF " +
+  "TOM GA -3040 KA1KU DONALD MA -3041 KL7HI ROGER AK -3042 WM4P JOEL FL -3043 KM4DB DAVID NH -3044 WA1EDJ BOB GA " +
+  "-3045 AB0MO DON MO -3046 N8DEA DEAN OH -3047 KF7RBK TED WA -3049 N0IKD DOUG MN -3050 W6LAW PETE CA -3051 " +
+  "KC6UUT ERIC CA -3052 N5XRD RICHARD TX -3053 KD8IXP FRED MI -3054 W6DIZ PAUL CA -3055 N5GW GENE MS -3058 AB9SW " +
+  "WALTER IL -3060 W4AFA SCOTT VA -3061 K5TTE RANDY TX -3062 W3NCR JOHN MD -3063 N8RVE JOHN OH -3066 N2LK JOHN NJ " +
+  "-3067 KE4SND JOSE GA -3068 K9TRM TED WI -3069 W0GIN LUTHER ND -3070 WB7WVO JR MT -3071 K0TC RON MN -3072 " +
+  "KA0HVE DAN IA -3073 KB0ZLK TIM MO -3074 NO0N IRA MO -3076 K8MAZ MARK MI -3077 N5DRG/SK DANNY TX -3078 WT7D " +
+  "DANNY AZ -3079 KG0AJ JAMES CO -3080 W8AEF PAUL AZ -3081 KB2NGK DAVE NY -3082 N2WD ED CA -3083 AA4TG TONY VA " +
+  "-3084 K6DAT JON TX -3085 W2NTV SCOTT NY -3086 NC5G GEORGE TX -3088 K2WW DEAN NY -3089 KB7GL VIC WA -3090 " +
+  "WB4OMM/SK STEVE FL -3091 KB3VWK RAY MD -3092 KF7NLX TODD AZ -3093 K0JL JIM NE -3094 K6ZIZ CHUCK CA -3095 N6DGY " +
+  "JOE UT -3097 WV5E THOMAS TX -3098 N5XH JIM CO -3099 KI8R MIKE OH -3100 W2BPI GEORGE NY -3101 K9NRW BARRY IL " +
+  "-3102 WF0GMN GARY MO -3103 N0MPM MIKE IA -3105 AE5KA CHIP OK -3106 K1WHS DAVID ME -3107 K7TFC TODD OR -3108 " +
+  "NN5R RON TX -3109 K8CQA JOHN OH -3110 W5REJ GARY OK -3111 N4LA TODD NC -3112 N0ECK CORY MN -3113 KK6C DAVID CA " +
+  "-3114 KC9YKI JIM WI -3115 AC5SH TIM LA -3116 KA3LOC ERIC KS -3117 W6VFW TONY CA -3118 W4RQ RICHARD FL -3119 " +
+  "W5WIL DENNIS OK -3120 W3MLK MARTIN DE -3121 WI1G JOHN MA -3123 K9ZTV KENT MO -3124 AD7SU GEORGE AZ -3125 " +
+  "KD8FCB NED MI -3126 K0ZYV PAUL MN -3127 KU3V BILL PA -3128 KD0NEL MATT MN -3129 K8RCF RON MI -3130 WB5UDA JAY " +
+  "TX -3131 W9MC MICHAEL TX -3132 KA5T LARRY TX -3134 KE8P ANDREW OH -3135 W2LAC LARRY NY -3137 W1SFR STEVE VT " +
+  "-3139 KB5QFU MIKE TX -3140 N0HYD BURKE KS -3141 WV9K VICTORIA WA -3142 NZ1B LYLE FL -3143 AC5D SAMMIE TX -3146 " +
+  "KD8IE KEVIN OH -3148 W5CFI DUSTIN LA -3149 AA5CO BRUCE OK -3150 NC4AT JOHN NC -3152 WI2C JOHN NY -3154 WA2NYY " +
+  "MARK NY -3155 WK2T JOHN NY -3156 KF7MXL JULIE WA -3158 NN4K VADEN GA -3160 K2MJ KARL NY -3161 K6LS PHIL CO " +
+  "-3162 KF5NRO GEORGE TX -3163 KE4QCM THOMAS GA -3164 WB9NYI WILLIAM WI -3165 KG0YR DAVE MO -3166 KC9W RANDY TN " +
+  "-3169 KF5RAU MICHAEL OK -3170 KF7RPI JEFF OR -3171 KA1WXA STEVE MD -3172 N3GQ BART VA -3173 W5ROX ANDREW TX " +
+  "-3174 WE2F MATTHEW NJ -3175 WS9E JOSEPH WI -3176 KI4WXI MICHAEL TN -3177 KV6Z BILL OK -3179 WN3R RICHARD MD " +
+  "-3180 AB8OU ZEKE OH -3181 N5SHI DARRELL TX -3183 K5WLW WAYNE TX -3185 KG6EYC FRANK CA -3186 N3XV JEFFREY TN " +
+  "-3188 AK4SQ DANIEL VA -3189 WN8U MARK OH -3190 KD1KG BARTLEY ME -3191 WE0R CHARLIE MO -3192 K2SQS FRANK NJ " +
+  "-3193 N5JWM BILL TX -3195 W5RRP RON FL -3196 KD7MOG DAVID AZ -3197 W4ZSX STEVE FL -3198 WB7EUX TOM OR -3199 " +
+  "W2DSX JAMES NY -3200 AC0WQ CRAIG MN -3201 KE6K JOHNNY AZ -3202 KD8UFC BOB OH -3203 K7RVX MICHAEL UT -3204 " +
+  "KD2AEF JOSEPH NY -3205 W0ACB ALLISON MO -3207 W4TOL STEPHEN SC -3208 NB2I JOHN NJ -3209 N1KRT JOSEPH MA -3210 " +
+  "KC5NX MENASCO TX -3211 W4NML BILL ID -3212 N4RAY RODNEY AL -3213 W7VPV DICK OR -3214 N5BYG MIKE TX -3215 " +
+  "KC9WQR JEFFERY IL -3216 KA3PSO RON FL -3217 N3BQ JACK TN -3218 NG9I DAMION IN -3219 AB2SO STEVE NJ -3220 K4DFG " +
+  "DAVID FL -3221 K3RGY FRANK PA -3222 KG3W SCOTTY PA -3223 WB3IZF FRANK PA -3224 KB1NAL LEE CT -3225 K6RHT " +
+  "RICHARD CA -3226 W9JGH JAMES IL -3227 NF9E TOM WI -3228 KF5GLB JOHN TX -3229 N6MST MIKE CA -3230 AA5XO STAN TN " +
+  "-3231 AI6O EDWIN CA -3232 W1AON DAVID MA -3233 K4FZG CHUCK NC -3234 KC2ZBZ DON NY -3236 AF7DN JERRY ID -3237 " +
+  "AA6RE DAVID CA -3238 KT1K BOB MA -3239 WB4NIU JAMES VT -3240 KI4QMK JOHN FL -3241 KF7WNS GARY OR -3242 NV1W " +
+  "JOE MA -3243 WK4LR ROD FL -3244 W3UEC STEPHEN PA -3245 N5NK RONDEL TX -3246 W9DLN DAN WI -3247 NX1K MARK WI " +
+  "-3248 WA3YLQ JAMES PA -3249 W0SOC ND TX -3251 KC2ZFO BILL NY -3252 W4EJV JAMES TN -3254 K8LL STANLEY OH -3255 " +
+  "K4VLP DARRYL FL -3256 W5VTC SCOTT TX -3257 WA5TYJ/SK DENIS NM -3258 KB9ZLK PETER WI -3260 K7QAT DAVID AZ -3263 " +
+  "KG0RN STEVE CO -3265 NS3C RICHARD CA -3266 K4OD BEN NC -3267 KD0MOA JOHN CO -3269 N3IOD WILLIAM DE -3270 KC9EE " +
+  "GARY IL -3271 N0OFG JON KS -3273 NE5MO NEMO TX -3274 KK1MM MIKE VA -3275 N4ESS RICH FL -3276 N4PEG PEGGY FL " +
+  "-3277 K4JK JAMES VA -3279 WB0MM MARK MO -3280 N4OI KEN NC -3281 AK4JL RONALD SC -3283 K2ALS STEPHEN NH -3284 " +
+  "W4AGT ALLEN NC -3286 N7ORT CARLA OR -3287 K6FA DAVID CA -3288 W0ILC DAN IL -3289 KD8OW BILL OH -3290 N8ERC " +
+  "GORDON OH -3291 W5SOC NM TX -3293 WB2RTA JON NY -3294 WA8BDA BILL MI -3295 K0FNS FRANK CO -3296 KD2ABK HOWARD " +
+  "NY -3297 K0MIS MICHAEL CO -3298 KD2UBJ RICH NY -3299 KB3SAR JASON NY -3303 KG7DRO DAVID ID -3304 KC9PDX KEVIN " +
+  "OH -3305 AG2O MIKE NY -3306 KG4BEG JOHNNIE SC -3307 K0BOG CHUCK CT -3309 W0PZD DICK AZ -3310 K4MLP MALCOLM AL " +
+  "-3311 KE7RTV STEVE NV -3313 W3TU RONALD PA -3314 AE7TG ALLEN WA -3315 WC3K JAY VA -3316 N8HN STAN MI -3317 " +
+  "KC9YCX WAYNE WI -3319 WT5ZZ DOUG AR -3320 KD4EE SCOTT KY -3321 W9VHL KENNETH MO -3322 KD7QJL JOSH OR -3323 " +
+  "KC9WIP DAVID IN -3324 N1DAY DAVID CT -3325 W4CWA FRANK NC -3326 K7DNH DALE NV -3327 WQ5RP STATE KS -3328 KY4AS " +
+  "JOHN AL -3330 KK4FQB TIMOTHY NC -3331 WA4NOT JIM NC -3332 AE0DI DAVID IA -3333 KE5HYA JOSEPH OK -3334 K1IX " +
+  "FRANK MA -3335 N1UYU BILL ME -3337 KA2EMZ BILL NJ -3339 KB1HYR BRETT NH -3341 WA1AR ALAN MA -3344 K7ROH TOM ID " +
+  "-3345 KE9DR BERT AR -3346 N3IJW SEAN VA -3347 KL3TY DANIEL AK -3349 NB7B GARY UT -3351 KB1UTB NEWTON MA -3352 " +
+  "AC9GK STEVE IN -3353 KF5NBB GEORGE AK -3354 KA3YAA ED PA -3355 KL3DM DEAN FL -3357 N5STS AARON TX -3358 N3FZX " +
+  "KEN MD -3359 WB0CFF/SK CARL MN -3360 KN6Y STEVE CA -3361 K9EEI JIM IL -3362 KD8GBK RALPH MI -3363 K0FHG ROBERT " +
+  "MO -3364 AD0IU ROB CO -3365 K8CIX ROGER NV -3368 WB7DKZ ANDREW IL -3369 KE4RG KENNETH VA -3371 N0MN RICH SD " +
+  "-3372 KJ4CIA NEIL FL -3373 N3BHM MATT NJ -3374 W5EMP JAMES OK -3375 W0PSK DON KS -3376 N1IVY MIKE ME -3377 " +
+  "KJ3Q AL FL -3378 W8TGD THOMAS MI -3379 NN4E DAVE TN -3380 K4DGH DAVE FL -3382 AE7TE JONATHAN WA -3383 KG7IZX " +
+  "HENRY NV -3385 KB6CWO ALLAN CA -3386 AB1LT BOB MA -3387 KQ3Z BERNIE PA -3388 K3PID RON WI -3390 AC0ZU GENE KS " +
+  "-3391 KC5ENZ JIM TX -3392 AJ1DM JOHN RI -3393 W5HEH AJ AR -3394 WB8HF BILL MI -3397 W5RIR ROBB TX -3398 NY1Z " +
+  "BUD NH -3399 N7IGK DONALD WA -3401 K0RLR ROB MO -3402 K8ARY JIM SC -3403 AB9TC PATRICK IN -3404 W5KBD DAVID TX " +
+  "-3405 WA1GOV ARTHUR MA -3406 W5YB ALEXANDER TX -3407 WW2PT PAUL TX -3408 N4IDH ALTON AL -3409 KC2YNC LOUIS NJ " +
+  "-3410 KI6J STUART CA -3411 N2VWP ROBERT NJ -3412 AK4NY THOMAS GA -3413 KB5UJM ROBERT TX -3414 WB4JLD BOB TN " +
+  "-3415 KD0HGI FRANK NE -3416 K4NE PHIL VA -3417 KC4N EASTERN VA -3418 KC2YKD FRANKIE NJ -3419 W4FLN FRANK FL " +
+  "-3420 KA3PKS VERNA TN -3421 AC8RG WALT OH -3422 KD9BPY RICHARD IN -3423 KX4JM JERRY NC -3424 KC8AZB CHAD KY " +
+  "-3425 NG9D LYNN IL -3427 W5NZ MARK AL -3428 W9JFB JIM IL -3429 KD2FVG ALLEN NY -3430 NO1R STEVE NC -3431 KO4CN " +
+  "MARTY FL -3432 W9OCC SAMUEL IL -3433 KE7QO RICHARD WA -3434 W5NIC NICK NM -3435 W7GS GLENN NC -3439 KI4WRD " +
+  "SCOTTY FL -3440 K7CWQ LOREN OR -3441 NA6MG DAN CA -3442 NV2L STEVEN NY -3444 KC4LRR RJ TN -3445 N6OZI ORVAL CA " +
+  "-3446 W4XR GLENN VA -3447 W1DSA DAVE ME -3448 K4EHB ROBERT TN -3449 K3ZV JOHN NJ -3450 KC3AFY VINCENT PA -3451 " +
+  "AB1WH AMY VT -3452 KB1IAI PAUL PA -3453 KM4T BARRY SC -3455 AA9DL DAVID IN -3457 N5SWE ROY TX -3458 KV4RH " +
+  "BENJAMIN SC -3459 N2END LOU NJ -3460 KZ5W BRAD TX -3461 N8NB DAVE OH -3462 N0XC STEVE WI -3464 WB6SEL VIC CA " +
+  "-3465 K9OZ BRUCE AR -3466 N8NSA PHIL MI -3467 AK4JA BOBBY GA -3470 WA5SAT STEVE TX -3471 W1WMG THOM ME -3474 " +
+  "WB2LQF/SK STAN NY -3476 KC9UTM RANDY IL -3477 KR2Z RICHARD NY -3479 K7MVT MARK ID -3481 KE4PT KAI FL -3482 " +
+  "KG4LLQ KEN NC -3483 AA4ER JERRY GA -3485 KT4FQ JIM TN -3487 N1NUH JOE CT -3488 KD7ETK JAMES AZ -3489 W4HAY " +
+  "HERMAN TN -3490 N9NBC ANDREW WI -3491 KA6ROD ROD CA -3492 N8OT PAUL OH -3493 NK1N GLEN NJ -3494 K0HEA HERBERT " +
+  "CO -3495 W0CLK WAYNE MO -3496 AI4CO RANDALL FL -3498 N0FN NEIL IA -3499 KC3BOG JOHN MD -3500 N5XTC SCOTT TX " +
+  "-3501 KK4UTO STEVE KY -3502 KC1BTA JASON MA -3503 W9BGJ BRIAN IN -3504 KC1BDE CHRIS MA -3505 KB5ZCS MICHAEL TX " +
+  "-3506 KG7GPG KELLY OR -3507 WD8NZP MARK WI -3508 N1SP RANDAL VT -3509 W8SFC SID OH -3510 KC3RN KEVIN PA -3511 " +
+  "W1EME PHIL MA -3512 NR3P PAUL MD -3513 N3DCP DOMINIC DE -3514 N9OL JOHN IN -3516 K2ARM PETE NY -3517 WA8AXF " +
+  "DAVID MI -3518 W7SAG JOHN ID -3519 K4ZPF STEVE GA -3520 WR5J CURT WA -3521 N8DNA MIKE OH -3522 KA5QQA ROBIN TX " +
+  "-3523 K2HT DICK MO -3524 N2WG WILLIAM NC -3525 NK4I TIGHE SC -3526 AB6YA WARREN CA -3528 WE2M PAUL VT -3529 " +
+  "AC6KD PETER CA -3530 KD0FKI LUIS CO -3532 K2KGJ JULIUS NY -3533 AJ4JA AL FL -3534 WD4EX VAL GA -3535 KB8XG " +
+  "DAVID MI -3536 AA0RQ BILL CO -3537 W3TTT/SK JOE MD -3538 W8MDG MARK OH -3540 W4EMM EDWARD FL -3541 W8ZNX MAC " +
+  "MI -3543 N4DLT DAVID NC -3545 AG5I DOUGLAS MI -3546 N4OW AL FL -3547 K9YF GREG WI -3548 WS1K JOHATHAN MA -3549 " +
+  "K8JCR GARY OH -3550 W8QIL HERBERT KY -3551 KF7VQO/SK GARY MT -3552 KD2FUJ CHARLES NY -3553 W3ZW DREW PA -3554 " +
+  "KB9MHH CRAIG IL -3555 KE6EKH JOHN CA -3556 KG6LI MARK CA -3560 KJ1J JOHN NH -3561 WF7T BRAD TN -3562 KK6CHF " +
+  "JEFF CA -3564 KM0U TERRY MN -3566 KB0CIG BRIAN NY -3567 N3SUS EDWARD MD -3568 KG4MSR MICHAEL TN -3569 N9MHQ " +
+  "BOB WI -3571 W6PHO DAVID CA -3572 NK9G RICK WI -3573 N1RR CHARLIE MA -3574 KE1L SHIRLEY MA -3575 KA6B ERWIN UT " +
+  "-3576 WI5H CURTIS TX -3577 KM4MK ROB GA -3578 K8WXA JOSHUA OH -3579 KE4INM JIM FL -3580 K7QO CHUCK AZ -3581 " +
+  "KK6GXG JON CA -3582 AE4BL BUDDY AL -3583 N6IET RICHARD CA -3584 AK4MT MIKE VA -3586 K5OSA DOC OK -3587 W1TEF " +
+  "TOM SC -3588 KC7DM JOHN OR -3590 NQ7K MIKE AZ -3591 K1GTS GREG NH -3592 KF5TWJ JEFF AR -3593 AF7ON MIKE AZ " +
+  "-3594 K0RGI JIM WI -3595 N2GRI COREY NY -3596 K3MRK MARK PA -3597 K4NC MARK NC -3598 K7IP DOUG WA -3599 " +
+  "N8XX/SK HANK MI -3600 KI4QIT GEORGIA PA -3601 KB4QNR BOBBY KY -3602 WB5K JAY TX -3603 KE5MOX BILLY TX -3604 " +
+  "KW4GF ED VA -3605 KI4SII POWELL KY -3606 KM6OP JON MA -3607 KX5J LEE LA -3610 NA1O ROBERT CT -3611 WF7BSR " +
+  "RAYMOND AZ -3612 KB1RWI JOHN NH -3614 AE4VQ SCOTT KY -3615 KB3ZMB DANIEL PA -3616 W4KLY PAUL GA -3617 K5ATG " +
+  "AARON OK -3618 KC3FHJ SHIRLEY PA -3619 KG7NSP JOHN AZ -3620 K4WRZ GLENN NC -3621 WN1A JIM MA -3622 KG4YAZ JOEY " +
+  "TN -3623 AD0LI JAMES CO -3625 N8NK CHUCK MI -3626 N4IVE DAVID NC -3627 W1EM ROGER MA -3628 N7FN FRANK OR -3629 " +
+  "KD2GLL WILLIAM NY -3630 W2SH CHARLES NJ -3631 KD9EHB GREG WI -3632 W8ARC ROBERT WV -3633 KK4GSQ ADAM KY -3634 " +
+  "N4TMM JAMES GA -3636 KI4EZL STEVE NC -3637 K8TJ TIM MI -3638 NM1W JIM NH -3639 K7KMR KEVIN UT -3640 W1FOX " +
+  "BRIAN FL -3641 N2GDS HOSS NY -3642 W6GYC MICHAEL CA -3643 KD8EZS KEVIN WV -3644 N4CCB CLIFF TN -3645 KD8RNF " +
+  "ERIK OH -3646 KC1ACL STEVEN RI -3647 AA0GL MARSHALL WY -3648 N4IN DAVID KY -3649 KD7HZQ JAMES AZ -3650 NF5U " +
+  "JERRY TX -3651 AB7MP MARK WA -3652 N8YA DEAN OH -3653 AA7XP HERBERT OR -3654 W5QLF JOE TX -3655 N0CVW CHARLES " +
+  "KS -3657 N8EK TIM AZ -3658 K1XS KEN CT -3660 KJ4OYM STEPHEN TN -3661 KF7ZVL KELLEY AZ -3662 KC0EEP TORI MO " +
+  "-3663 AF7YZ COLE ID -3664 WX2I BOB NJ -3667 K4JGA JOSE FL -3668 KG4JZJ JACOB AL -3669 WA0ZMF VERN MO -3670 " +
+  "KC9KWS AL MI -3671 KJ4UDD NEAL AL -3672 K0GBY ROBERT CO -3673 KC1NN RANDALL NY -3675 W1CX CAID VT -3676 AD4CJ " +
+  "TIM TN -3677 N8QC GARY MI -3678 AD4XX JIM NC -3679 AB5SS JOHN TX -3680 N5BGZ MIKE TX -3681 W3ATB TIM NH -3682 " +
+  "K4QY JEFF GA -3683 K4RHG RON FL -3684 WA1TE SEAN MA -3685 KC9UL CURTIS IL -3686 NS6X JOHN CA -3688 AD0DA BERT " +
+  "CO -3689 W3LES LESTER PA -3690 KB9EWG DAVID WI -3691 KE4BFI ANDY TN -3692 KI4SXT MICHAEL KY -3693 KD1W TIM NH " +
+  "-3694 K5EDG ED TX -3695 W0CD JAMES KS -3696 N0CSM CRAIG VA -3697 WD4MRT ROBERT FL -3698 KC8TVW STEVE OH -3700 " +
+  "KO9V ROBERT NC -3701 WN9A LARRY IN -3702 W4JOV RAY AL -3704 KG1GEM TIM TX -3705 KA2R MARTY NY -3706 KN0KN KARL " +
+  "CO -3707 AA0VE JOHN MO -3709 K9FS ROBERT IL -3710 WB7UBC GREGORY OR -3711 K1SWL DAVE NH -3712 W8NKN LES MI " +
+  "-3713 W4RL ROBERT FL -3714 KV1E JACK IA -3715 KG4SDR GRANT GA -3716 K0DED TIM TN -3717 W4GDX MIKE TN -3718 " +
+  "N3AAK ROBERT PA -3719 AF4NC THOMAS PA -3720 WB3U BETSY PA -3721 KE3QC THOMAS PA -3722 KB3OXW JACK PA -3723 " +
+  "W8RDG RONALD MI -3724 N4ERO CARL VA -3725 K0HAN MICHAEL ND -3726 K3JAE JOHN TN -3728 K4EGK GARY MO -3729 " +
+  "WB9SFG RICHARD TN -3730 KB1M WALTER NH -3731 KK6ZRA RON CA -3733 K3CUU DONAL DC -3734 N0DLR DONALD MN -3735 " +
+  "AG6LG STEVEN CA -3736 W4DNN DENNIS FL -3737 KX5U ALLEN FL -3739 NS8B TIMOTHY OH -3740 KG5JVF BYRON MS -3741 " +
+  "KF7ADK JASON MT -3742 WB2HLM WILLIAM NY -3743 W8BOX TOM OH -3744 NF1R CLAYTON CA -3745 W1HFG JOHN MA -3746 " +
+  "W1CPR CHARLIE MA -3747 KI8I DAVID WV -3748 KC1EOQ TIM MA -3749 N2ULY PAUL NY -3750 KJ4RV CHARLES NC -3751 N2EI " +
+  "SKIP NJ -3752 NO2D PETE CO -3753 AF4LB DANIEL VA -3754 K5JYD/SK WAYNE TX -3755 KU9N BILL IL -3756 W7HBO JOHN " +
+  "TN -3757 KK5R BOB KY -3758 KQ7TJ TOM NV -3759 W9FIZ BARRY IN -3760 N2PAD PETE NJ -3761 AC5A LONNIE LA -3762 " +
+  "KC1FDG LUKE ME -3763 KI7CMN SCOTT WA -3764 KK4KO JOHN AL -3765 WV8PR PAUL WV -3766 WB0RMK SMARTS MN -3767 " +
+  "KB0FXK TERRY MN -3770 KF6FVD JOSEPH CA -3771 W5UAA GUY TX -3772 W2PL PHIL FL -3773 W5TMP TERRY LA -3774 N7KM " +
+  "KEN UT -3775 AC4MP CHRIS FL -3776 KB5ZIW DAVID TX -3777 KI4EZK CHAR NC -3778 WD6CHC CHUCK NV -3779 KM4BPE " +
+  "BRIAN FL -3780 N0RZ CHARLES KS -3781 K8UDH BRUCE NE -3782 AE4RM ROGER FL -3783 KC4BLL TONY FL -3784 K3CKO " +
+  "ROBERT NY -3785 KG5NKW PAUL TX -3787 NL7HH DON AK -3788 KC1DPA CHRIS ME -3789 N4DT DANNY SC -3790 KE9PO DAVID " +
+  "FL -3793 KK4ITX JOHN FL -3794 N6MRS MICHAEL FL -3795 KK3Q FLOYD FL -3796 WB4BIN DAVID TX -3797 KC9PFX GREG IN " +
+  "-3798 AF5XH PHIL AR -3799 NV5S JIM TX -3800 NS5P ROBERT TX -3802 WB2U VICTOR MD -3803 K3KWB KIRK MD -3804 " +
+  "N1KTJ KEVIN SC -3805 KI4VH JIM GA -3806 AC4PA PAVEL GA -3807 AI6PA JASON FL -3809 K9ICW JEFF WI -3810 WR7O " +
+  "DOUGLAS UT -3811 KN3O EVAN PA -3812 N4MJ GLENN TN -3813 NQ9A CAROLYN WI -3814 WA4RG RICK GA -3815 KA5FVG BOB " +
+  "TX -3817 KE8EYZ RON OH -3818 KH6DL CHUCK HI -3819 KK9JEF JEFF IL -3820 WF2S STEVE NY -3821 WC3T RICH PA -3822 " +
+  "KI0AD JIM CO -3823 K5DOA DARWIN WA -3825 KB4RGK PAUL FL -3826 KC3ANQ STEVE PA -3827 WR4I DENNIS VA -3828 N5DUX " +
+  "TOMMY TX -3829 K4EDS EDDIE TN -3831 N8NM STEVE MI -3832 K7WXW BILL OR -3833 K5IX DAVE TX -3834 NI9M DAVE IL " +
+  "-3835 WE4GA JERRY GA -3836 KE9AJ JOE IL -3837 KF4ILV ROBERT FL -3838 WB4FUN DELMARVA DE -3839 WV0H MYRON CO " +
+  "-3840 KB0LCO LAWRENCE MO -3842 AC8WB JEFF OH -3843 KC9THA TORRE IN -3844 W7SWB JOHN WA -3845 K5BIU JEREMY LA " +
+  "-3846 KA4PNE YISRAEL FL -3847 N2BR BOB TN -3848 KK4KT BOB FL -3849 KC1GSL MARCUS MA -3850 KK4Z SCOTT GA -3851 " +
+  "AC8YE LARRY OH -3853 W3GWM GEORGE PA -3855 N8PZR WALT OH -3856 KC2FKM JUAN TX -3857 AD4PM BOB NC -3858 W8SOO " +
+  "KEN TN -3859 N4EEV MIKE GA -3860 K4RDH ROBERT KY -3861 KN4BDR OZ GA -3863 KR9WTF KIRK TX -3864 WA7WJR WILLIAM " +
+  "WA -3865 AB8SI DANIEL OH -3866 K3JZD JODY PA -3867 W9KKQ TOM IL -3868 KD5OSN KIRK NC -3869 KG5HCF DAVID AR " +
+  "-3870 K5KCK KYLE OK -3871 N1RKA EMBRY GA -3872 AE4ZR DAVID SC -3873 WQ2E JACK NY -3874 KI8FV STEVE OH -3875 " +
+  "N7QS DOUGLAS WA -3876 KK5MT DAVID TX -3877 N1NRD MORRIS MS -3878 W9BRI STEVE IN -3879 KI4STU DETRICK VA -3880 " +
+  "K8DHH JOHN MI -3881 AC4WL NICK KY -3882 AA5EM CHRISTOPHER OK -3883 NG7W MATTHEW WA -3885 AF7UA PETER WA -3886 " +
+  "NR9R MICHAEL IN -3887 K1LHO MICHAEL CT -3888 K9QEW DARYL IL -3889 KI3T JOHN PA -3890 KC1BJT GEORGE CT -3891 " +
+  "KC7FCW HEIDI WA -3892 KC0O MARLIN PA -3894 W2RBA JOE NY -3895 KA3ZOF DANIEL PA -3897 KK4BFN KEVIN FL -3898 " +
+  "AG7BW MARK AZ -3899 KI7FQ MIKE CA -3900 W4NLT ANDY VA -3901 KE2YK GARY NY -3902 W7PAZ DAN AZ -3903 K4YFH JAMES " +
+  "NC -3904 N4MJG JACKIE TN -3905 KB4JHU MICHAEL TN -3906 KD2NEU ATINDRA NJ -3907 WB2EWU JAY PA -3908 K5KIP KIP " +
+  "VA -3908 AK4HA GLENN KY -3909 N4GFH GEORGE TN -3910 N8EU JACK OH -3911 W2ABO JOHN NY -3912 NB8F ANDREW MI " +
+  "-3913 WB4DBO BILL AL -3914 W6MZ PAUL CA -3915 NE2B BRIAN NY -3916 KH2SR JAMES CA -3917 K0STX TODD KS -3918 " +
+  "AD7EU PETER WA -3920 KM5BJ MARK MS -3921 KI7LW PAUL AZ -3923 AG4ZA PAUL KY -3924 NA3NA JOHN NH -3925 N1PZB " +
+  "GARY FL -3926 NB0X MATTHEW CA -3927 W5APL ALBERT TX -3928 KI8AS TOM MI -3929 N0MII JEFF MO -3931 NP2OR JACK FL " +
+  "-3932 WA6BTK STU CA -3934 N3MLB CHRISTOPHER PA -3935 WR5U MICHAEL LA -3936 W0TG BILL TX -3937 K5KHK KARL NY " +
+  "-3938 W2CPO DAVID FL -3939 WA8PYR TOM OH -3940 K4SNE MARK AL -3941 W4EMB ED TN -3942 KE4ZF CHAD NC -3943 " +
+  "KC7DUU JACK AZ -3945 WA9TUT DIRK IL -3946 KE4GVO JIM VA -3948 K0EMT BRYAN MO -3949 KF4WCE DAVID AL -3950 AI5NU " +
+  "BRIAN MS -3951 KI7MDI RANDY AZ -3952 KC6CNN/SK GERALD TX -3953 KI7DPP DAVE WA -3954 WT4U BRENT TN -3955 N5CQU " +
+  "JOHN MA -3956 K8EJU LARRY OH -3957 K2PHD DOC NJ -3958 KE4PSF RAO LA -3959 N0SUR PATRICK CO -3960 W6JPG JOHN CA " +
+  "-3961 N4IAG STEVE VA -3962 AD4CW MARC TN -3963 KA1FSX KARL PA -3964 W8AKR DAVID OH -3965 N0SSC STERLING MO " +
+  "-3966 KJ5REX CHANDLER TX -3967 N0MO MICHAEL IL -3968 K4HID JOSEPH VA -3969 KD9FRR FRED IN -3970 WA2SWX DON VA " +
+  "-3971 KC8ARO JOHN MI -3972 KF5DDR DARREL AR -3974 N0LZF MICHAEL MN -3976 W8ZY MIKE CT -3977 KW1V DAVID CT " +
+  "-3978 KC9TR JEFFREY IN -3979 AK4QQ CHARLIE CO -3980 W0HGW JAMES CO -3981 N7ECV DERRICK WA -3982 W4SPR STEPHEN " +
+  "FL -3983 NZ1J DAVID CT -3984 K4KBL JERRY GA -3985 N3PM MIKE PA -3986 N0RQV TED CO -3987 W0ITT GARY MO -3988 " +
+  "AA8WQ PAUL OH -3989 KB5RXL JOHN TX -3990 K4DME DAVID VA -3991 KC0CGR ROBERT SD -3992 KN4GEO TERRY TN -3994 " +
+  "KP4MD CAROL CA -3997 KB3RCO MICHAEL PA -3998 AH6V JEREMY HI -3999 W4CHI RONALD NC -4000 N2ADC GARY NY -4001 " +
+  "N7WJ JOSEPH AL -4003 KU5M JOE OK -4004 WB5CTS STEPHEN OK -4005 W5CCP CRAIG OK -4006 KA0OBI STEVE MN -4007 " +
+  "KA9QAT JOE IL -4008 KI4OVR TERRY TN -4009 W1HMM HARRY NH -4010 K3GDS SCOTT PA -4011 KD2GIO EDUARDO NY -4012 " +
+  "AA9BD RANDY IL -4013 W7RX SCOTT OR -4014 N0JBF RICHARD MO -4015 N5OFE GARY TX -4016 W7FEP FRANKLIN AZ -4017 " +
+  "KM6JMR AL CA -4018 NR7Y BRIAN OR -4019 K9EX KENT NC -4020 KD9FPC TOM WI -4021 W4KRP LOUIS FL -4022 N6STA MIKE " +
+  "CA -4023 KK6REN ANDREW CA -4024 KB0ETC BRIAN SD -4025 AA4SB SHANTEL TN -4026 N3CI DAVID OK -4028 K5UP GLEN OK " +
+  "-4029 K9ARR ERIC IL -4030 W1ASP JASON NH -4031 KD5RJZ MIKE OK -4032 ND8MS MARK MI -4033 K6ESS ED CA -4034 KG4B " +
+  "JAMES FL -4035 W1ND GLEN ME -4036 W1WSO TOM WY -4037 K5KGK KENNETH TX -4038 KG4ZSB ROBERT SC -4039 NM5TW " +
+  "THOMAS NM -4040 N4KEZ PHIL MD -4041 K8KDD KEVIN WV -4042 WZ2N GREG VA -4043 W8VOS KEVIN MI -4044 KD0STU TERRY " +
+  "NE -4045 W8BUD/SK BUDDY MI -4046 KG5CMS DON TX -4047 N5MEP LARRY AR -4048 WF1M BOB FL -4049 KI4LLA DARRELL VA " +
+  "-4050 KC7ZDB GREGG WA -4051 K9HE JOHN FL -4052 AC2XQ DON NY -4053 N9WKE BRUCE IL -4056 WE7G WAYNE AZ -4057 " +
+  "KG5OWB TERRY TX -4058 WZ0W SCOTT MO -4059 K7GJT GARY WA -4061 KM4ZS JON KY -4062 KE0FXN JOE MN -4063 KI6M " +
+  "JOHANNES CA -4065 K8CPT CLYDE MI -4067 N5VMO PATRICK AR -4068 N2RIC RICHARD NJ -4069 KR8P BRAD MI -4070 KC5DCT " +
+  "TIM TX -4071 NJ4Y MATTHEW FL -4072 NG3P GWEN PA -4073 AE4Y KENT GA -4074 K2LK RICH NY -4075 KJ7AKX RAVINDER WA " +
+  "-4076 WA4GSD DAN VA -4078 KD5ALD FRANK LA -4079 KD9BYW JOHN IL -4080 N3KZK TODD PA -4081 N2VXZ WILLIAM TN " +
+  "-4082 NK3D JONATHAN MD -4083 K7III JASON WA -4084 K7UDG JIM WA -4085 NQ8T STEVEN OH -4086 KG4WPD TOM GA -4089 " +
+  "K4JAZ PAUL AL -4090 K5VC JERRY TX -4091 K9IA CHARLES FL -4092 AC7FF DAVE AZ -4093 KB8HOC RYAN OH -4095 KX6A " +
+  "MICHAEL CA -4097 K5OAR PATRICK OH -4098 AA5TN GORDON IL -4099 W9YAP KEVIN IL -4100 N5CMA MARLIN MS -4101 W5GJT " +
+  "GENE TX -4102 W4YFJ ROBERT VT -4104 N9YQJ RALPH MI -4105 KN4QEH CHARLES AL -4106 KA9P SCOTT IL -4107 WB2BNB " +
+  "GEORGE NJ -4108 K0FG FRED MO -4109 NC1WX BENNETT NC -4110 WB1GYZ BOB CT -4112 KF9LI NATHAN TX -4113 K5DUZ RON " +
+  "TX -4115 KI4IO JERRY VA -4117 W6NUC DAVID CA -4118 WO9B MIKE WI -4119 W5BIB STEVE AL -4120 K8RJW BOB OH -4121 " +
+  "W7AMF LEVI GA -4122 KG5QLS RICHARD MS -4123 AC1RU BRANDIN ME -4124 WB4SNU LARRY NC -4125 N4PGJ RON NY -4126 " +
+  "N7BVY STEVE WA -4127 KB9W DAN WI -4130 AE7IB DENNIS WA -4132 WA4AAK EVAN AL -4134 NT8N CHARLES OH -4135 KR7F " +
+  "DRAKE WA -4136 WC7CT RICHARD FL -4137 K9DRP DON IL -4139 WA4DOU/SK ROY NC -4141 KC9UUK SAM IL -4142 WZ6K RICH " +
+  "CA -4143 K4PU DENNIS GA -4144 WA5OBV PHIL OK -4146 AC8PL ULRICH MI -4147 KE0VMT LANCE MO -4148 KE8LTO KEVIN OH " +
+  "-4149 N9XA MIKE TX -4150 N2NUT TOM AL -4151 AD8DO YI OH -4152 AF6FB MICHAEL CA -4153 N6IV MARK CA -4154 KE8AOL " +
+  "JACK MI -4155 AJ7F TIMOTHY WA -4156 KN4TZV DARRELL TN -4157 W1NU RYAN MA -4158 WA5LSV LARRY TX -4159 KA3TTT " +
+  "AUSTIN PA -4161 W3AVP ALEX PA -4162 N4ARY AARON GA -4163 N1GKE MYRTON RI -4164 AG5AR WILLIAM FL -4165 KU9B " +
+  "MARK TN -4166 W3BH JIM PA -4167 WA2PIG RONNIE NJ -4168 K5AAA BILL TX -4169 KK4TSS CHRISTOPHER KY -4170 KD9BZD " +
+  "SETH IN -4171 KF8O RON OH -4172 K0AN WILLIAM MO -4173 N7ORS RICK WA -4174 KK4LW RICK FL -4175 KM4FOS JOHN FL " +
+  "-4176 KC7LHU ALLEN OR -4177 KE7ADD CHIP OR -4178 N9EET JAMES WI -4179 NF6R BILL CA -4181 ND6P JAMES CA -4182 " +
+  "W7GFW GREGORY WA -4183 AB8TI SCOTTIE OH -4184 W4EYZ JERRY AL -4185 WB0CLL ED OK -4186 KG6ZEL HARLEY CA -4187 " +
+  "KC7U DON ID -4188 N5PHT GARY IA -4189 AA9VJ STEVE MO -4190 K8RXB DAVID MI -4191 N0YMA TREVOR MN -4192 KB8RVI " +
+  "DAVID OH -4193 N4RRT DON PA -4194 KG5ZID HARDY TX -4195 NZ2I RICHARD FL -4196 K7XC TIM NV -4198 W0DCX DAVID MO " +
+  "-4199 AD0YM MIKE MO -4200 AA0EI GENE CA -4201 KC2EP KRISTOFER NY -4202 KN4QDE TRAVIS KY -4203 KQ5H GEORGE AR " +
+  "-4205 KI6AMK CHRIS CA -4206 W8UTS VERN OH -4207 W9ROZ ROSIE TN -4208 W3NV MIKE PA -4210 AK4LP BOB VA -4211 " +
+  "AA7YQ KEVIN MT -4213 K2KI BOB VT -4214 KF5OYI STEVE TX -4215 KH7AL ALLEN UT -4218 K5TSK JAMES AR -4219 KT8G " +
+  "JEFF MI -4220 KA4WYC JEFF SC -4221 AL3W JOHN AK -4222 KY6R RICH CA -4223 WB4HXF DICK GA -4224 NW0M MITCH MO " +
+  "-4225 KB4VU FRANK FL -4226 KN4CFD MICHAEL FL -4228 K2DDD DWAYNE FL -4229 KE0YMM BRUCE SD -4230 WA3INF DAVID VA " +
+  "-4231 KM4YZP HERB FL -4232 AE7VW MARK WA -4233 K4QZB JIM AL -4234 KD2NFS BOB NY -4236 K4CS WILLIAM TN -4237 " +
+  "N2DOE TONY NJ -4238 KC8CKZ VIKTORS FL -4239 K2DSP BILL NY -4240 AE7ZD JACK IN -4241 K1TXU DAVID CO -4242 AE8AT " +
+  "STEVE OH -4243 KE6LL RICK CO -4244 AC4NY JOE AL -4245 K4JDA TROY GA -4246 KI4RFU JOHN VA -4248 KB2VOG DAVID NY " +
+  "-4249 W2JVO JONATHAN NY -4251 KB7QHL DAVID AL -4252 W2HW CHET FL -4253 W8HF STEVE OH -4254 KB8ZUN JEFFREY OH " +
+  "-4255 K4NNK GARY GA -4256 KM8V JON OH -4257 WG6V RAY MI -4258 K3PP GLENN PA -4259 KJ4YM MARK GA -4260 W7GCY " +
+  "MARK TN -4261 W4REE RANDY KY -4263 KJ4JXT DUNCAN GA -4265 KM4SBQ NICKIE FL -4266 WU6P NIANFENG CA -4267 KC3MIO " +
+  "RICH PA -4268 KG6HUM ROB CA -4269 K3BOC MIKE PA -4270 NI4U MIKE VA -4271 KF7SEY TROY OR -4273 N6PAZ OSCAR CA " +
+  "-4274 AI6SL WOLFGANG CA -4275 K1ETA MICHAEL RI -4277 W7PAU PAUL OR -4278 N1BIV ROBERT PA -4279 K0NXV DON MN " +
+  "-4280 AE6PL PETER CA -4281 KD0LSY WILLIAM KS -4282 K5LIF CLIFTON LA -4283 KK4JOW DIANE NC -4284 AC9HP WAYNE IN " +
+  "-4286 KI4FRU THOMAS NC -4287 KR1SMA JOHN NC -4288 AF7T GARY SC -4289 KJ4BKR JAMES TN -4290 KL3JY JOSEPH AK " +
+  "-4291 W6IPA JC CA -4292 KG4TOM DIRK FL -4293 KA2DDI GEORGE NJ -4294 KB2RBA CLINTON NJ -4295 KD6IFG BLAIR CA " +
+  "-4296 AC2YD BEN NJ -4297 K1LB WOODY NV -4298 WB8FXJ WILHELM OH -4299 N9WVM JOHN IN -4300 N9DBJ BRUCE IN -4301 " +
+  "NR6T CLINTON CA -4303 K4ZRP LOUIS TN -4304 W5DT MARV MI -4305 W8CDC TONY MI -4306 KK0S BRUCE KS -4307 N7CQR " +
+  "DAN OR -4311 W4RK BILL MO -4313 KI7PTT NICK OR -4314 AK2S DONALD NJ -4315 KD0GY ARTIE MO -4316 AA2L ED MI " +
+  "-4317 W2CTX RON MA -4318 W8NSI JAMES MI -4319 N9NL NEIL IL -4320 AD0KH KARL MO -4321 WD0HBR TOM AL -4322 " +
+  "WD4CFN STEVE TN -4323 N9VJ CHARLES WI -4324 KW4UT JAMES FL -4325 N0ZIB ADAM MO -4326 W3JAP JAMES PA -4327 WB0P " +
+  "ARMAND KS -4329 AF1N RALPH VT -4330 N0EDM GARY MO -4331 K1RID EDWARD ME -4333 K7TRT DAVE MT -4334 W4FKM/SK " +
+  "CLAUDE TN -4335 W0ODJ JOSHUA MO -4337 NY0K GUY MO -4338 N8GZ DAVE OH -4339 W0DDD MIKE IA -4340 KX4UL GARY FL " +
+  "-4342 K9AO RICHARD FL -4343 NC6D DAVID CA -4344 AB5M SCOTT OK -4345 W9SAU DANIEL IL -4346 AK4ZV JASON AL -4347 " +
+  "N9YVU SCOTT IN -4349 K5MUG/SK CRAY TX -4350 KK6AKH FRANK CA -4351 AA3RT ROY PA -4352 W0KM KIRK OH -4353 KD7ICW " +
+  "BRAD OR -4354 N0GM GEORGE TX -4355 K6GTE MICHAEL CA -4356 WB0U LYNN MN -4357 K9CJM THOMAS WI -4358 W8VNZ MARK " +
+  "MI -4359 NA7CS CURTIS AZ -4360 KF0BOR CHRIS CO -4361 K3WHD DAVE NY -4362 W6SCQ ABRAHAM CA -4364 WA3TLT LARRY " +
+  "PA -4365 AG4CC/SK KAREN TN -4366 N3OS GARY FL -4367 KI4YZN WILLIAM TN -4369 KE0YGN RICHARD MN -4370 N8WQ ALAN " +
+  "OH -4371 W4QLF BOB AL -4372 KS4NS JOE AL -4374 KC3GPM DAVE PA -4375 KO4CVU STEPHEN TN -4376 W1BAW BRUCE RI " +
+  "-4377 AC1KI BRENDAN MA -4378 NW8G JOHN MI -4379 KO4DFJ LAURA GA -4380 W2ITT ROB NY -4381 WB8BCU MARK IL -4382 " +
+  "N4CTR CHARLES VA -4383 KB4LOA HECTOR NC -4384 KD4MSR SCOTT GA -4385 AD5RX JON CA -4386 AG5AY JERRY LA -4387 " +
+  "W8ADW AARON OH -4388 N0STP PETER MN -4389 KN6KHZ BLAINE CA -4390 KT4VK HILLARY FL -4391 W8OQ DAVID MI -4393 " +
+  "AB4CZ JAMES GA -4394 KJ7RIE WILLIAM WY -4395 KI7VEM KEN OR -4396 WD0CFH JACK KS -4397 W0DF DAVID MO -4398 K7QB " +
+  "BOB IN -4399 W0KFG RICHARD MN -4401 N3JWJ DARRELL FL -4402 KB2RSQ PETE NY -4403 W2KS KEN NY -4404 K2EU DAVID " +
+  "NY -4405 KN4UFB JOEL NC -4406 N8BZN DON MI -4407 W5OTR CHRIS TX -4408 KN4UNO CHRIS VA -4409 W7BWC JIM VA -4410 " +
+  "W4ED BOB GA -4412 K0GWR GIL CO -4413 AE4JB WILLIAM FL -4415 AD2BE HAROLD NY -4416 N5NYB JAIME TX -4417 KE0LUA " +
+  "SHAWNA MO -4419 WB2O GREG TN -4421 N8TGQ RICK OH -4423 WB7GR GREG WY -4424 KD5TXX ED KY -4425 KC1NYE KEITH NH " +
+  "-4426 KO4MNY ROBERT TN -4427 NN3E KEVIN MD -4428 W7ZDX LARRY WA -4429 WB6GGO ERIC CA -4431 N3GTY WILLIAM NC " +
+  "-4433 W3SI WILLIAM FL -4434 NR5N RANDY WV -4435 NW9T SAM IL -4436 AD8WR DAVE IN -4437 N3AZB DENNIS MD -4438 " +
+  "AI5CY PARK MS -4439 W1VKE VIN MA -4440 AC9UV JOHN IL -4441 KK7SS DAVID WA -4442 WX9U PETE AZ -4443 N0SMX " +
+  "DENNIS FL -4444 N0RSR ROGER AZ -4445 NI0CK NICHOLAS CO -4446 N8OI GARY OH -4447 KD2OAP JANE NJ -4448 KC8GTE " +
+  "KELLY MI -4449 N0REA RAY IA -4450 KJ5W BERT TX -4451 KD9NNZ CINDY IN -4452 WB0ISG DON AR -4453 WA9FZP PHILLIP " +
+  "WI -4454 K4EQ DALE MO -4455 N3RF LORN PA -4456 NA3E ERICH NY -4457 N1AU JOHN MA -4458 W7CBR CHARLES AZ -4459 " +
+  "WA6AAI STAN KS -4460 KD2RKN JASON SC -4461 W0KKR GARY IA -4462 N4ETN DRU TN -4463 W7SKH SUE AZ -4464 KK4SW " +
+  "STEVEN TN -4465 AI4PL JAMES OH -4466 AI8AI AI OH -4467 KW4WL LYNN GA -4468 KJ7YHY ERIC UT -4469 KI5CDC BOB TX " +
+  "-4470 W7RPK PEDER OR -4471 WA3RSR KEN TX -4472 K1CKD ASUNA CT -4473 KQ0E RON MN -4474 KC2WRG JOHN NY -4475 " +
+  "N3XC THOMAS PA -4476 N8SBE DAVE MI -4478 W0JMW JEFF KS -4480 KH6DS DANIEL HI -4482 KK4EVJ ED TN -4483 K5VQN " +
+  "GREER TX -4484 KE8JWB RANDALL MI -4485 N8ZVX BOB MI -4486 N3DRL DAVID MD -4487 AC3D SCOTT TN -4490 W8TEE JACK " +
+  "OH -4491 AC8XU JON OH -4492 AC9YV ROBIN IL -4493 NN9K PETER IL -4494 W4STT SHAWN FL -4495 WD2T ALEXANDER NC " +
+  "-4496 KN4ONH MITCH NC -4497 N4BC DICK VA -4498 N9YPN TONY IL -4499 KD0HBU ADAM MN -4501 W3OY RAY PA -4502 " +
+  "KD9KHA ANDY IL -4503 W7LB MARK WA -4504 WT3C TOM MD -4505 K9NUD STEVE IL -4506 NA0F LARRY MN -4507 AC1KM " +
+  "PATRICK NH -4508 K2GDB GAEL NY -4509 K7RUT BRIAN WA -4510 K1CHT CHET MA -4511 N0JRK JOHN MO -4512 N4KES " +
+  "GREGORY FL -4513 K4CAB DEWEY VA -4514 K2AMF NEIL WA -4515 KM4FDM MIKE VA -4516 KE7YIE DREW AZ -4517 KD9LTN " +
+  "MIKE IL -4518 W2ECK PAUL GA -4519 K7ULM DICK MT -4520 K1YTI GARY CA -4521 K0CEP CHARLES TN -4522 NR3Z MARTY PA " +
+  "-4523 W4KAC KENNETH NC -4525 KC0REL ALEXANDER WA -4527 AD4TA TIM KY -4528 N0RNM CAROLANNE CO -4529 WB5MET " +
+  "JIMMY TX -4530 W4CMG CATHERINE TN -4531 KE8PSB CASEY OH -4532 W3JJB JOHN PA -4534 KE0QKF MIKE IA -4535 KC2ABB " +
+  "BERT NY -4536 W3ETE ERNEST PA -4537 W9LME MIKE IN -4538 AD0QM JEFF MN -4539 KW4CZ GORDON NC -4540 K4IVH WARREN " +
+  "TN -4541 N4FH MARK AL -4542 AE4GX SAM SC -4543 W0VQ GEOFFREY WA -4544 K6TPS JIM CA -4545 NT4TS MICHAEL GA " +
+  "-4546 W4QDV DAVID GA -4547 W8RXY ALAN MI -4548 K7YIC BILL OR -4549 N4BIY CHARLES NC -4550 K4RT BRAD VA -4551 " +
+  "K1JSM JOHN RI -4552 N8ET BILL OH -4553 KM4JEG EDDIE NC -4554 WS0UP JIM CO -4555 KK9U SEAN IL -4556 N5VCP ROY " +
+  "MS -4557 N4XNR HAROLD TN -4558 WA7JUW WAYNE UT -4559 N1OI CORRY RI -4560 K5RPB ROBERT TN -4561 K0HB HANS MN " +
+  "-4562 WA4ZXV NORMAN AL -4563 N9CB LARRY TN -4564 AA4K JAMIE TN -4567 N9BBE JEFF IL -4568 AA5VE CARL TX -4569 " +
+  "W8DBC STEPHEN MI -4570 W4LLS CLINT GA -4571 KN4PRB JUSTIN FL -4572 WE9EE SCOT IL -4573 K9PM PAUL AZ -4575 " +
+  "N5SEZ RAY NE -4576 W3WTD/SK BILL MD -4577 NG7V RON ID -4578 WA0QZK JACK IN -4579 W1AU RICK CT -4580 K0UE SKIP " +
+  "CO -4581 KA1CPR WAYNE MA -4582 K1KHU REMI VT -4583 KI4POT CHRIS VA -4584 AA0B ROY MO -4585 AA2FD BOB VA -4586 " +
+  "K9RDU NICK NC -4587 KC2SAL ANDREW NY -4588 W4MRW MARK VA -4589 KF4CGQ MAUREEN TX -4590 KF4CGP RICHARD TX -4591 " +
+  "K4BBH DAVID GA -4592 K7EKO JAY AZ -4593 K0ES JERRY CO -4594 KJ9P THOMAS IL -4595 K7BRR BILL AZ -4596 KY4ID " +
+  "MICHAEL SC -4598 AG7TX DAVID NV -4599 KK7ASP STEPHEN AZ -4600 W1MVY SCOTT CA -4601 W1BLU DAVID FL -4602 KC8JRV " +
+  "KIRK OH -4603 KB1ZHU DON NH -4604 KB3OYJ THOMAS PA -4605 KT4WA IZZY FL -4606 AC2FU JIM FL -4607 K9ATS THOMAS " +
+  "IN -4608 W2NC KEVIN AZ -4609 KF0HXI JENNIFER MO -4610 AA5AD JOE AR -4611 WA7WA JIM WA -4612 K3NCE FRED MD " +
+  "-4613 AG5GW KEITH LA -4614 K3IRV IRV NC -4615 AK9A BOB WI -4616 KB7AVT JOSEPH MO -4617 N5EIF SAM TX -4618 " +
+  "K8RGI ROBERT OH -4619 N5ZN ANIBAL TX -4621 KE0WIV LOUIS CO -4623 N9PIT JOE GA -4625 K9BRS JOHN IN -4626 NA2MM " +
+  "OWEN NY -4627 KC1OYN RICK CT -4630 K4SRQ BURT FL -4631 N1BRL BART CT -4632 K1LYP JOHN CT -4633 K7DH PAUL DE " +
+  "-4634 K8ANM ROBERT AZ -4635 KB9NBL JAMES IN -4636 KB9PIY DAWN IN -4637 AC8HU MARCUS OH -4638 WA7QCC RICHARD OR " +
+  "-4640 K7GUD PAT ID -4641 NU4N DAVID KY -4643 KC3OSK JOHN WA -4644 N9PCF JIM WI -4645 W7TMD TOM ID -4646 K4EGP " +
+  "ED NC -4647 KE0LQH DAN MN -4648 AC5JS JOHN TX -4649 AA2YO GENE NJ -4650 WA9GMW PAUL IL -4651 N3EIE MARK MD " +
+  "-4652 N1BRI BRIAN CT -4653 K5VPN VICTOR OK -4654 NN4EC EDWIN TN -4655 WA7RJ MARK WA -4656 AC6DF NORM WA -4657 " +
+  "KD2FLG JOHN NJ -4658 KD2YMM KASEY NY -4659 K2EXX STAN NJ -4660 K0DAG DAVID KS -4661 K1WOR RICK MA -4662 KD2RUY " +
+  "JEFF NY -4663 WB5ACT BRIAN TX -4664 N7ZW CHRIS WA -4665 AC5RN MARK TX -4666 W6CSN MATT CA -4667 KK4NWY NEAL TN " +
+  "-4668 KO4OPE LARRY FL -4669 KC3CRU MATTHEW PA -4670 AJ6FL MARK CA -4671 KC9REN DEAN WI -4673 KC3MAL STUART DE " +
+  "-4674 WB9CYY DON WI -4675 AA5AR TOM AR -4677 KE0ZUW JOHN KS -4678 N0EVH JOHN MO -4679 W8TBZ TIM MI -4680 W5SNG " +
+  "JEFFFEIL AR -4681 WB0CJB PAUL TN -4682 W5EZY DANIEL LA -4683 AK4EX STUART TN -4684 K8MST MARK MI -4685 WB0RSJ " +
+  "TAYLOR MN -4686 WS0Y JAY ND -4687 KQ4DUP MICHAEL NC -4688 KJ4MZ DON VA -4689 N9KJU KEN IL -4690 NX2E JERRY NY " +
+  "-4691 KN1H JOHN NH -4692 N3VO MARCUS MD -4693 KD9JTU STEVE IN -4694 N5ARE JORDAN TX -4695 KI4CFH JOHN IN -4697 " +
+  "WB5PG PHILLIP TX -4698 KO1H JOHN ME -4699 KO4UHE RICK KY -4700 KF4GNV RON TN -4701 KA0REN VERNON MO -4702 KI9T " +
+  "PATRICK IL -4703 AF5BA JIM AR -4704 WB8XYF FR VA -4705 KK6MF LARRY CA -4706 N4WCC CONN KY -4707 AI6FL DAVID CA " +
+  "-4708 KC3INP GLENN PA -4711 W8VQ BILL OH -4712 WB0AUQ BOB AR -4713 K9VIC ERIC IL -4714 W0GIB CRAIG MN -4715 " +
+  "WQ7O DENNIS WA -4716 KC3RYH TIMOTHY PA -4717 KG5KCW STEVEN OK -4718 W4CAN CRAIG SC -4719 N0ET WILLIAM MO -4720 " +
+  "AA7CW CHRIS WA -4721 KA2PBO RICK PA -4722 K3PW STAN ME -4723 KW4NJA ROGER GA -4724 W9SDM SCOTT IN -4725 WY4D " +
+  "BEN VA -4726 WB8CAC ROBERT NC -4727 AB1GF/SK TOM MA -4728 K6RBM RAY TN -4730 N0SUW PAUL MN -4731 NC7K JEFFREY " +
+  "AZ -4732 KD2WYO TOM NY -4734 KG8DA GEORGE OK -4735 K3CTN DAVE OH -4736 K9SWX STAN IL -4737 AE1N LAYNE NH -4738 " +
+  "N3IG JOHN IN -4739 N0JIT JOHN FL -4740 KE4D JOHN FL -4741 NO6ED EDWARD CA -4742 KG4LAC KRAIG VA -4743 KS4VBV " +
+  "DANIEL SC -4745 W1NV MIKE CO -4746 KA7KMX CHRISTOPHER AZ -4747 AE8Q ED OH -4748 K4TNE JEFF NC -4749 N1HOB PAUL " +
+  "OK -4750 KC1IVW GREGORY CT -4751 NQ7Q WAYNE WY -4752 KD8JN RANDALL OH -4754 KB9HVV DONALD IN -4755 KF7UFF " +
+  "BENJAMIN WY -4756 KF4HAW DAVID SC -4757 N8DD CHARLES OH -4758 N3ILS TRAVIS PA -4759 WR5E JJ CO -4760 KT4XN TOM " +
+  "GA -4761 KK4LBJ WAYNE GA -4762 W6EFI CONNIE CA -4763 K0FPD FRANK KS -4764 W2NF DALE NY -4765 WB5HOW VICTOR TX " +
+  "-4766 KF5RUO MIKE AR -4767 AB0UN TOM OH -4768 KU4QO MICHAEL FL -4769 K4OBY TOMMY SC -4770 K6KM ROBERTO CA " +
+  "-4771 K0ADL ALAN CO -4772 N1OIE JOHN WA -4773 W5MBH JIM TX -4774 K0IN MARTY IA -4775 WX0AOK ERIC MN -4777 " +
+  "WD9EGW CHARLES IL -4779 KQ4E JIM TN -4780 K8TO JACK NC -4782 KK7BCO TOBIAS AZ -4785 KG4ZQZ WILLIAM FL -4786 " +
+  "W3WAG FRANK DC -4787 N8RS ROBERT MI -4788 KN4OK DAVID AL -4789 NA4DL DANNY TN -4790 NT5W ATLEE TX -4792 AC0TG " +
+  "KEN TX -4793 K8ETA EDWARD OH -4794 KE6YX DAVID CA -4795 NA1L WYLAND CT -4796 NM8R SCOTT MI -4797 K0AMY AMY NV " +
+  "-4798 N4REE BOB FL -4799 KW4DI KENNETH KY -4800 N7QR RUSS OR -4801 KO4UUB BLAKE TN -4802 KL7QT DUNCAN WA -4806 " +
+  "WU3Z RAYMOND PA -4807 WD8M JEFF OH -4808 W3KW WESLEY PA -4809 K4CTF MARC TN -4810 KJ5WU KURT MN -4811 K4ATN " +
+  "DAVE VA -4812 KF8IV RYAN TX -4813 KA2Q ROBERT NY -4814 W8LEO LEONEL TX -4815 KB5EBB PHIL VA -4816 KG8ZY RALPH " +
+  "MD -4817 WB8ZRQ WAUGY OH -4818 W7HLO DALE WA -4819 WB9LXV GLEN IN -4820 KG5WAW JIM TX -4821 K9UTQ EUGENE WI " +
+  "-4822 K0TTW KEVIN CO -4823 WB9NOE ROGER FL -4824 WA3NZA JOSEPH TX -4825 WU4G RON VA -4826 KM4OPN WAYNE FL " +
+  "-4827 NM9X FRANK GA -4828 AF4PX DARRELL GA -4829 AI5DD JOSEPH OK -4830 KI5JTA DARREL TX -4831 KC1TLE JOHN MA " +
+  "-4832 KB2GKC JOHN NY -4833 KB9RPG STEVE IN -4834 K2LT LEE NY -4835 W1PDI TOM OH -4836 W1RBG ROSE MA -4837 " +
+  "WA7BEN BEN WA -4838 KC9HAS CHRIS WI -4839 WB9TZY KURT IL -4840 K4TZO CHUCK FL -4841 K7VIQ PAUL OR -4842 AI4TB " +
+  "TODD FL -4843 WA5DSS BILL TX -4844 K4UYQ DON GA -4845 N7JUO STEVE CO -4848 WB7TLK MARK WA -4849 KO4WTM RANDY " +
+  "FL -4850 W6WU STEVE MD -4851 W1IU JACK ME -4852 N5IM BILL TX -4853 K5BDH BRAD TX -4854 WJ3FF JEFF NC -4856 " +
+  "AI3W RICK UT -4857 N4WYH TED CT -4859 K2DCD DENNIS NJ -4860 W3AW KIRK IL -4861 W1BRY DONALD CT -4862 W5AWS " +
+  "ANDREW OK -4863 KA1QAP JOHN RI -4864 WD4ETU BILL VA -4865 N2TNN DEAN VA -4866 N8TDV TIM OH -4867 N7VVX DAVE UT " +
+  "-4868 N8DNY JON OH -4869 WU4B CLARK GA -4870 W4YGM JIM NC -4871 WW4JF JOHN TN -4872 K0EAP ERIC MN -4873 W3IPA " +
+  "TIM PA -4874 N1ZN JIM CT -4875 KD9CFD PAUL IN -4876 N8AYY GARY MI -4877 KI0ER ROY CO -4878 WA4FAT BILL AL " +
+  "-4879 K8BMA RICK MI -4880 W8WCL WILLIAM OH -4881 KB9WFS BRIAN IL -4882 KQ4AOQ JONATHAN TN -4883 KC0BLK BEN MO " +
+  "-4884 K9YQQ BORGI IN -4885 W3ZAP DAVID WI -4887 N2WBJ RICHARD NY -4888 KI7BDP JEREMY OR -4889 KB9HV MICHAEL WI " +
+  "-4890 KN5EE TRAVIS MS -4891 W9RAN ROBERT IL -4892 N9CQX HARRY MI -4893 KY4LV MIKE AL -4894 WS4JM JAY TN -4895 " +
+  "K4BWI FLOYD VA -4897 AC3A SCOTT CA -4899 W0WLY RYAN NY -4902 N1GMM GUY VA -4903 KN4EE MIKE VA -4904 W1NGO NOAH " +
+  "VT -4906 KF6SWU CHRIS CA -4907 KG5UK BRAD OK -4908 K8SW JACK AZ -4909 KX4VI GREG KY -4911 KG7WGX DEAN WA -4912 " +
+  "KY4CQ BRADY AL -4913 N4FP WAYNE FL -4914 AE6VL ROLAND CA -4915 N4HFA DAVID FL -4916 K3YES JOE GA -4917 KJ4JSF " +
+  "JAMES VA -4918 N9JCV BRUCE IL -4920 KF0PQR JEFFREY CO -4921 KC8MQO DANIEL OH -4922 W7AQB JARED MO -4923 K4GM " +
+  "GEORGE VA -4924 N6YU JOHN CA -4925 AK6FB ALLEN CA -4926 KE3KD BOB PA -4927 WN8OAB TIM OH -4928 WT0A JOHN MN " +
+  "-4929 KG5SSO BARRETT LA -4930 W0LED CLAY MN -4932 KK4UZK JORDAN VA -4935 WA1UQO ARMAND VA -4936 KF0U COREY MO " +
+  "-4937 KE0VR BRUCE CO -4938 N4QA BILL VA -4939 KC2BKM PATRICK NY -4943 AE0PL THOMAS NE -4944 N1PO JOSHUA FL " +
+  "-4945 K1CHM CRAIG RI -4946 WQ8P NATHANIEL FL -4947 W7IY STU VA -4948 W2TEF TODD NJ -4949 N2QFD MALACHI NY " +
+  "-4950 WI9Q DAVE IN -4951 KS4BG EDGAR TN -4952 K3FPB FRANK MD -4953 W5TTA REBECCA TX -4954 KE0PRK GILBERT MO " +
+  "-4955 W4JL DAVE NC -4956 WW6AA MERRILL CA -4957 AJ4VD SCOTT FL -4958 N4ZDK GARY PA -4960 W9DWR DAVID IL -4961 " +
+  "KI5CAW DAVE NM -4962 N2PPI MIKE NY -4963 AI5PN CHRIS TX -4965 K7FB MIKE AR -4966 W9RDA RONALD IL -4967 KA3IHC " +
+  "PETER NY -4968 KD5EDV MARK MS -4969 KT3X BRIAN TX -4970 KE8TBM FRED OH -4971 N9JOW MICHAEL IL -4972 KD9IZY " +
+  "TRACI IN -4973 AA5CF KEN TX -4979 NW5N NOEL VA -4981 KN2Z WAYNE TX -4982 N7YCC TOMMY OR -4984 KE4CR CRAIG VA " +
+  "-4985 KD8GFY TODD OH -4986 KO4HXC FRANCO VA -4987 AE0WW LOREN MN -4988 W5TXP PETER TX -4989 KD5ZZU MALLORY TX " +
+  "-4991 N4EWF EDGAR AL -4994 WR4Y PHIL NC -4995 N0IB JOHN MO -4996 KQ3Q LIDIETTE FL -4997 N1DUC JUNIE MS -4998 " +
+  "NC4MT MARCIA NC -4999 KC1UML MICHELLE MA -5000 AG5VH STANLEY TX -5001 K8ARE MARCOS OH -5002 AI7SV STEVE WA " +
+  "-5003 KF4LMZ PATRICK SC -5004 KM3STU STUART NJ -5005 K8VRN VERNON OH -5007 KG4GCX BRYAN NC -5008 KO4WFP TERI " +
+  "GA -5009 KB4RK RUSS NC -5010 W0RMX MARTIROS VA -5011 W9IFR MIKE IL -5012 AE0XR MATT MO -5013 W9BLN JOHN IL " +
+  "-5014 KC5GWU JIM NM -5015 KR2NZ RUSSELL MA -5016 WB4PJF MICHAEL OH -5017 KD8PZU KENNETH AL -5018 AC6M ALEX CA " +
+  "-5021 KJ5HRI KATRINA MS -5022 K4DH HEATHER NJ -5023 K7AMJ ADAM UT -5024 WI2T TERRANCE WI -5025 KC9ZMY DONALD " +
+  "IL -5026 N5KMZ GARY OK -5027 KO4BHX BEN NC -5028 W0LKS LEON SD -5029 KN4FMH TERRY FL -5030 K9QHO MICHAEL IN " +
+  "-5032 KF6NCX LARRY CA -5033 WI5O GLENN OH -5036 KQ4BFO JOHN FL -5037 K6BT ROBERT CA -5038 KG4TIO THOMAS TN " +
+  "-5039 N6ZO TED CA -5040 AA5NT DICK FL -5041 KQ4EIC ETHAN FL -5042 K5MPH MICHAEL TX -5043 W4TRI RONNY FL -5045 " +
+  "W2JPM JOHN NY -5047 KD9ZHF JASON IL -5048 K0BUL TOM CO -5049 KF0MVS TRACY CO -5050 WQ3T DAVID PA -5051 N3LL " +
+  "STEEL PA -5052 KR4IN PAUL NC -5053 AI5SM KEVIN NC -5055 KD9RFR DAVID IN -5056 W1SIM LARRY RI -5057 KC1VBX MIKE " +
+  "ME -5058 NU4F MATT FL -5059 K8ZI INGRID IL -5060 KC3TJW JOHN PA -5061 W9EN JOHN AZ -5063 AC7TY BILL AZ -5064 " +
+  "W0WCA BILL CO -5065 N4AKL AUSTIN TX -5067 KI5YLX ANDREW TX -5068 KC3TBR PAUL PA -5069 WB0ZJJ ALAN FL -5070 " +
+  "KR4DXZ MICHAEL KY -5071 KK0NIG KRIS CA -5072 AD5YW LEN NM -5073 AG5XU LOUIS TX -5074 K0EBC JOHN VA -5075 W1WDH " +
+  "BILLY GA -5076 KX4CH DAN TN -5077 AD0US DANIEL KS -5078 W2ELS RON NY -5079 KC3UCQ BRIAN MD -5080 W7OTD JOHN AZ " +
+  "-5081 KJ4WNA MAX TX -5084 K6ISS ALONSO CA -5086 AD5DA DAVE FL -5087 N3TEN CHRIS MD -5088 KD5SBP STEPHEN MS " +
+  "-5089 W7WSL WES WA -5091 N7JTT JOHN WA -5092 N9AK MARK WI -5093 K5TF DICK GA -5094 WA9MTY KEVIN IN -5095 W6JSV " +
+  "JAY CA -5096 K1NF NELSON ME -5097 K6NOV RAY CA -5098 KG5CWH RON TX -5099 K3IY KEVIN MD -5100 KG5LJZ JAYANT TX " +
+  "-5102 KA1SOL AL MA -5104 KJ7RTP WILLIAM CO -5105 N8UWO KEVIN MI -5107 KO6YG DANIEL CA -5108 WA9LT WALT IL " +
+  "-5109 KO4DKE NOAH FL -5110 N6ZZO KAI CA -5111 N1DNK JEFF VT -5112 K4RV AARON KY -5113 W2JJW JIM PA -5114 KD1H " +
+  "ROY CT -5115 AF3W SA FL -5116 KO4ZRE RON FL -5117 KK7VCP ANDY NV -5118 KF5UUK JAMES TX -5119 K4AMA TONY SC " +
+  "-5120 KM7CSS JAMES ID -5122 W2GSP VICTOR VA -5123 KD8JHO JAMES FL -5124 KE0QLJ LARRY CO -5125 KJ5JAR PEDRO TX " +
+  "-5126 K6KRG DARYL ID -5127 N7BBQ RON AZ -5128 KI6PXV RODNEY CA -5132 K7TXA JIM ID -5135 KT5EE JONATHAN TX " +
+  "-5136 WR6S PATRICK CA -5137 AD0RS KEITH CO -5138 W9SSS DAVID CA -5140 KC6D DON CA -5141 NX8Y RON OH -5142 KE6X " +
+  "RANDY CA -5144 K3CBK CHRIS MS -5145 KO4DIT ERIC GA -5146 W2PEU MICHAEL CT -5148 AC1TR SCOTT MA -5149 KO6PXV " +
+  "ROD CA -5150 K6DL PETER CA -5151 KA6R BRADLEY CA -5152 KF0UVD JASON MN -5153 KC3OSU MATTHEW OH -5154 KR4HGB " +
+  "JOSEPH FL -5155 AC7DD DAVID AZ -5156 K5RV BRIAN WA -5157 WW5A KEN ID -5158 KE4DRJ JOEY NC -5159 N2XTO TOM NJ " +
+  "-5160 W3UDT ADAM TN -5161 K5GRR CAT TX -5162 AK0U AARON CO -5164 N7NWL JOHN AZ -5165 KN6FVK JOHN CA -5166 " +
+  "W4ALM MICHAEL FL -5167 KO6CDX KEVIN CA -5168 KI4VDU DOUG GA -5169 KE4QLK LEE FL -5170 K6ZSR MIKE CA -5171 " +
+  "K3TEA TESS NM -5173 W7ODO RON WA -5175 W8BW CARL CT -5177 AA2C CURT SC -5178 WD2E BILL FL -5179 KE2IXU ANN NY " +
+  "-5180 N3XTR JON MD -5181 W4NPH NICK NC -5182 K2RIG WILLIAM NJ -5183 KG4EXY JOHN VA -5184 N0ROW BOB MN -5185 " +
+  "KE9EDC JACK IL -5186 W3TKB BRANDON PA -5187 W3SKY MAURICIO FL -5188 K6AAO TIMM CA -5189 N6DJ DON CA -5190 " +
+  "K6YLH JEVON CA -5191 KC4YRV PAUL GA -5193 KO4WTN GLENN IL -5194 WC6SAL SAL CA -5195 AA9OM DARRELL IN -5196 " +
+  "N7MEB ELISABETH NM -5197 KF8FCC ERIC MI -5200 W2GZ SCOTT NH -5201 K5ETI EVA NM -5202 KA4D BRENT FL -5203 W7PFB " +
+  "PAUL WA -5204 NM5S ALAN NM -5205 KC6ICA ARIA ME -5206 AI4RA RAF AL -5208 W4GHV BO NC -5209 AD7FC EDWARD WA " +
+  "-5210 AC8KJ GEORGE OH -5211 "
+).trim().split(" ");
+var CLUB_LEADERS = {N8IE:"Trustee", KB9BVN:"Contest Admin", W0EB:"Editor"};
+var STATIONS = [];
+for (var ri = 0; ri < ROSTER.length; ri += 4){
+  var rcall = ROSTER[ri];
+  var rstn = {call:rcall, name:ROSTER[ri+1], qth:ROSTER[ri+2], rst:"599", fp:ROSTER[ri+3]};
+  if (rcall.slice(-3) === "/SK") rstn.sk = true;
+  if (rcall === "AC9HP"){ rstn.leader = true; rstn.qrp = true; }
+  if (CLUB_LEADERS[rcall]){ rstn.clubLeader = true; rstn.role = CLUB_LEADERS[rcall]; }
+  STATIONS.push(rstn);
+}
+/* club station, not a member - sends power */
+STATIONS.push({call:"W8PIG", name:"STY", qth:"OH", rst:"599", fp:null, pwr:"5", qrp:true});
 var MORSE = {A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
   "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
-  "/":"-..-.","?":"..--..","=":"-...-",".":".-.-.-",",":"--..--"};
+  "/":"-..-.", "-":"-....-","?":"..--..","=":"-...-",".":".-.-.-",",":"--..--"};
 MORSE.R = ".-.";
 
 /* ================= callsign ================= */
@@ -847,7 +1479,7 @@ function updateCallDisplay(){
 /* ================= state ================= */
 var S = {
   started:false, score:0, qsoNum:0, streak:0, bestStreak:0,
-  mode:"run", leaderSlot:5,
+  mode:"run",
   phase:"idle", /* idle | cq | answered | exchange | done */
   current:null, usedIdx:[], replayCost:0, perfectThisQso:true,
   playing:false, playToken:0, startTime:null, timerId:null, logged:[]
@@ -1312,20 +1944,12 @@ function pickRagchew(st){
   return out;
 }
 function pickStation(){
-  /* AC9HP is guaranteed once per sprint, at a random QSO */
-  var leaderIdx = -1;
-  for (var i=0;i<STATIONS.length;i++){ if (STATIONS[i].leader){ leaderIdx = i; break; } }
-  if (leaderIdx !== -1 && S.usedIdx.indexOf(leaderIdx) === -1 && (S.qsoNum + 1) >= S.leaderSlot){
-    S.usedIdx.push(leaderIdx);
-    return STATIONS[leaderIdx];
-  }
-  var avail = STATIONS.map(function(_,i){return i;}).filter(function(i){
-    if (S.usedIdx.indexOf(i) !== -1) return false;
-    if (STATIONS[i].leader && (S.qsoNum + 1) < S.leaderSlot) return false; /* leader waits for his slot */
-    return true;
-  });
-  if (!avail.length){ S.usedIdx = []; avail = STATIONS.map(function(_,i){return i;}); }
-  var idx = avail[Math.floor(Math.random()*avail.length)];
+  /* Random draw without replacement from the full roster pool.
+     AC9HP included once, no guaranteed slot (2026-12-13). */
+  if (S.usedIdx.length >= STATIONS.length) S.usedIdx = [];
+  var idx;
+  do { idx = Math.floor(Math.random()*STATIONS.length); }
+  while (S.usedIdx.indexOf(idx) !== -1);
   S.usedIdx.push(idx);
   return STATIONS[idx];
 }
@@ -1658,7 +2282,7 @@ function endGame(){
 }
 function resetGame(){
   stopPlayback();
-  S.score = 0; S.qsoNum = 0; S.streak = 0; S.bestStreak = 0; S.usedIdx = []; S.logged = []; S.leaderSlot = 1 + Math.floor(Math.random()*TOTAL_QSOS);
+  S.score = 0; S.qsoNum = 0; S.streak = 0; S.bestStreak = 0; S.usedIdx = []; S.logged = [];
   $("logBody").innerHTML = "";
   $("logTable").style.display = "none";
   $("logEmpty").style.display = "";
